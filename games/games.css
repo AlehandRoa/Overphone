@@ -1,0 +1,84 @@
+/* Telefon oyunları: ortak görünüm (koyu, iOS havasında) */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  font-family: "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  color: #fff;
+  user-select: none;
+  touch-action: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Üst çubuk: başlık, sayaçlar, düğmeler */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 10px;
+}
+.bar h1 {
+  margin: 0 auto 0 2px;
+  font-size: 17px;
+  font-weight: 700;
+}
+.stat {
+  min-width: 46px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.btn {
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 13px;
+  font-weight: 600;
+}
+.btn:hover { background: rgba(255, 255, 255, 0.24); }
+.btn:active { transform: scale(0.95); }
+.btn.on { background: #ff9f0a; color: #111; }
+.btn:disabled { opacity: 0.4; cursor: default; }
+
+/* Kazandın / kaybettin kartı */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.overlay.shown { opacity: 1; pointer-events: auto; }
+.overlay .box {
+  min-width: 220px;
+  padding: 22px 26px;
+  border-radius: 22px;
+  background: rgba(40, 40, 46, 0.92);
+  text-align: center;
+  transform: scale(0.9);
+  transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.overlay.shown .box { transform: none; }
+.overlay h2 { margin: 0 0 6px; font-size: 22px; }
+.overlay p { margin: 0 0 16px; color: rgba(255, 255, 255, 0.7); font-size: 14px; }
+.overlay .btn { height: 36px; padding: 0 20px; background: #0a84ff; }

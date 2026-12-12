@@ -1,0 +1,202 @@
+// Telefon – uygulama listesi.
+// Ana ekrandaki uygulamaları buradan ekle, çıkar veya sırala.
+// Değişiklikten sonra edge://extensions'ta eklentiyi yenile.
+//
+//   name  : simgenin altındaki ad
+//   url   : telefonda açılacak adres
+//   logo  : simgedeki logo (SVG, viewBox 0 0 24 24; simgeyi kenardan kenara doldurur).
+//           Yoksa icon kullanılır.
+//   icon  : logo yoksa simgede görünen kısa yazı veya emoji
+//   color : simgenin arka planı (herhangi bir CSS rengi veya gradyan)
+//   shareCookies (isteğe bağlı): true ise sitenin çerezleri başka sitelerin içinde de
+//           gönderilir (yalnızca telefon ekrandayken). Uygulama yalnızca kendi
+//           sekmesinde çalışıyorsa (ör. X) aç.
+//   desktop (isteğe bağlı): true ise site mobil değil masaüstü tarayıcı kimliğiyle açılır
+//           (mobil tarayıcıyı reddeden siteler, ör. WhatsApp Web).
+//   minWidth (isteğe bağlı): sitenin düzgün göründüğü en dar genişlik (px). Telefon ekranı daha
+//           darsa site bu genişlikte çizilip ekrana sığacak kadar küçültülür (ör. WhatsApp Web).
+//           frame-mobile.js siteyi telefona uydurabildiyse küçültme yapılmaz.
+//   zoom (isteğe bağlı): site telefona uydurulduktan sonra ne kadar küçük çizilsin (ör. 0.78 =
+//           %78). Masaüstü sitelerinin yazı ve düğmeleri telefonda iri kalmasın (ör. Spotify).
+//   background (isteğe bağlı): true ise uygulamadan çıkınca kapanmaz, arkada çalışmaya devam
+//           eder (ör. Spotify'da müzik); adadan yönetilir, tekrar açınca kaldığı yerden döner.
+//   glyph (isteğe bağlı): tek renk simge (SVG, currentColor). Kontrol merkezinde saydam cam
+//           düğmede beyaz çizilir. Yoksa icon yazısı kullanılır.
+//   category (isteğe bağlı): Uygulama Arşivi'ndeki klasörü (ör. "Sosyal", "Oyunlar").
+//           Yoksa "Diğer" klasörüne girer.
+//   landscape (isteğe bağlı): true ise uygulama açılınca telefon kendiliğinden yataya döner,
+//           ana ekrana dönünce dikeye geri gelir (ör. yatay oynanan oyunlar).
+//
+// İlk dört uygulama alttaki Dock'ta, kalanlar ana ekranda durur.
+
+// Bu dosya telefon her açılıp kapandığında yeniden çalışır: üst düzeyde const/let tanımlama.
+globalThis.TELEFON_APPS = (() => {
+const TIKTOK_NOTE =
+  "M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5 2.6 2.6 0 0 1-2.6-2.6 " +
+  "2.6 2.6 0 0 1 3.37-2.48V9.66a5.7 5.7 0 0 0-.77-.05A5.68 5.68 0 0 0 4.18 15.3 5.68 5.68 0 0 0 " +
+  "9.86 21a5.68 5.68 0 0 0 5.68-5.69V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3a4.27 4.27 0 0 1-3.24-1.48z";
+
+return [
+  {
+    name: "Instagram",
+    glyph: '<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><rect x="4" y="4" width="16" height="16" rx="4.8"/><circle cx="12" cy="12" r="3.8"/><circle cx="16.9" cy="7.1" r=".6" fill="currentColor" stroke="none"/></svg>',
+    category: "Sosyal",
+    url: "https://www.instagram.com/",
+    icon: "IG",
+    color:
+      "radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%)",
+    logo:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7">' +
+      '<rect x="5" y="5" width="14" height="14" rx="4.2"/><circle cx="12" cy="12" r="3.3"/>' +
+      '<circle cx="16.1" cy="7.9" r=".55" fill="#fff" stroke="none"/></svg>',
+  },
+  {
+    name: "YouTube",
+    glyph: '<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><rect x="3.2" y="6" width="17.6" height="12" rx="3.6"/><path d="M10.4 9.6v4.8l4-2.4z" fill="currentColor" stroke-width="1"/></svg>',
+    category: "Eğlence",
+    url: "https://m.youtube.com/",
+    icon: "▶",
+    color: "#fff",
+    logo:
+      '<svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="11" rx="3.4" fill="#f00"/>' +
+      '<path d="M10.4 9.9v5.2l4.4-2.6z" fill="#fff"/></svg>',
+  },
+  {
+    name: "X",
+    glyph: '<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="M5 4.8h3.6l10.4 14.4h-3.6zM18.6 4.8l-5.7 6.4M5.4 19.2l5.7-6.4"/></svg>',
+    category: "Sosyal",
+    url: "https://x.com/",
+    icon: "𝕏",
+    color: "#000",
+    shareCookies: true,
+    logo:
+      '<svg viewBox="0 0 24 24"><path fill="#fff" transform="translate(6.6 6.6) scale(.45)" ' +
+      'd="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594' +
+      'l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>',
+  },
+  {
+    name: "TikTok",
+    glyph: '<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M13.6 4.2v10.6a3.4 3.4 0 1 1-3.4-3.4M13.6 4.2c.4 2.6 2.1 4.2 4.7 4.4"/></svg>',
+    category: "Eğlence",
+    // Ana sayfa giriş yapmamış kullanıcıyı Keşfet ızgarasına yönlendiriyor: doğrudan akış
+    url: "https://www.tiktok.com/foryou",
+    icon: "♪",
+    color: "#000",
+    // Mobil sitesi birkaç videodan sonra "Uygulamayı aç" penceresiyle akışı kilitliyor:
+    // masaüstü sitesi açılır, frame-mobile.js onu telefon ekranına yayar.
+    desktop: true,
+    logo:
+      '<svg viewBox="0 0 24 24"><g transform="translate(2.4 2.4) scale(.8)">' +
+      `<path d="${TIKTOK_NOTE}" fill="#25f4ee" transform="translate(-.6 -.6)"/>` +
+      `<path d="${TIKTOK_NOTE}" fill="#fe2c55" transform="translate(.6 .6)"/>` +
+      `<path d="${TIKTOK_NOTE}" fill="#fff"/></g></svg>`,
+  },
+  {
+    name: "101 Okey",
+    glyph: '<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><rect x="2.6" y="6.5" width="5.6" height="11" rx="1.3"/><rect x="9.2" y="6.5" width="5.6" height="11" rx="1.3"/><rect x="15.8" y="6.5" width="5.6" height="11" rx="1.3"/><path d="M5.4 10v4.5M12 10.2a1.3 1.8 0 1 0 .01 0M18.6 10v4.5"/></svg>',
+    category: "Oyunlar",
+    url: "https://101okey.fun/",
+    icon: "101",
+    color: "linear-gradient(160deg, #1f8a52, #0b4a2a)",
+    landscape: true,
+    // Sitenin kendi logosu gibi: üç okey taşı (1 kırmızı, 0 siyah, 1 mavi)
+    logo:
+      '<svg viewBox="0 0 24 24" font-family="Segoe UI, system-ui, sans-serif" font-weight="800" ' +
+      'font-size="6.2" text-anchor="middle">' +
+      '<g fill="#f7efdc"><rect x="3.2" y="7.2" width="5.4" height="9.6" rx="1.2"/>' +
+      '<rect x="9.3" y="7.2" width="5.4" height="9.6" rx="1.2"/>' +
+      '<rect x="15.4" y="7.2" width="5.4" height="9.6" rx="1.2"/></g>' +
+      '<text x="5.9" y="14.1" fill="#d6262f">1</text><text x="12" y="14.1" fill="#1d1d1f">0</text>' +
+      '<text x="18.1" y="14.1" fill="#1f5fd1">1</text></svg>',
+  },
+  {
+    name: "WhatsApp",
+    glyph: '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M12 3.8a8.2 8.2 0 0 0-7.05 12.4L3.8 20.2l4.1-1.08A8.2 8.2 0 1 0 12 3.8z"/><path fill="currentColor" d="M9.6 8.4c-.18-.4-.37-.4-.54-.41h-.46a.9.9 0 0 0-.64.3 2.7 2.7 0 0 0-.84 2c0 1.18.86 2.32.98 2.48.12.16 1.66 2.66 4.1 3.62 2.03.8 2.44.64 2.88.6.44-.04 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28-.24-.12-1.42-.7-1.64-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.01-.37-1.93-1.19-.71-.64-1.2-1.42-1.33-1.66-.14-.24-.02-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.53-1.3-.74-1.78z"/></svg>',
+    category: "Sosyal",
+    url: "https://web.whatsapp.com/",
+    icon: "W",
+    color: "linear-gradient(180deg, #5ff777, #12b83a)",
+    // Yalnızca masaüstü sitesi var. frame-mobile.js onu tek sütuna çevirir (liste / sohbet);
+    // giriş (QR) ekranında bu yapılamaz, o sırada site 760px genişlikte çizilip küçültülür.
+    desktop: true,
+    minWidth: 760,
+    logo:
+      '<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 4.6a7.4 7.4 0 0 0-6.36 11.2L4.6 19.4l3.7-.97A7.4 7.4 0 1 0 12 4.6z"/>' +
+      '<path fill="#1fbf47" d="M9.6 8.4c-.18-.4-.37-.4-.54-.41h-.46a.9.9 0 0 0-.64.3 2.7 2.7 0 0 0-.84 2c0 1.18.86 2.32.98 ' +
+      '2.48.12.16 1.66 2.66 4.1 3.62 2.03.8 2.44.64 2.88.6.44-.04 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28' +
+      '-.24-.12-1.42-.7-1.64-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.01-.37-1.93-1.19' +
+      '-.71-.64-1.2-1.42-1.33-1.66-.14-.24-.02-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12' +
+      '-.53-1.3-.74-1.78z"/></svg>',
+  },
+  {
+    name: "Spotify",
+    glyph: '<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M7.2 9.4c3.3-1 7.1-.7 10 1M7.8 12.5c2.7-.8 5.8-.5 8.2.9M8.4 15.4c2.2-.6 4.4-.4 6.3.7"/></svg>',
+    category: "Eğlence",
+    url: "https://open.spotify.com/",
+    icon: "♫",
+    color: "#121212",
+    // Mobil sitesi müzik çalmıyor, uygulama indirmeye yönlendiriyor: masaüstü web oynatıcı açılır.
+    // frame-mobile.js düzenini telefon ekranına uydurur (kitaplık sol üstteki düğmede).
+    // Kapatınca arkada çalmaya devam eder; adadan ve kontrol merkezinden yönetilir.
+    desktop: true,
+    minWidth: 620,
+    zoom: 0.78,
+    background: true,
+    logo:
+      '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6" fill="#1ED760"/>' +
+      '<path d="M7 9.4c3.4-1 7.3-.7 10.3 1M7.6 12.5c2.8-.8 6-.5 8.4.9M8.2 15.4c2.3-.6 4.6-.4 6.6.7" ' +
+      'fill="none" stroke="#121212" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  },
+  // Oyunlar: eklentinin içinde çalışır (internet gerekmez). local: true → url eklenti içi sayfa.
+  {
+    name: "Solitaire",
+    glyph: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3.2c-2.9 3.1-6.6 5.4-6.6 8.6 0 2 1.6 3.4 3.4 3.4 1 0 1.9-.4 2.4-1.1L10.3 19h3.4l-.9-4.9c.5.7 1.4 1.1 2.4 1.1 1.8 0 3.4-1.4 3.4-3.4 0-3.2-3.7-5.5-6.6-8.6z"/></svg>',
+    category: "Oyunlar",
+    url: "games/solitaire.html",
+    local: true,
+    icon: "♠",
+    color: "linear-gradient(160deg, #23855f, #0e4a35)",
+    logo:
+      '<svg viewBox="0 0 24 24">' +
+      '<rect x="5.2" y="5.4" width="9.4" height="13" rx="1.6" fill="#fff" transform="rotate(-12 9.9 11.9)"/>' +
+      '<rect x="9.6" y="5.2" width="9.4" height="13" rx="1.6" fill="#fff" stroke="#0e4a35" stroke-width=".5" transform="rotate(10 14.3 11.7)"/>' +
+      '<path d="M14.6 8.6c-1.5 1.6-2.9 2.6-2.9 3.9 0 1 .8 1.6 1.6 1.6.5 0 .9-.2 1.1-.5l-.4 1.8h1.4l-.4-1.8c.2.3.6.5 1.1.5.8 0 1.6-.6 1.6-1.6 0-1.3-1.4-2.3-2.9-3.9z" ' +
+      'fill="#1a1a1a" transform="rotate(10 14.3 11.7)"/>' +
+      '<path d="M8.1 9.4c-.9-.9-2.4-.2-2.2 1 .2 1.2 2.2 2.6 2.2 2.6s2-1.4 2.2-2.6c.2-1.2-1.3-1.9-2.2-1z" fill="#e0303e" transform="rotate(-12 9.9 11.9)"/></svg>',
+  },
+  {
+    name: "Mayın Tarlası",
+    glyph: '<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><circle cx="12" cy="12" r="5.2" fill="currentColor" stroke="none"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6 6l2.1 2.1M15.9 15.9 18 18M18 6l-2.1 2.1M8.1 15.9 6 18"/><circle cx="10.2" cy="10.2" r="1.1" fill="#000" fill-opacity=".45" stroke="none"/></svg>',
+    category: "Oyunlar",
+    url: "games/minesweeper.html",
+    local: true,
+    icon: "✹",
+    color: "linear-gradient(160deg, #4f6fe0, #2a3d94)",
+    logo:
+      '<svg viewBox="0 0 24 24">' +
+      '<g fill="rgba(255,255,255,.2)"><rect x="4" y="4" width="4.6" height="4.6" rx="1"/><rect x="9.7" y="4" width="4.6" height="4.6" rx="1"/>' +
+      '<rect x="4" y="9.7" width="4.6" height="4.6" rx="1"/><rect x="4" y="15.4" width="4.6" height="4.6" rx="1"/>' +
+      '<rect x="15.4" y="15.4" width="4.6" height="4.6" rx="1"/><rect x="15.4" y="4" width="4.6" height="4.6" rx="1"/></g>' +
+      '<rect x="9.7" y="9.7" width="10.3" height="4.6" rx="1" fill="rgba(255,255,255,.08)"/>' +
+      '<rect x="9.7" y="15.4" width="4.6" height="4.6" rx="1" fill="rgba(255,255,255,.08)"/>' +
+      '<text x="12" y="13.4" font-size="4" font-weight="800" fill="#7fe3ff" text-anchor="middle" font-family="sans-serif">1</text>' +
+      '<text x="17.7" y="13.4" font-size="4" font-weight="800" fill="#7dff9a" text-anchor="middle" font-family="sans-serif">2</text>' +
+      '<path d="M17.2 5v3.6M17.2 5l2.4 1-2.4 1" stroke="#ffd60a" stroke-width=".9" fill="#ffd60a" stroke-linejoin="round"/>' +
+      '<circle cx="12" cy="17.7" r="1.5" fill="#fff"/></svg>',
+  },
+  {
+    name: "Google",
+    glyph: '<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"><path d="M19.2 10.8H12.4M19.6 12a7.6 7.6 0 1 1-2.3-5.4"/></svg>',
+    category: "Araçlar",
+    url: "https://www.google.com/",
+    icon: "G",
+    color: "#fff",
+    logo:
+      '<svg viewBox="-12 -12 72 72">' +
+      '<path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>' +
+      '<path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>' +
+      '<path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>' +
+      '<path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>',
+  },
+];
+})();

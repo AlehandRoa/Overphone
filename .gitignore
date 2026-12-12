@@ -1,0 +1,33 @@
+# İşletim sistemi
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# Editör / IDE
+.vscode/
+.idea/
+*.swp
+*~
+
+# Yapay zekâ asistanı ve yerel notlar (depoya girmez)
+CLAUDE.md
+AGENTS.md
+.claude/
+*.local.md
+
+# Paketleme çıktıları
+*.zip
+*.crx
+*.pem
+dist/
+build/
+web-ext-artifacts/
+
+# Node (ileride araç eklenirse)
+node_modules/
+npm-debug.log*
+
+# Gizli bilgiler
+.env
+.env.*

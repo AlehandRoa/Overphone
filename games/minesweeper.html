@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mayın Tarlası</title>
+<link rel="stylesheet" href="games.css">
+<link rel="stylesheet" href="minesweeper.css">
+</head>
+<body>
+  <div class="bar">
+    <h1>Mayın Tarlası</h1>
+    <span class="stat" id="left" title="Kalan mayın">10</span>
+    <span class="stat" id="time" title="Süre">0</span>
+  </div>
+  <div class="tools">
+    <div class="seg" id="level">
+      <button data-l="0" class="selected">Kolay</button>
+      <button data-l="1">Orta</button>
+      <button data-l="2">Zor</button>
+    </div>
+    <button class="btn" id="flag" title="Açıkken dokunmak bayrak koyar (sağ tık da olur)">⚑ Bayrak</button>
+    <button class="btn" id="new" title="Yeni oyun">↻</button>
+  </div>
+  <div id="wrap"><div id="board"></div></div>
+  <div class="overlay" id="end">
+    <div class="box">
+      <h2 id="endTitle"></h2>
+      <p id="endText"></p>
+      <button class="btn" id="again">Yeni oyun</button>
+    </div>
+  </div>
+  <script src="minesweeper.js"></script>
+</body>
+</html>

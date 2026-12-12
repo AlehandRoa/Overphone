@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "Telefon",
+  "version": "0.3.0",
+  "description": "Tarayıcının üstünde açılan, sürüklenebilen sanal telefon.",
+  "permissions": ["storage", "scripting", "activeTab", "declarativeNetRequest", "cookies"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Telefonu aç/kapat (Alt+Shift+P)"
+  },
+  "commands": {
+    "toggle-phone": {
+      "suggested_key": {
+        "default": "Alt+Shift+P"
+      },
+      "description": "Telefonu aç/kapat"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content/frame-mobile.js"],
+      "all_frames": true,
+      "run_at": "document_start",
+      "world": "MAIN"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["content/phone.css", "content/shell.html", "content/shell.js", "games/*"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

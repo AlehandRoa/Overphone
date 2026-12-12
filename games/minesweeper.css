@@ -1,0 +1,84 @@
+body {
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #1d2333, #121622);
+}
+.bar { flex: none; }
+
+.tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px 8px;
+}
+.seg {
+  display: flex;
+  flex: 1;
+  padding: 2px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.1);
+}
+.seg button {
+  flex: 1;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.seg button.selected { background: rgba(255, 255, 255, 0.22); }
+
+#wrap {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  place-items: center;
+  padding: 4px 8px 10px;
+}
+#board {
+  display: grid;
+  gap: 2px;
+  padding: 6px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.cell {
+  display: grid;
+  place-items: center;
+  width: var(--cs);
+  height: var(--cs);
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--cs) * 0.2);
+  background: linear-gradient(180deg, #4b6bd6, #3a56b8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  font-size: calc(var(--cs) * 0.56);
+  font-weight: 800;
+  line-height: 1;
+  transition: background 0.12s ease, transform 0.12s ease;
+}
+.cell:hover:not(.open) { background: linear-gradient(180deg, #5a7be6, #4462c8); }
+.cell:active:not(.open) { transform: scale(0.92); }
+.cell.open {
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: none;
+  cursor: default;
+}
+.cell.flag::after { content: "⚑"; color: #ffd60a; }
+.cell.mine { background: rgba(255, 255, 255, 0.07); }
+.cell.mine::after { content: "●"; color: #f2f2f7; font-size: 0.8em; }
+.cell.boom { background: #ff453a; }
+.cell.wrong::after { content: "✕"; color: #ff453a; }
+
+/* Sayı renkleri */
+.n1 { color: #64d2ff; }
+.n2 { color: #30d158; }
+.n3 { color: #ff6961; }
+.n4 { color: #bf5af2; }
+.n5 { color: #ff9f0a; }
+.n6 { color: #40c8e0; }
+.n7 { color: #f2f2f7; }
+.n8 { color: #8e8e93; }

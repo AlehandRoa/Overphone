@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solitaire</title>
+<link rel="stylesheet" href="games.css">
+<link rel="stylesheet" href="solitaire.css">
+</head>
+<body>
+  <div class="bar">
+    <h1>Solitaire</h1>
+    <span class="stat" id="moves" title="Hamle">0</span>
+    <span class="stat" id="time" title="Süre">0:00</span>
+    <button class="btn" id="undo" title="Geri al">↶</button>
+    <button class="btn" id="new">Yeni</button>
+  </div>
+  <div id="table"></div>
+  <div class="overlay" id="win">
+    <div class="box">
+      <h2>Kazandın!</h2>
+      <p id="winText"></p>
+      <button class="btn" id="again">Yeni oyun</button>
+    </div>
+  </div>
+  <script src="solitaire.js"></script>
+</body>
+</html>
