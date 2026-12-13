@@ -104,7 +104,18 @@
         max-width: none !important; max-height: none !important;
         margin: 0 !important; transform: none !important; background: #000 !important;
       }
-      video[data-telefon-fs], [data-telefon-fs] video { object-fit: contain; }
+      video[data-telefon-fs], [data-telefon-fs] video { object-fit: contain !important; }
+      /* Site oynatıcıyı dikey ölçüye göre satır içi boyutlarla çizmiş olabilir (YouTube, X):
+         tam ekran öğesinden videoya kadar olan kutular ve video ekranı kaplasın */
+      [data-telefon-fs-path] {
+        width: 100% !important; height: 100% !important;
+        max-width: none !important; max-height: none !important;
+        top: 0 !important; left: 0 !important; margin: 0 !important;
+      }
+      [data-telefon-fs] video {
+        width: 100% !important; height: 100% !important;
+        top: 0 !important; left: 0 !important; margin: 0 !important; transform: none !important;
+      }
     `);
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
   } catch {}
@@ -692,13 +703,29 @@
     return v.videoWidth >= v.videoHeight;
   }
 
+  // Tam ekran öğesi ile videosu arasındaki kutuları işaretle (CSS hepsini ekrana yayar)
+  function markPath(el) {
+    clearPath();
+    const v = el instanceof HTMLVideoElement ? null : el.querySelector?.("video");
+    for (let n = v?.parentElement; n && n !== el; n = n.parentElement) n.setAttribute("data-telefon-fs-path", "");
+  }
+  function clearPath() {
+    for (const n of document.querySelectorAll("[data-telefon-fs-path]")) n.removeAttribute("data-telefon-fs-path");
+  }
+  // Telefon dönünce oynatıcı kendini yeni ölçüye göre yeniden çizsin
+  function nudgeResize() {
+    for (const t of [50, 350, 700]) setTimeout(() => dispatchEvent(new Event("resize")), t);
+  }
+
   function enterFs() {
     const el = this;
     if (fsEl && fsEl !== el) fsEl.removeAttribute("data-telefon-fs");
     fsEl = el;
     el.setAttribute("data-telefon-fs", "");
+    markPath(el);
     post("fullscreen", { on: true, landscape: wantsLandscape(el) });
     fireFsChange(el);
+    nudgeResize();
     return Promise.resolve();
   }
 
@@ -707,8 +734,10 @@
     const el = fsEl;
     fsEl = null;
     el.removeAttribute("data-telefon-fs");
+    clearPath();
     post("fullscreen", { on: false });
     fireFsChange(el);
+    nudgeResize();
     return Promise.resolve();
   }
 
