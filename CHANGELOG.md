@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+### Changed
+- Code comments are now in English throughout
+- Pushing a version tag builds the installable zip and attaches it to the GitHub release
+  (`.github/workflows/release.yml`)
+
 ## [0.5.0] - 2026-12-14
 
 ### Added

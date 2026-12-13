@@ -1,0 +1,61 @@
+name: Release
+
+# Pushing a version tag (git tag v1.0.0 && git push origin v1.0.0) builds the
+# installable zip and attaches it to the GitHub release of that tag. The release
+# is created with the matching CHANGELOG section as notes if it doesn't exist yet.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tag matches manifest version
+        run: |
+          v=$(python3 -c "import json;print(json.load(open('manifest.json'))['version'])")
+          if [ "v$v" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME doesn't match manifest version $v"; exit 1
+          fi
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+
+      - name: Build zip
+        run: |
+          python3 - <<'PY'
+          import os, subprocess, zipfile
+          files = subprocess.check_output(["git", "ls-files", "manifest.json", "apps.js", "i18n.js",
+              "background.js", "_locales", "content", "games", "icons", "wallpapers", "LICENSE",
+              "README.md"], text=True).split()
+          name = f"Overphone-v{os.environ['VERSION']}.zip"
+          with zipfile.ZipFile(name, "w", zipfile.ZIP_DEFLATED) as z:
+              for f in files:
+                  z.write(f, "Overphone/" + f)
+          print(name, len(files), "files")
+          PY
+
+      - name: Release notes from CHANGELOG
+        run: |
+          awk -v v="$VERSION" '
+            index($0, "## [" v "]") == 1 { on = 1; next }
+            on && /^## \[/ { exit }
+            on { print }
+          ' CHANGELOG.md > notes.md
+          printf '\n**Install:** download `Overphone-v%s.zip`, extract it, then load the `Overphone` folder with **Load unpacked** on `edge://extensions` or `chrome://extensions` (Developer mode on).\n' "$VERSION" >> notes.md
+          cat notes.md
+
+      - name: Create or update the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "Overphone-v$VERSION.zip" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "Overphone-v$VERSION.zip" \
+              --title "Overphone $VERSION" --notes-file notes.md
+          fi

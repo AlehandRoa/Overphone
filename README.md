@@ -70,7 +70,8 @@ No build step, no framework, no `npm` dependencies: plain HTML, CSS and JavaScri
 
 Overphone isn't on the extension stores yet; load it in developer mode.
 
-1. Get the code:
+1. Get the code: download `Overphone-vX.Y.Z.zip` from the
+   [latest release](https://github.com/AlehandRoa/Overphone/releases/latest) and extract it, or clone:
    ```bash
    git clone https://github.com/AlehandRoa/Overphone.git
    ```

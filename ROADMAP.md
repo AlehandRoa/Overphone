@@ -49,10 +49,10 @@ Status: ✅ done · 🚧 in progress · 📋 planned · 💡 idea
 
 ## v1.0 – Release 📋
 - 📋 Extension icons and store screenshots
-- 📋 English code comments throughout
+- ✅ English code comments throughout
 - 📋 Privacy policy page
 - 📋 Chrome Web Store and Microsoft Edge Add-ons release
-- 📋 Automated packaging (release `.zip` from GitHub Actions)
+- ✅ Automated packaging (release `.zip` from GitHub Actions)
 
 ## Ideas 💡
 - 💡 Notification center (unread counts from open tabs)
