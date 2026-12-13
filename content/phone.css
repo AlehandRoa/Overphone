@@ -125,11 +125,28 @@
 /* Site çerçeveleri (X, YouTube...) ayrı süreçte çizilir; Edge ekranın saydamlığını onlara
    her zaman uygulamıyor, cam altında bulanık site kalıyordu. Ekran tamamen kaybolacaksa
    (saydamlık %60+), solma bitince çerçeveler gizlenir; fare gelince hemen geri gelir. */
-/* Site hemen gizlenir; yerini sitenin renginde düz bir zemin alır, o da ekranla birlikte
-   aynı hızda solar: uygulama ile çerçeve aynı anda kaybolur. */
+/* The site is not cut off in one frame: a cover in the site's own color (--app-bg) fades in over it
+   first (a plain element, so its opacity always applies), the frame is hidden only once the cover is
+   opaque, then the cover fades out with the rest of the screen. Hovering brings the site back at once. */
+.app-view::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: var(--app-bg, #000);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+.phone.glass-full.glass:not(:hover):not(.dragging) .app-view::after,
+.phone.glass-full.glass-preview .app-view::after {
+  opacity: 1;
+  transition: opacity 0.22s ease;
+}
 .phone.glass-full.glass:not(:hover):not(.dragging) .screen iframe,
 .phone.glass-full.glass-preview .screen iframe {
   visibility: hidden;
+  transition: visibility 0s linear 0.22s;
 }
 .phone.glass-full.glass:not(:hover):not(.dragging) .app-view,
 .phone.glass-full.glass-preview .app-view {

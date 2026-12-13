@@ -30,14 +30,14 @@ Status: ✅ done · 🚧 in progress · 📋 planned · 💡 idea
 - ✅ Smoothness: one event per frame, transform-based animations
 - ✅ One wheel tick = one video in Reels / Shorts / TikTok
 
-## v0.4 – Overphone 🚧
+## v0.4 – Overphone ✅
 - ✅ New name: **Overphone**
 - ✅ Interface languages: English (default) and Türkçe, switchable in Settings
 - ✅ New original wallpapers
 - ✅ Playing video continues from the same second after switching tabs
 - ✅ Document Picture-in-Picture: separate always-on-top window that stays over **full-screen** YouTube
 - ✅ Full-screen fallback: the phone moves into `document.fullscreenElement` and the open app keeps running
-- 📋 Fine-tune hiding sites in glass mode
+- ✅ Glass mode: the site fades into its own color instead of disappearing in one frame
 
 ## v0.5 – Personalization 📋
 - 📋 Manage the app list from Settings (add / remove / reorder) without editing `apps.js`
