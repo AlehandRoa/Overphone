@@ -1918,6 +1918,10 @@
         if (msgUrl) currentUrl = msgUrl;
         if (!scriptAlive) {
           scriptAlive = true; // uygulamanın ilk sayfası
+          if (pendingMedia) {
+            postTo(frame, "media-restore", pendingMedia);
+            pendingMedia = null;
+          }
           break;
         }
         // Tür bilinmiyorsa (eski tarayıcı) yeni kayıt varsay
@@ -3286,6 +3290,12 @@
       ? { app: currentApp.name, url: currentUrl || currentApp.url }
       : { app: null, settings: inSettings };
     handoff.minimized = minimized;
+    // Oynayan video / şarkı yeni sekmede kaldığı saniyeden devam etsin
+    const md = island.media;
+    if (currentApp && md.active && typeof md.pos === "number" && md.pos > 1) {
+      const t = md.pos + (md.playing ? (Date.now() - md.at) / 1000 : 0);
+      handoff.media = { t, dur: md.dur, play: md.playing };
+    }
     autoLandscape = false;
     goHome();
     dropRecents(); // eski sekmede arkada uygulama (ve çalan müzik) kalmasın
@@ -3298,6 +3308,7 @@
   }
 
   let pendingHandoff = null; // küçük balondayken taşındıysa, açılınca açılacak uygulama
+  let pendingMedia = null; // taşınan videonun kaldığı yer: uygulamanın ilk sayfası yüklenince gönderilir
 
   async function receive(h) {
     if (h?.minimized) {
@@ -3312,8 +3323,14 @@
     if (!open) await show({ instant: !!h?.carried });
     if (!h) return;
     const app = apps.find((a) => a.name === h.app);
+    const md = h.media;
+    pendingMedia =
+      md && Number.isFinite(md.t) ? { t: md.t, dur: Number.isFinite(md.dur) ? md.dur : null, play: !!md.play } : null;
     if (app && currentApp !== app) openApp(app, h.url);
-    else if (!app && h.settings) openSettings();
+    else {
+      pendingMedia = null;
+      if (!app && h.settings) openSettings();
+    }
   }
 
   function openFromBubble() {

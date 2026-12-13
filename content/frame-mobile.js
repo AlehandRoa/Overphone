@@ -502,6 +502,27 @@
     );
   }
 
+  // Telefon başka sekmeye taşındı: video kaldığı saniyeden devam etsin. Sayfa yeni yüklendi,
+  // video henüz yok; aynı uzunlukta bir video çıkınca (önce reklam gelebilir) ona sarılır.
+  function restoreMedia(v) {
+    const t = Number(v?.t);
+    const dur = Number(v?.dur) || 0;
+    if (!Number.isFinite(t) || t <= 0 || siteMedia) return;
+    const until = Date.now() + 30000;
+    const timer = setInterval(() => {
+      if (Date.now() > until) return clearInterval(timer);
+      const list = [...document.querySelectorAll("video, audio")].filter(
+        (m) => Number.isFinite(m.duration) && m.duration > 0
+      );
+      const m = list.find((m) => (dur ? Math.abs(m.duration - dur) < 2 : m.duration > t));
+      if (!m) return;
+      clearInterval(timer);
+      if (t < m.duration - 1) m.currentTime = t;
+      if (v.play) m.play().catch(() => {});
+      else m.pause();
+    }, 300);
+  }
+
   // Telefondan gelen komutlar
   window.addEventListener("message", (e) => {
     if (e.source !== window.parent || !e.data || !e.data.__telefonCmd) return;
@@ -544,6 +565,8 @@
       const v = Math.max(0, Math.min(1, Number(e.data.value)));
       m.volume = v;
       m.muted = v === 0;
+    } else if (cmd === "media-restore") {
+      restoreMedia(e.data.value);
     } else if (cmd === "exit-fullscreen") {
       exitFs();
     } else if (cmd === "app-back") {

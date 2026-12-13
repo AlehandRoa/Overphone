@@ -38,7 +38,7 @@ Derleme aracı, framework veya `npm` bağımlılığı yoktur: düz HTML, CSS ve
 
 **Telefon**
 - `Alt+Shift+P` ile aç/kapat; serbestçe sürüklenir, konumu hatırlanır
-- Sekmeden sekmeye geçer, kaldığınız uygulamadan devam eder
+- Sekmeden sekmeye geçer, kaldığınız uygulamadan devam eder (oynayan video kaldığı saniyeden sürer)
 - Dikey / yatay döndürme (yatay uygulamalarda kendiliğinden döner)
 - Güç tuşu: telefon iner, köşede küçük bir balon kalır
 
