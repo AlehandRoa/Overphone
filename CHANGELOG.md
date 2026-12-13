@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-14
+
 ### Added
 - German (Deutsch) and Spanish (Español) interface, store description and date / time formats
 - Settings → Appearance: dark, light or automatic theme (follows the computer) for Settings, and an
