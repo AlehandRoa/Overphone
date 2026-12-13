@@ -176,6 +176,11 @@
     noteArea.spellcheck = false;
     note.append(noteArea);
     chrome.storage.local.get(NOTE_KEY).then((r) => (noteArea.value = r[NOTE_KEY] || ""));
+    // Follow changes made elsewhere (another tab, an imported backup) unless the note is being edited
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area === "local" && NOTE_KEY in changes && noteArea.ownerDocument.activeElement !== noteArea)
+        noteArea.value = changes[NOTE_KEY].newValue || "";
+    });
     let noteTimer = null;
     noteArea.addEventListener("input", () => {
       clearTimeout(noteTimer);
@@ -221,6 +226,7 @@
     size: ["#8e8e93", '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M10.5 18h3"/>'],
     language: ["#ff2d55", '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.6 2.6 2.6 13.4 0 16M12 4c-2.6 2.6-2.6 13.4 0 16"/>'],
     sound: ["#ff3b30", '<path d="M5 9.5h3l4-3.5v12l-4-3.5H5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'],
+    backup: ["#30b0c7", '<path d="M12 4v10M8 10.5l4 4 4-4"/><path d="M5 15.5v2A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5v-2"/>'],
     gestures: ["#ff9f0a", '<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V12m0-1a1.5 1.5 0 0 1 3 0v3.5A5.5 5.5 0 0 1 12.5 20h-1A5.5 5.5 0 0 1 6 14.5V12a1.5 1.5 0 0 1 3 0"/>'],
   };
   const setIcon = (key) =>
@@ -266,6 +272,7 @@
           <section class="set-list">
             ${link("language", "language", t("set.language"))}
             ${link("gestures", "gestures", t("set.gestures"))}
+            ${link("backup", "backup", t("set.backup"))}
           </section>
         </div>
         ${sub("wallpaper", t("set.wallpaper"), `
@@ -302,6 +309,13 @@
           </section>`)}
         ${sub("language", t("set.language"), `<section class="set-list set-checks lang-seg"></section>`)}
         ${sub("gestures", t("set.gestures"), `<p class="set-hint">${t("set.gesturesHelp")}</p>`)}
+        ${sub("backup", t("set.backup"), `
+          <section class="set-list">
+            <button type="button" class="set-row set-link set-action backup-export">${t("set.export")}</button>
+            <label class="set-row set-link set-action">${t("set.import")}<input type="file" class="backup-file" accept="application/json,.json" hidden></label>
+          </section>
+          <p class="set-hint set-hint-after backup-msg" role="status"></p>
+          <p class="set-hint set-hint-after">${t("set.backupHelp")}</p>`)}
       </div>
     `;
 
@@ -426,6 +440,50 @@
     lockOn.addEventListener("change", () => {
       state.settings.lock = lockOn.checked;
       commit();
+    });
+
+    // Backup: export to / import from a JSON file. Only known keys are written back, each one checked
+    // (an edited or foreign file can't inject other storage keys or non-image data).
+    const backupMsg = container.querySelector(".backup-msg");
+    const backupFile = container.querySelector(".backup-file");
+    const HOME_KEY = "telefonHome";
+    const BACKUP_KEYS = [SETTINGS_KEY, HOME_KEY, globalThis.OverphoneUserApps.CUSTOM_KEY, globalThis.OverphoneUserApps.HIDDEN_KEY, NOTE_KEY, IMAGE_KEY];
+    const sayBackup = (key, vars, ok = false) => {
+      backupMsg.textContent = t(key, vars);
+      backupMsg.classList.toggle("ok", ok);
+    };
+    container.querySelector(".backup-export").addEventListener("click", async () => {
+      const r = await chrome.storage.local.get(BACKUP_KEYS);
+      const data = {};
+      for (const k of BACKUP_KEYS) if (r[k] !== undefined) data[k] = r[k];
+      const json = JSON.stringify({ app: "overphone", version: 1, exported: new Date().toISOString(), data }, null, 2);
+      const d = new Date();
+      const ymd = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+      const file = `overphone-backup-${ymd}.json`;
+      const doc = container.ownerDocument;
+      const a = doc.createElement("a");
+      a.href = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+      a.download = file;
+      container.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      sayBackup("set.exported", { file }, true);
+    });
+    backupFile.addEventListener("change", async () => {
+      const f = backupFile.files && backupFile.files[0];
+      backupFile.value = "";
+      if (!f) return;
+      if (f.size > 10 * 1024 * 1024) return sayBackup("set.importBig");
+      const values = parseBackup(await f.text().catch(() => ""));
+      if (!values) return sayBackup("set.importErr");
+      await chrome.storage.local.set(values);
+      Object.assign(state, await load()); // also applies the backup's language
+      onChange(state, "imported");
+      refresh();
+      await readApps();
+      renderApps();
+      sayBackup("set.imported", null, true);
     });
 
     // Interface sounds (a short tap plays when they are turned on)
@@ -618,6 +676,68 @@
         return current;
       },
     };
+  }
+
+  // --- Backup file checks -------------------------------------------------------
+  const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+  const strList = (v, max = 200) =>
+    Array.isArray(v) ? v.filter((s) => typeof s === "string" && s.length <= 60).slice(0, max) : [];
+
+  function sanitizeSettings(raw) {
+    const out = {};
+    if (typeof raw.wallpaper === "string" && (raw.wallpaper === "custom" || WALLPAPERS[raw.wallpaper] || OLD_WALLPAPERS[raw.wallpaper]))
+      out.wallpaper = raw.wallpaper;
+    if (typeof raw.lang === "string" && I18n.LANGS[raw.lang]) out.lang = raw.lang;
+    if (["s", "m", "l"].includes(raw.size)) out.size = raw.size;
+    for (const k of ["lock", "wallDim", "sounds"]) if (typeof raw[k] === "boolean") out[k] = raw[k];
+    if (isObj(raw.widgets)) {
+      out.widgets = {};
+      for (const k of Object.keys(DEFAULTS.widgets)) if (typeof raw.widgets[k] === "boolean") out.widgets[k] = raw.widgets[k];
+    }
+    if (isObj(raw.glass)) {
+      const g = raw.glass;
+      out.glass = {};
+      if (typeof g.on === "boolean") out.glass.on = g.on;
+      if (Number.isFinite(g.delay)) out.glass.delay = Math.min(30, Math.max(1, Math.round(g.delay)));
+      if (Number.isFinite(g.level)) out.glass.level = Math.min(90, Math.max(10, Math.round(g.level / 5) * 5));
+    }
+    return out;
+  }
+
+  // JSON text → { storageKey: value } to write, or null when it isn't a usable Overphone backup
+  function parseBackup(text) {
+    let j;
+    try {
+      j = JSON.parse(text);
+    } catch {
+      return null;
+    }
+    if (!isObj(j) || j.app !== "overphone" || !isObj(j.data)) return null;
+    const d = j.data;
+    const U = globalThis.OverphoneUserApps;
+    const out = {};
+    if (isObj(d[SETTINGS_KEY])) out[SETTINGS_KEY] = sanitizeSettings(d[SETTINGS_KEY]);
+    if (isObj(d.telefonHome)) {
+      const h = d.telefonHome;
+      out.telefonHome = {
+        dock: strList(h.dock, 4),
+        grid: strList(h.grid),
+        known: strList(h.known),
+        hidden: strList(h.hidden),
+        recent: strList(h.recent, 8),
+      };
+    }
+    if (Array.isArray(d[U.CUSTOM_KEY]))
+      out[U.CUSTOM_KEY] = d[U.CUSTOM_KEY]
+        .filter((e) => U.make(e))
+        .map((e) => ({ name: U.cleanName(e.name), url: U.parseUrl(e.url), desktop: !!e.desktop }))
+        .slice(0, 30);
+    if (Array.isArray(d[U.HIDDEN_KEY])) out[U.HIDDEN_KEY] = strList(d[U.HIDDEN_KEY]);
+    if (typeof d[NOTE_KEY] === "string") out[NOTE_KEY] = d[NOTE_KEY].slice(0, 5000);
+    const img = d[IMAGE_KEY];
+    if (typeof img === "string" && img.length < 8_000_000 && /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(img))
+      out[IMAGE_KEY] = img;
+    return Object.keys(out).length ? out : null;
   }
 
   // Average brightness of a bundled wallpaper (null for custom images: phone.js measures those)

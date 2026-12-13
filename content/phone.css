@@ -1383,6 +1383,11 @@ button {
 }
 /* Pick-one lists (phone size, language): a check mark on the chosen row */
 .set-check { cursor: pointer; }
+/* Action rows (Export / Import): accent-colored text, no value or arrow */
+.set-action { color: var(--accent); cursor: pointer; }
+.set-hint.backup-msg { color: #ff6961; }
+.set-hint.backup-msg.ok { color: #30d158; }
+.backup-msg:empty { display: none; }
 .set-check.selected::after { content: "\2713"; color: var(--accent); font-weight: 700; }
 
 .settings-view section {

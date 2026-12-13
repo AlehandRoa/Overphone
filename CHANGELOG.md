@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 ## [Unreleased]
 
 ### Added
+- Settings → Backup: export settings, Home Screen layout, added websites, note and wallpaper to a JSON
+  file, and import them again (each value is checked; unknown keys are ignored)
 - Optional interface sounds (Settings → Sounds, off by default): a tap when an app opens, a lock sound
   for the power button / lock, a soft tone on unlock. Synthesized with Web Audio, no sound files
 - Settings redesigned like a phone: a short main list (with the current value on each row) and a page

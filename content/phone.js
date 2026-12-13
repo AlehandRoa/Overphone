@@ -266,6 +266,7 @@
   function applySettings(_state, hint) {
     const s = state.settings;
     if (hint === "sound-preview") return playSound("tap");
+    if (hint === "imported") homeReady = loadHome(); // a backup brought its own Home Screen layout
     phone.style.setProperty("--g", String(s.glass.level / 100));
     phone.classList.toggle("glass-full", s.glass.level >= 60);
     if (hint === "glass-preview") return previewGlass();
