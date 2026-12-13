@@ -265,6 +265,7 @@
 
   function applySettings(_state, hint) {
     const s = state.settings;
+    if (hint === "sound-preview") return playSound("tap");
     phone.style.setProperty("--g", String(s.glass.level / 100));
     phone.classList.toggle("glass-full", s.glass.level >= 60);
     if (hint === "glass-preview") return previewGlass();
@@ -281,6 +282,44 @@
       fitFrame();
     });
     scheduleGlass();
+  }
+
+  // --- Interface sounds (Settings → Sounds, off by default) --------------------
+  // Synthesized with Web Audio: no sound files, nothing copied from a real phone. Played only for
+  // things the user does (open an app, lock, unlock), so the page's autoplay rules allow them.
+  let audioCtx = null;
+  function playSound(kind) {
+    if (!state.settings?.sounds) return;
+    try {
+      audioCtx ??= new AudioContext();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const ac = audioCtx;
+      const t0 = ac.currentTime + 0.005;
+      const out = ac.createGain();
+      out.gain.value = 0.18;
+      out.connect(ac.destination);
+      const tone = (freq, to, start, dur, type, vol) => {
+        const o = ac.createOscillator();
+        const g = ac.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(freq, t0 + start);
+        if (to) o.frequency.exponentialRampToValueAtTime(to, t0 + start + dur);
+        g.gain.setValueAtTime(0.0001, t0 + start);
+        g.gain.exponentialRampToValueAtTime(vol, t0 + start + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + start + dur);
+        o.connect(g).connect(out);
+        o.start(t0 + start);
+        o.stop(t0 + start + dur + 0.02);
+      };
+      if (kind === "tap") tone(1800, 1200, 0, 0.035, "triangle", 0.5);
+      else if (kind === "lock") {
+        tone(220, 110, 0, 0.09, "sine", 1);
+        tone(2600, 1800, 0, 0.012, "square", 0.08);
+      } else if (kind === "unlock") {
+        tone(660, 0, 0, 0.07, "sine", 0.6);
+        tone(990, 0, 0.06, 0.1, "sine", 0.6);
+      }
+    } catch {}
   }
 
   // iPhone açık duvar kağıdında yazılar okunsun diye kendiliğinden karartır. Duvar kağıdı
@@ -514,6 +553,7 @@
   }
 
   function launch(app) {
+    playSound("tap");
     // Öneriler klasörü: en son açılan uygulamalar
     homeLayout.recent = [app.name, ...(homeLayout.recent || []).filter((n) => n !== app.name)].slice(0, 8);
     saveHome();
@@ -2619,6 +2659,7 @@
 
   function unlock() {
     if (!locked) return;
+    playSound("unlock");
     phone.classList.remove("unlock-drag");
     phone.style.setProperty("--unlock", "1");
     setTimeout(() => {
@@ -2984,6 +3025,7 @@
         return;
       case "lock":
         setCc(false);
+        playSound("lock");
         setLocked(true);
         return;
       case "power":
@@ -3322,6 +3364,7 @@
   });
 
   function minimize() {
+    playSound("lock");
     if (pipWin) return toggle();
     // Arkada çalabilen uygulamalar (Spotify) küçültünce de çalmaya devam eder
     if (!currentApp?.background) sendToFrame("media-suspend");

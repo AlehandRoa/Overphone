@@ -42,7 +42,7 @@ Status: ✅ done · 🚧 in progress · 📋 planned · 💡 idea
 ## v0.5 – Personalization 🚧
 - ✅ Settings redesigned: main list + sliding pages per section
 - ✅ Manage the app list from Settings: add any website, turn built-in apps off (reorder on the Home Screen)
-- 📋 Optional interface sounds (lock, taps)
+- ✅ Optional interface sounds (tap, lock, unlock), synthesized, off by default
 - 📋 Export / import settings
 - 📋 Light / dark theme and accent color
 - 📋 More interface languages (community translations)

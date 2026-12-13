@@ -44,6 +44,7 @@
     glass: { on: false, delay: 5, level: 60 },
     lock: true, // telefon açılınca kilit ekranı
     wallDim: true, // duvar kağıdını karart (yazılar her duvar kağıdında okunsun)
+    sounds: false, // interface sounds: tap, lock, unlock
   };
 
   async function load() {
@@ -219,6 +220,7 @@
     apps: ["#007aff", '<rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/>'],
     size: ["#8e8e93", '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M10.5 18h3"/>'],
     language: ["#ff2d55", '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.6 2.6 2.6 13.4 0 16M12 4c-2.6 2.6-2.6 13.4 0 16"/>'],
+    sound: ["#ff3b30", '<path d="M5 9.5h3l4-3.5v12l-4-3.5H5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'],
     gestures: ["#ff9f0a", '<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V12m0-1a1.5 1.5 0 0 1 3 0v3.5A5.5 5.5 0 0 1 12.5 20h-1A5.5 5.5 0 0 1 6 14.5V12a1.5 1.5 0 0 1 3 0"/>'],
   };
   const setIcon = (key) =>
@@ -254,6 +256,7 @@
           </section>
           <section class="set-list">
             <label class="set-row">${setIcon("lock")}<span>${t("set.lockOnOpen")}</span><input type="checkbox" class="switch lock-on"></label>
+            <label class="set-row">${setIcon("sound")}<span>${t("set.sounds")}</span><input type="checkbox" class="switch sound-on"></label>
             ${link("size", "size", t("set.size"))}
           </section>
           <section class="set-list">
@@ -425,6 +428,14 @@
       commit();
     });
 
+    // Interface sounds (a short tap plays when they are turned on)
+    const soundOn = container.querySelector(".sound-on");
+    soundOn.addEventListener("change", () => {
+      state.settings.sounds = soundOn.checked;
+      commit();
+      if (soundOn.checked) onChange(state, "sound-preview");
+    });
+
     // Duvar kağıdını karart
     const dimOn = container.querySelector(".dim-on");
     dimOn.addEventListener("change", () => {
@@ -567,6 +578,7 @@
     function refresh() {
       const s = state.settings;
       lockOn.checked = s.lock !== false;
+      soundOn.checked = !!s.sounds;
       dimOn.checked = s.wallDim !== false;
       glassOn.checked = s.glass.on;
       glassDelay.value = s.glass.delay;

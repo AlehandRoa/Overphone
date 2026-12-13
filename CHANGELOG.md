@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 ## [Unreleased]
 
 ### Added
+- Optional interface sounds (Settings → Sounds, off by default): a tap when an app opens, a lock sound
+  for the power button / lock, a soft tone on unlock. Synthesized with Web Audio, no sound files
 - Settings redesigned like a phone: a short main list (with the current value on each row) and a page
   per section that slides in from the right; "‹ Settings" or the back gesture returns
 - Settings → Apps: add any website as an app (name, address, optional desktop site) and turn built-in apps
