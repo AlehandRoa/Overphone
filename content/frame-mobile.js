@@ -112,6 +112,15 @@
         max-width: none !important; max-height: none !important;
         top: 0 !important; left: 0 !important; margin: 0 !important;
       }
+      /* Üstteki kutular transform / filter taşırsa "fixed" ekrana değil o kutuya göre yerleşir
+         (X'in akışı gönderileri transform ile dizer): tam ekran süresince bunlar kapanır ve
+         kutular üste çıkar ki sitenin sabit başlığı / alt çubuğu videonun üstünde kalmasın */
+      [data-telefon-fs-anc] {
+        transform: none !important; translate: none !important; filter: none !important;
+        backdrop-filter: none !important; perspective: none !important;
+        contain: none !important; will-change: auto !important;
+        z-index: 2147483647 !important;
+      }
       [data-telefon-fs] video {
         width: 100% !important; height: 100% !important;
         top: 0 !important; left: 0 !important; margin: 0 !important; transform: none !important;
@@ -720,7 +729,11 @@
     }
   }
 
+  // X'te tam ekran telefonu döndürmez (null = olduğu yönde kalsın)
+  const NO_ROTATE = /(^|\.)(x|twitter)\.com$/.test(location.hostname);
+
   function wantsLandscape(el) {
+    if (NO_ROTATE) return null;
     const v = el instanceof HTMLVideoElement ? el : el.querySelector?.("video");
     if (!v || !v.videoWidth) return true; // bilinmiyorsa videolar genelde yataydır
     return v.videoWidth >= v.videoHeight;
@@ -731,9 +744,15 @@
     clearPath();
     const v = el instanceof HTMLVideoElement ? null : el.querySelector?.("video");
     for (let n = v?.parentElement; n && n !== el; n = n.parentElement) n.setAttribute("data-telefon-fs-path", "");
+    for (let n = el.parentElement; n && n !== document.documentElement; n = n.parentElement) {
+      n.setAttribute("data-telefon-fs-anc", "");
+    }
   }
   function clearPath() {
-    for (const n of document.querySelectorAll("[data-telefon-fs-path]")) n.removeAttribute("data-telefon-fs-path");
+    for (const n of document.querySelectorAll("[data-telefon-fs-path], [data-telefon-fs-anc]")) {
+      n.removeAttribute("data-telefon-fs-path");
+      n.removeAttribute("data-telefon-fs-anc");
+    }
   }
   // Telefon dönünce oynatıcı kendini yeni ölçüye göre yeniden çizsin
   function nudgeResize() {
@@ -789,6 +808,7 @@
   try {
     const so = screen.orientation;
     so.lock = (o) => {
+      if (NO_ROTATE) return Promise.resolve();
       post("orientation", { landscape: /landscape/.test(String(o)) });
       return Promise.resolve();
     };

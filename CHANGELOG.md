@@ -15,6 +15,7 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) temellidir ve
 ### Düzeltildi
 - Telefon içi tam ekranda video (YouTube, X) yatay ekrana tam sığıyor
 - Ayrı pencere (PiP) düğmesi: telefon pencerenin dışında kalıp görünmüyordu
+- X'te tam ekran: video akışın ortasında kalmıyor, ekranı kaplıyor; telefon yan dönmüyor
 
 ## [0.3.0]
 
