@@ -6,17 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
-### Added
-- Cover image (`docs/cover.jpg`) shown at the top of the README
-- Extension icon (`icons/`, 16–128 px; simplified phone shape at toolbar sizes)
-- `home: false` option in `apps.js`: the app starts in the App Library only
-
-### Changed
-- 101 Okey is no longer on the default Home Screen (still in the App Library)
-- Landscape works like a real phone: the Dynamic Island moves to the side the top edge turned to
-  (also while a video plays) and the side and power buttons follow the rotation
-
-## [0.4.0]
+## [0.4.0] - 2026-12-14
 
 ### Added
 - New name: **Overphone**
@@ -26,12 +16,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - Playing video continues from the same second when the phone moves to another tab
 - Open-source docs: README, LICENSE (MIT), ROADMAP, CONTRIBUTING, SECURITY, Code of Conduct
 - Architecture doc (`docs/ARCHITECTURE.md`), GitHub issue / PR templates and CI checks
+- Cover image (`docs/cover.jpg`) shown at the top of the README
+- Extension icon (`icons/`, 16–128 px; simplified phone shape at toolbar sizes)
+- `home: false` option in `apps.js`: the app starts in the App Library only
 
 ### Changed
 - App categories in `apps.js` are now keys (`social`, `entertainment`, `games`, `tools`); app names can be
   translated with `names`
 - The clock shows no AM/PM, like a phone's status bar
 - Old wallpaper choices move to the closest new wallpaper automatically
+- Landscape works like a real phone: the Dynamic Island moves to the side the top edge turned to
+  (also while a video plays) and the side and power buttons follow the rotation
+
+### Removed
+- 101 Okey app
 
 ### Fixed
 - Full-screen video inside the phone (YouTube, X) fills the landscape screen

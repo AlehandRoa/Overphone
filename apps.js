@@ -92,25 +92,6 @@ return [
       `<path d="${TIKTOK_NOTE}" fill="#fff"/></g></svg>`,
   },
   {
-    name: "101 Okey",
-    glyph: '<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><rect x="2.6" y="6.5" width="5.6" height="11" rx="1.3"/><rect x="9.2" y="6.5" width="5.6" height="11" rx="1.3"/><rect x="15.8" y="6.5" width="5.6" height="11" rx="1.3"/><path d="M5.4 10v4.5M12 10.2a1.3 1.8 0 1 0 .01 0M18.6 10v4.5"/></svg>',
-    category: "games",
-    url: "https://101okey.fun/",
-    icon: "101",
-    color: "linear-gradient(160deg, #1f8a52, #0b4a2a)",
-    landscape: true,
-    home: false, // App Library only by default
-    // Sitenin kendi logosu gibi: üç okey taşı (1 kırmızı, 0 siyah, 1 mavi)
-    logo:
-      '<svg viewBox="0 0 24 24" font-family="Segoe UI, system-ui, sans-serif" font-weight="800" ' +
-      'font-size="6.2" text-anchor="middle">' +
-      '<g fill="#f7efdc"><rect x="3.2" y="7.2" width="5.4" height="9.6" rx="1.2"/>' +
-      '<rect x="9.3" y="7.2" width="5.4" height="9.6" rx="1.2"/>' +
-      '<rect x="15.4" y="7.2" width="5.4" height="9.6" rx="1.2"/></g>' +
-      '<text x="5.9" y="14.1" fill="#d6262f">1</text><text x="12" y="14.1" fill="#1d1d1f">0</text>' +
-      '<text x="18.1" y="14.1" fill="#1f5fd1">1</text></svg>',
-  },
-  {
     name: "WhatsApp",
     glyph: '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M12 3.8a8.2 8.2 0 0 0-7.05 12.4L3.8 20.2l4.1-1.08A8.2 8.2 0 1 0 12 3.8z"/><path fill="currentColor" d="M9.6 8.4c-.18-.4-.37-.4-.54-.41h-.46a.9.9 0 0 0-.64.3 2.7 2.7 0 0 0-.84 2c0 1.18.86 2.32.98 2.48.12.16 1.66 2.66 4.1 3.62 2.03.8 2.44.64 2.88.6.44-.04 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28-.24-.12-1.42-.7-1.64-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.01-.37-1.93-1.19-.71-.64-1.2-1.42-1.33-1.66-.14-.24-.02-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.53-1.3-.74-1.78z"/></svg>',
     category: "social",

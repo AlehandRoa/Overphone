@@ -2432,7 +2432,7 @@
   // böylece ekranın ortasına doğru açılır. Dikeye dönerken geldiği yönün tersine döner.
   const ROTATE_MS = 450;
   let landscape = false;
-  let autoLandscape = false; // yatay uygulama (ör. 101 Okey) telefonu kendisi çevirdi
+  let autoLandscape = false; // a landscape app (apps.js → landscape: true) rotated the phone itself
   let immersive = false; // bir öğe telefon içinde tam ekranda
   let landscapeBeforeFs = false;
   let posBeforeRotate = null;
@@ -2446,7 +2446,7 @@
     rotation.finish();
   }
 
-  // Yatay oynanan uygulamalarda (apps.js'te landscape: true, ör. 101 Okey) telefon yatayda
+  // Yatay oynanan uygulamalarda (apps.js → landscape: true) telefon yatayda
   // daha geniş olur: oyun masası küçük ekrana sıkışmasın.
   const wideFor = (isLandscape) => isLandscape && !!currentApp?.landscape;
 

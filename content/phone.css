@@ -1885,7 +1885,7 @@ svg { display: block; }
   height: var(--phone-w);
 }
 
-/* Yatay oynanan uygulamalar (ör. 101 Okey): telefon yatayda büyür.
+/* Yatay oynanan uygulamalar (apps.js → landscape: true): telefon yatayda büyür.
    Oran normal telefonla aynı; ekrana sığacak kadar, en fazla 960px genişlik. */
 .phone.landscape.wide {
   --wide-w: min(960px, calc(100vw - 32px), calc((100vh - 32px) / 0.49));
