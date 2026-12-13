@@ -1,18 +1,18 @@
 // Overphone – background (service worker)
-// Kısayol veya araç çubuğu simgesi, etkin sekmeye telefon katmanını enjekte eder.
-// Katman zaten varsa aynı betik onu açıp kapatır (bkz. content/phone.js).
+// The shortcut or toolbar icon injects the phone layer into the active tab.
+// If the layer is already there, the same script opens or closes it (see content/phone.js).
 
 importScripts("apps.js");
 
-// Uygulamaların alan adları (www./m. olmadan): instagram.com, youtube.com, x.com …
+// App domains (without www./m.): instagram.com, youtube.com, x.com …
 const baseDomain = (url) => new URL(url).hostname.split(".").slice(-2).join(".");
-// Eklenti içi uygulamalar (oyunlar, local: true) site değil: kurallara girmez
+// Apps inside the extension (games, local: true) aren't sites: they get no rules
 const APPS = (globalThis.TELEFON_APPS || []).filter((a) => !a.local);
 const APP_DOMAINS = [...new Set(APPS.map((a) => baseDomain(a.url)))];
-// Masaüstü kimliğiyle açılan uygulamalar (apps.js'te desktop: true, ör. WhatsApp Web)
+// Apps opened with a desktop identity (desktop: true in apps.js, e.g. WhatsApp Web)
 const DESKTOP_DOMAINS = [...new Set(APPS.filter((a) => a.desktop).map((a) => baseDomain(a.url)))];
-// Uygulamaların giriş için yönlendirdiği siteler ("Facebook / Apple ile giriş"). Google, YouTube,
-// Instagram, X… zaten uygulama alan adı. Girişte takılan başka bir site olursa buraya ekle.
+// Sites apps send you to for signing in ("Continue with Facebook / Apple"). Google, YouTube,
+// Instagram, X… are app domains already. If sign-in gets stuck on another site, add it here.
 const LOGIN_DOMAINS = ["facebook.com", "apple.com"];
 const PHONE_FILES = ["i18n.js", "apps.js", "content/home.js", "content/phone.js"];
 
@@ -45,11 +45,11 @@ chrome.storage.onChanged.addListener((changes, area) => {
 });
 const COOKIE_DOMAINS = [...new Set(APPS.filter((a) => a.shareCookies).map((a) => baseDomain(a.url)))];
 
-// --- Telefon durumu ----------------------------------------------------------
-// Telefonun bulunduğu sekmeler: { [tabId]: { visible, pip } }. phone.js her açılış,
-// kapanış ve ayrı pencere değişiminde haber verir. Kurallar ve çerez paylaşımı
-// yalnızca bu duruma göre açılır; telefon yokken hiçbir site etkilenmez.
-// Service worker uykuya geçebildiği için durum chrome.storage.session'da tutulur.
+// --- Phone state -------------------------------------------------------------
+// Tabs that have the phone: { [tabId]: { visible, pip } }. phone.js reports every open, close
+// and separate-window change. Rules and cookie sharing are turned on only from this state;
+// without a phone no site is affected.
+// The service worker can go to sleep, so the state lives in chrome.storage.session.
 
 const STATE_KEY = "telefonState";
 const SHARING_KEY = "telefonCookiesShared";
@@ -58,7 +58,7 @@ async function getState() {
   return (await chrome.storage.session.get(STATE_KEY))[STATE_KEY] || {};
 }
 
-// Durum değişiklikleri sırayla işlenir (aynı anda gelen mesajlar birbirini ezmesin).
+// State changes are handled one at a time (messages arriving together don't overwrite each other).
 let stateQueue = Promise.resolve();
 function updateState(change) {
   stateQueue = stateQueue
@@ -78,7 +78,7 @@ async function applyState(state) {
   const pip = tabs.some((t) => t.pip);
   await setRules(tabIds, pip);
 
-  // Çerez paylaşımı yalnızca telefon ekrandayken (sayfada ya da ayrı pencerede) açık.
+  // Cookie sharing is on only while the phone is on screen (in the page or in the separate window).
   const wantSharing = tabs.some((t) => t.visible || t.pip);
   const sharing = !!(await chrome.storage.session.get(SHARING_KEY))[SHARING_KEY];
   if (wantSharing !== sharing) {
@@ -87,13 +87,13 @@ async function applyState(state) {
   }
 }
 
-// phone.js'ten gelen durum bildirimleri. Yalnızca bu eklentinin kendi betikleri
-// mesaj gönderebilir (sayfalar ve frame-mobile.js gönderemez).
+// State reports from phone.js. Only this extension's own scripts can send messages
+// (pages and frame-mobile.js can't).
 chrome.runtime.onMessage.addListener((msg, sender) => {
   const tabId = sender.tab?.id;
   if (!msg || msg.__telefon !== "state" || tabId === undefined) return;
   updateState((s) => {
-    if (msg.userHide) clearCarry(); // kullanıcı kapattı: başka sekmeye taşıma
+    if (msg.userHide) clearCarry(); // the user closed it: don't carry it to another tab
     if (msg.gone) delete s[tabId];
     else s[tabId] = { visible: !!msg.visible, pip: !!msg.pip, minimized: !!msg.minimized };
   });
@@ -103,11 +103,11 @@ chrome.tabs.onRemoved.addListener(async (tabId) => {
   if (tabId in (await getState())) updateState((s) => delete s[tabId]);
 });
 
-// Sekmede yeni sayfa açılınca telefon da gider. phone.js bunu her zaman bildiremeyebilir;
-// sayfa yüklenince telefonun hâlâ orada olup olmadığına bakıyoruz.
+// When a new page opens in the tab, the phone goes with it. phone.js can't always report that,
+// so when the page loads we check whether the phone is still there.
 chrome.tabs.onUpdated.addListener(async (tabId, info, tab) => {
   if (info.status !== "complete") return;
-  // Telefon taşınırken açılamayan bir sayfadaydık (ör. yeni sekme), şimdi sayfa yüklendi
+  // While the phone was being carried we were on a page it can't open on (e.g. a new tab); now a page has loaded
   if (tab.active) carryInto(tabId, tab.windowId);
   if (!(tabId in (await getState()))) return;
   let alive = false;
@@ -121,17 +121,17 @@ chrome.tabs.onUpdated.addListener(async (tabId, info, tab) => {
   if (!alive) updateState((s) => delete s[tabId]);
 });
 
-// --- Başlık kuralları (declarativeNetRequest) -------------------------------
-// Telefonun bulunduğu sekmelerin iframe (sub_frame) isteklerinde:
-//  1) X-Frame-Options ve Content-Security-Policy yanıt başlıkları kaldırılır,
-//     böylece Instagram/YouTube gibi siteler iframe içinde açılabilir.
-//  2) User-Agent mobil Chrome olarak değiştirilir, siteler mobil görünümü gönderir.
-// Telefon ayrı penceredeyken (Document PiP) oradaki istekler sekmeye bağlı sayılmadığı için
-// uygulama alan adlarının iframe'leri her yerde serbest bırakılır; pencere kapanınca bu kural da kalkar.
-// Kurallar "oturum kuralı"dır: tarayıcı kapanınca silinir.
+// --- Header rules (declarativeNetRequest) ----------------------------------------
+// For iframe (sub_frame) requests in tabs that have the phone:
+//  1) the X-Frame-Options and Content-Security-Policy response headers are removed,
+//     so sites like Instagram / YouTube can open inside an iframe.
+//  2) User-Agent becomes mobile Chrome, so sites send their mobile layout.
+// While the phone is in the separate window (Document PiP), requests there don't count as the tab's,
+// so app-domain iframes are allowed everywhere; that rule goes away when the window closes.
+// The rules are session rules: they are deleted when the browser closes.
 
 const RULE_FRAME = 1;
-const RULE_OLD_MOBILE_UA = 2; // eski sürümden kalma; yalnızca temizlemek için
+const RULE_OLD_MOBILE_UA = 2; // left over from an older version; only for cleanup
 const RULE_MOBILE_UA_XHR = 3;
 const RULE_FRAME_APPS = 4;
 const RULE_EMBED_ALLOW = 5;
@@ -151,7 +151,7 @@ const MOBILE_HEADERS = () => [
   { header: "sec-ch-ua-platform", operation: "set", value: '"Android"' },
 ];
 
-// content/frame-mobile.js'teki User-Agent ile aynı olmalı.
+// Must match the User-Agent in content/frame-mobile.js.
 function mobileUserAgent() {
   const major = navigator.userAgent.match(/Chrome\/(\d+)/)?.[1] || "131";
   return (
@@ -160,12 +160,12 @@ function mobileUserAgent() {
   );
 }
 
-// Tarayıcı iframe isteklerine "Sec-Fetch-Dest: iframe" ekler; Instagram bunu görünce
-// ilk sayfada "Sorry, this page isn't available" gösteriyor. Normal sayfa açılışı gibi gösteriyoruz.
+// The browser adds "Sec-Fetch-Dest: iframe" to iframe requests; when Instagram sees it, the
+// first page shows "Sorry, this page isn't available". We make it look like a normal page load.
 const FETCH_DEST_HEADER = { header: "sec-fetch-dest", operation: "set", value: "document" };
 
-// Başka sitelere gömülü video/doğrulama çerçeveleri (YouTube embed, reCAPTCHA, Instagram embed)
-// uygulama alan adında olsa da bu kurallardan muaf tutulur; normal siteler etkilenmesin.
+// Video / verification frames embedded in other sites (YouTube embed, reCAPTCHA, Instagram embed)
+// are exempt from these rules even on app domains, so normal sites aren't affected.
 const EMBED_REGEX =
   "^https://[^/]*(youtube\\.com/embed/|google\\.com/recaptcha/|google\\.com/maps/embed|" +
   "accounts\\.google\\.com/gsi/|instagram\\.com/.*/embed)";
@@ -180,7 +180,7 @@ function buildRules(tabIds, pip, withFetchDest = true) {
     ],
     requestHeaders: [...MOBILE_HEADERS(), ...(withFetchDest ? [FETCH_DEST_HEADER] : [])],
   };
-  // -1: sekmeye bağlı olmayan istekler; ayrı pencere açıkken onlar da kurallara girsin.
+  // -1: requests not tied to a tab; while the separate window is open they get the rules too.
   const ids = pip ? [...tabIds, -1] : tabIds;
   const rules = [];
   if (pip) {
@@ -194,15 +194,15 @@ function buildRules(tabIds, pip, withFetchDest = true) {
   if (ids.length) {
     rules.push(
       {
-        // Telefonun bulunduğu sekmelerde yalnızca uygulama (ve giriş) alan adlarının iframe'leri
+        // In tabs that have the phone, only iframes of app (and sign-in) domains
         id: RULE_FRAME,
         priority: 1,
         condition: { resourceTypes: ["sub_frame"], requestDomains: D.frame, tabIds: ids },
         action: frameAction,
       },
       {
-        // Uygulamaların sayfa içinden yaptığı veri istekleri (ör. X'in akışı) de mobil görünsün;
-        // yoksa sunucu "telefon" sayfası ile "masaüstü" isteği arasındaki uyumsuzluğa takılabilir.
+        // Data requests apps make from inside the page (e.g. X's feed) look mobile too;
+        // otherwise the server may trip over a "phone" page sending "desktop" requests.
         id: RULE_MOBILE_UA_XHR,
         priority: 1,
         condition: {
@@ -215,7 +215,7 @@ function buildRules(tabIds, pip, withFetchDest = true) {
     );
   }
   if (rules.length && D.desktop.length) {
-    // Masaüstü uygulamalarının iframe'i gerçek tarayıcı kimliğiyle açılır (mobil kimliği ezer).
+    // Desktop apps' iframes open with the real browser identity (overrides the mobile one).
     rules.push({
       id: RULE_DESKTOP_UA,
       priority: 2,
@@ -251,22 +251,22 @@ async function setRules(tabIds, pip) {
   try {
     await update(true);
   } catch (err) {
-    // Tarayıcı Sec-Fetch-Dest değiştirmeye izin vermezse onsuz devam et.
+    // If the browser doesn't allow changing Sec-Fetch-Dest, continue without it.
     console.warn("Overphone: could not add the Sec-Fetch-Dest rule, continuing without it:", err?.message);
     await update(false);
   }
 }
 
-// --- Çerez paylaşımı (apps.js'te shareCookies: true olan uygulamalar) -------
-// Bazı siteler (ör. X) önemli çerezlerini "SameSite=Lax" yapar: bu çerezler site başka
-// bir sitenin içinde (iframe) açılınca gönderilmez, akış yüklenmez. Telefon ekrandayken
-// bu çerezler "SameSite=None" yapılır; telefon kapanınca eski hâllerine döndürülür.
-// Eski değerler chrome.storage.local'da tutulur: tarayıcı çökse bile açılışta geri alınır.
+// --- Cookie sharing (apps with shareCookies: true in apps.js) ------------------
+// Some sites (e.g. X) make important cookies "SameSite=Lax": those aren't sent when the site
+// is opened inside another site (iframe), and the feed doesn't load. While the phone is on screen
+// these cookies become "SameSite=None"; when the phone closes they go back to how they were.
+// The old values are kept in chrome.storage.local: even after a browser crash they are restored on start.
 
 const ORIG_KEY = "telefonCookieOrig";
 const cookieKey = (c) => JSON.stringify([c.storeId, c.domain, c.path, c.name]);
 
-// Çerez işleri sırayla yapılır (aynı kayıt aynı anda iki kez yazılmasın).
+// Cookie work runs one step at a time (the same record isn't written twice at once).
 let cookieQueue = Promise.resolve();
 function cookieTask(fn) {
   cookieQueue = cookieQueue.then(fn).catch((err) => console.warn("Overphone: cookie task failed:", err?.message || err));
@@ -303,7 +303,7 @@ async function shareCookie(c) {
   const orig = (await chrome.storage.local.get(ORIG_KEY))[ORIG_KEY] || {};
   orig[cookieKey(c)] = { sameSite: c.sameSite, secure: c.secure };
   await chrome.storage.local.set({ [ORIG_KEY]: orig });
-  // SameSite=None yalnızca Secure çerezlerde geçerli
+  // SameSite=None only works on Secure cookies
   await setCookie(c, { sameSite: "no_restriction", secure: true });
 }
 
@@ -319,13 +319,13 @@ async function restoreAllCookies() {
     const [storeId, domain, path, name] = JSON.parse(key);
     const list = await chrome.cookies.getAll({ storeId, name, domain: domain.replace(/^\./, "") });
     const c = list.find((x) => x.domain === domain && x.path === path);
-    // Site çerezi bu arada kendisi yeniden yazdıysa ona dokunma
+    // If the site rewrote the cookie itself in the meantime, leave it alone
     if (c && c.sameSite === "no_restriction") await setCookie(c, was);
   }
   await chrome.storage.local.remove(ORIG_KEY);
 }
 
-// Site paylaşılan bir çerezi yeniden yazarsa (SameSite=Lax ile) telefon açıkken tekrar paylaş.
+// If the site rewrites a shared cookie (with SameSite=Lax) while the phone is open, share it again.
 chrome.cookies.onChanged.addListener(({ removed, cookie }) => {
   if (removed || cookie.sameSite === "no_restriction" || !cookieMatches(cookie)) return;
   cookieTask(async () => {
@@ -333,9 +333,9 @@ chrome.cookies.onChanged.addListener(({ removed, cookie }) => {
   });
 });
 
-// --- Açılış ------------------------------------------------------------------
-// Tarayıcı ya da eklenti yeniden başlayınca telefon yoktur: kuralları temizle,
-// paylaşılmış kalmış çerezleri geri al.
+// --- Startup --------------------------------------------------------------------
+// After a browser or extension restart there is no phone: clear the rules and
+// restore any cookies left shared.
 async function reset() {
   await updateState(() => {});
   await cookieTask(restoreAllCookies);
@@ -343,13 +343,13 @@ async function reset() {
 chrome.runtime.onInstalled.addListener(reset);
 chrome.runtime.onStartup.addListener(reset);
 
-// --- Aç / kapat -------------------------------------------------------------
+// --- Open / close ------------------------------------------------------------------
 
 async function togglePhone(tab) {
   if (!tab || tab.id === undefined) return;
   clearCarry();
   try {
-    // Kurallar iframe yüklenmeden önce hazır olsun; görünürlüğü phone.js bildirir.
+    // Rules must be ready before the iframe loads; phone.js reports visibility.
     await updateState((s) => {
       s[tab.id] ??= { visible: false, pip: false };
     });
@@ -358,7 +358,7 @@ async function togglePhone(tab) {
       files: PHONE_FILES,
     });
   } catch (err) {
-    // edge://, chrome:// ve mağaza sayfalarına eklentiler betik enjekte edemez.
+    // Extensions can't inject scripts into edge://, chrome:// and store pages.
     console.warn("Overphone can't open on this page:", tab.url, err?.message);
     updateState((s) => delete s[tab.id]);
   }
@@ -370,12 +370,12 @@ chrome.commands.onCommand.addListener((command, tab) => {
 
 chrome.action.onClicked.addListener(togglePhone);
 
-// --- Sekmeden sekmeye ---------------------------------------------------------
-// Telefon açıkken başka sekmeye geçilince eski sekmedeki telefon bırakılır (uygulama
-// kapanır, video arkada çalmaz) ve yeni sekmede aynı uygulama kalınan sayfadan açılır.
-// Yeni sekmeye betik konamıyorsa (edge:// sayfaları, yeni sekme) telefon bekler ve
-// pencerede açılabilen bir sayfaya gelince orada açılır. Kullanıcı telefonu kapatınca biter.
-// Ayrı pencere (PiP) zaten her sekmenin üstünde durduğu için o modda taşınmaz.
+// --- From tab to tab -------------------------------------------------------------------
+// When you switch tabs while the phone is open, the phone in the old tab is released (the app
+// closes, video doesn't keep playing there) and the same app opens in the new tab where it left off.
+// If the new tab can't take scripts (edge:// pages, new tab), the phone waits and opens
+// once the window reaches a page it can open on. It ends when the user closes the phone.
+// The separate window (PiP) already floats above every tab, so in that mode the phone isn't carried.
 
 const CARRY_KEY = "telefonCarry"; // { [windowId]: handoff }
 
@@ -407,7 +407,7 @@ async function moveTo(tabId, windowId) {
   if (Object.values(state).some((t) => t.pip)) return;
   if (state[tabId]?.visible) return;
 
-  // Aynı penceredeki görünür telefon
+  // The visible phone in the same window
   let holderId;
   for (const id of Object.keys(state).map(Number)) {
     if (id === tabId || !(state[id].visible || state[id].minimized)) continue;
@@ -434,11 +434,11 @@ async function moveTo(tabId, windowId) {
     handoff = carry[windowId];
   }
 
-  // carried: yeni sekmede telefon animasyonsuz görünsün (alttan kayarak gelmesin)
+  // carried: the phone appears in the new tab without animation (doesn't slide up from the bottom)
   if (await present(tabId, { ...(handoff || {}), carried: true })) await setCarry(windowId, undefined);
 }
 
-// Telefonu sekmede göster; handoff varsa o uygulamayı o sayfadan aç.
+// Show the phone in the tab; if there is a handoff, open that app on that page.
 async function present(tabId, handoff) {
   try {
     await updateState((s) => {
@@ -459,7 +459,7 @@ async function present(tabId, handoff) {
     if (!res?.result) await chrome.scripting.executeScript({ target: { tabId }, files: PHONE_FILES });
     return true;
   } catch {
-    // Bu sayfaya betik konamıyor (edge://, mağaza, yeni sekme): telefon bekler.
+    // Scripts can't run on this page (edge://, store, new tab): the phone waits.
     updateState((s) => {
       if (!s[tabId]?.visible) delete s[tabId];
     });

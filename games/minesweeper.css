@@ -73,7 +73,7 @@ body {
 .cell.boom { background: #ff453a; }
 .cell.wrong::after { content: "✕"; color: #ff453a; }
 
-/* Sayı renkleri */
+/* Number colors */
 .n1 { color: #64d2ff; }
 .n2 { color: #30d158; }
 .n3 { color: #ff6961; }

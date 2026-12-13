@@ -78,12 +78,12 @@ return [
     name: "TikTok",
     glyph: '<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M13.6 4.2v10.6a3.4 3.4 0 1 1-3.4-3.4M13.6 4.2c.4 2.6 2.1 4.2 4.7 4.4"/></svg>',
     category: "entertainment",
-    // Ana sayfa giriş yapmamış kullanıcıyı Keşfet ızgarasına yönlendiriyor: doğrudan akış
+    // The home page sends a signed-out user to the Explore grid: open the feed directly
     url: "https://www.tiktok.com/foryou",
     icon: "♪",
     color: "#000",
-    // Mobil sitesi birkaç videodan sonra "Uygulamayı aç" penceresiyle akışı kilitliyor:
-    // masaüstü sitesi açılır, frame-mobile.js onu telefon ekranına yayar.
+    // The mobile site locks the feed with an "Open the app" dialog after a few videos:
+    // the desktop site opens, and frame-mobile.js stretches it over the phone screen.
     desktop: true,
     logo:
       '<svg viewBox="0 0 24 24"><g transform="translate(2.4 2.4) scale(.8)">' +
@@ -98,8 +98,8 @@ return [
     url: "https://web.whatsapp.com/",
     icon: "W",
     color: "linear-gradient(180deg, #5ff777, #12b83a)",
-    // Yalnızca masaüstü sitesi var. frame-mobile.js onu tek sütuna çevirir (liste / sohbet);
-    // giriş (QR) ekranında bu yapılamaz, o sırada site 760px genişlikte çizilip küçültülür.
+    // There is only a desktop site. frame-mobile.js turns it into a single column (list / chat);
+    // that can't be done on the sign-in (QR) screen, so it is drawn 760px wide and scaled down.
     desktop: true,
     minWidth: 760,
     logo:
@@ -117,9 +117,9 @@ return [
     url: "https://open.spotify.com/",
     icon: "♫",
     color: "#121212",
-    // Mobil sitesi müzik çalmıyor, uygulama indirmeye yönlendiriyor: masaüstü web oynatıcı açılır.
-    // frame-mobile.js düzenini telefon ekranına uydurur (kitaplık sol üstteki düğmede).
-    // Kapatınca arkada çalmaya devam eder; adadan ve kontrol merkezinden yönetilir.
+    // The mobile site doesn't play music, it points to the app: the desktop web player opens.
+    // frame-mobile.js fits its layout to the phone screen (the library is behind the top-left button).
+    // Keeps playing after it is closed; controlled from the Island and Control Center.
     desktop: true,
     minWidth: 620,
     zoom: 0.78,
@@ -129,7 +129,7 @@ return [
       '<path d="M7 9.4c3.4-1 7.3-.7 10.3 1M7.6 12.5c2.8-.8 6-.5 8.4.9M8.2 15.4c2.3-.6 4.6-.4 6.6.7" ' +
       'fill="none" stroke="#121212" stroke-width="1.6" stroke-linecap="round"/></svg>',
   },
-  // Oyunlar: eklentinin içinde çalışır (internet gerekmez). local: true → url eklenti içi sayfa.
+  // Games: run inside the extension (no internet needed). local: true → url is an extension page.
   {
     name: "Solitaire",
     glyph: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3.2c-2.9 3.1-6.6 5.4-6.6 8.6 0 2 1.6 3.4 3.4 3.4 1 0 1.9-.4 2.4-1.1L10.3 19h3.4l-.9-4.9c.5.7 1.4 1.1 2.4 1.1 1.8 0 3.4-1.4 3.4-3.4 0-3.2-3.7-5.5-6.6-8.6z"/></svg>',

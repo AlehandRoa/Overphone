@@ -1,6 +1,6 @@
-// Mayın Tarlası. Dokun: aç. Sağ tık, basılı tutma ya da Bayrak modu: bayrak koy.
-// Açık bir sayıya dokun: etrafındaki bayraklar tamamsa kalan kareleri açar.
-// İlk dokunuş her zaman güvenli.
+// Minesweeper. Tap: reveal. Right-click, touch and hold, or Flag mode: place a flag.
+// Tap an open number: if its flags are complete, the remaining neighbours open.
+// The first tap is always safe.
 (() => {
   OverphoneI18n.init();
   const LEVELS = [
@@ -49,7 +49,7 @@
     fit();
   }
 
-  // Kareler alana sığacak kadar büyük (en fazla 40px)
+  // Cells are as large as fit in the area (40px at most)
   function fit() {
     const w = wrapEl.clientWidth - 16 - 12;
     const h = wrapEl.clientHeight - 14 - 12;
@@ -69,7 +69,7 @@
     return out;
   }
 
-  // Mayınlar ilk dokunuştan sonra dizilir: dokunulan kare ve çevresi boş kalır
+  // Mines are placed after the first tap: the tapped cell and its neighbours stay empty
   function layMines(safe) {
     const banned = new Set([safe, ...around(safe)]);
     const pool = cells.filter((c) => !banned.has(c));
@@ -87,7 +87,7 @@
     if (c.open || c.flag) return;
     if (!mined) layMines(c);
     if (c.mine) return lose(c);
-    // Boş kareler (0) çevresiyle birlikte açılır
+    // Empty cells (0) open together with their neighbours
     const stack = [c];
     while (stack.length) {
       const k = stack.pop();
@@ -146,13 +146,13 @@
     setTimeout(() => endEl.classList.add("shown"), 600);
   }
 
-  // --- Dokunma ---------------------------------------------------------------
-  let press = null; // basılı tutma: bayrak
+  // --- Touch -------------------------------------------------------------------
+  let press = null; // touch and hold: flag
 
   boardEl.addEventListener("pointerdown", (e) => {
     const c = e.target.closest(".cell")?.cell;
     if (!c || over) return;
-    if (e.button === 2) return; // sağ tık: contextmenu'de
+    if (e.button === 2) return; // right-click: handled in contextmenu
     if (e.button !== 0) return;
     press = { c, done: false, t: setTimeout(() => {
       press.done = true;

@@ -1,33 +1,33 @@
-// Overphone – telefon ekranındaki (iframe) sitelerin içinde çalışan betik.
-// Her sayfanın her çerçevesine yüklenir ama yalnızca telefonun iframe'inde iş yapar
-// (iframe'e "telefon-app" adı veriliyor; ad, iframe içinde sayfa değişse de korunur).
-// Sayfanın kendi dünyasında (MAIN world) ve sayfa kodundan önce (document_start) çalışır.
+// Overphone – script that runs inside the sites on the phone screen (iframe).
+// Loaded into every frame of every page, but only does work in the phone's iframe
+// (the iframe is named "telefon-app"; the name survives page changes inside the iframe).
+// Runs in the page's own world (MAIN world) and before the page's code (document_start).
 //
-// Yaptıkları:
-//  1) Sayfa koduna mobil tarayıcı gibi görün (navigator.userAgent vb.).
-//  2) Kaydırma çubuklarını gizle.
-//  3) Fareyle sürüklemeyi dokunma hareketine çevir (Shorts / Reels kaydırma).
-//  4) Telefona haber ver: sayfa yüklendi, sayfa içinde gezildi, medya çalıyor/durdu.
-//  5) Tam ekran isteğini telefonun ekranıyla sınırla (gerçek tam ekrana geçme).
+// What it does:
+//  1) Looks like a mobile browser to the page's code (navigator.userAgent etc.).
+//  2) Hides scrollbars.
+//  3) Turns mouse drags into touch gestures (scrolling Shorts / Reels).
+//  4) Tells the phone: page loaded, navigated within the page, media playing / stopped.
+//  5) Limits full-screen requests to the phone's screen (never goes truly full screen).
 
 (() => {
   if (window === window.top || !String(window.name).startsWith("telefon-app")) return;
-  // Masaüstü kimliğiyle açılan uygulamalar (ör. WhatsApp Web mobil tarayıcıyı reddeder):
-  // mobil taklidi (bölüm 1) ve fareyle dokunma taklidi (bölüm 3) yapılmaz.
+  // Apps opened with a desktop identity (e.g. WhatsApp Web rejects mobile browsers):
+  // no mobile imitation (part 1) and no mouse-to-touch imitation (part 3).
   const DESKTOP = String(window.name).endsWith("-desktop");
-  // TikTok masaüstü kimliğiyle açılır (bkz. bölüm 6) ama video akışı fareyle sürüklenerek
-  // kaydırılabilsin: sürükleme taklidi onda da açık.
+  // TikTok opens with a desktop identity (see part 6), but its video feed should scroll by
+  // dragging with the mouse: drag imitation stays on for it.
   const DRAG_ON_DESKTOP = /(^|\.)tiktok\.com$/i.test(location.hostname);
 
-  // Telefona (üst pencere) mesaj gönder. phone.js "__telefon" alanına bakar.
+  // Send a message to the phone (top window). phone.js looks at the "__telefon" field.
   const post = (type, extra = {}) => {
     try {
       window.parent.postMessage({ __telefon: type, ...extra }, "*");
     } catch {}
   };
 
-  // --- 1) Mobil kimlik -------------------------------------------------------
-  // background.js'teki User-Agent ile aynı olmalı.
+  // --- 1) Mobile identity -------------------------------------------------------------------
+  // Must match the User-Agent in background.js.
   const major = navigator.userAgent.match(/Chrome\/(\d+)/)?.[1] || "131";
   const UA =
     "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 " +
@@ -75,7 +75,7 @@
     define(navProto, "userAgentData", uaData);
   }
 
-  // Dokunmatik ekran varmış gibi
+  // As if there were a touch screen
   if (!("ontouchstart" in window)) window.ontouchstart = null;
   const realMatchMedia = window.matchMedia.bind(window);
   const MEDIA_SWAP = [
@@ -91,7 +91,7 @@
   };
   }
 
-  // --- 2) Kaydırma çubuklarını gizle ----------------------------------------
+  // --- 2) Hide scrollbars ---------------------------------------------------------
   try {
     const sheet = new CSSStyleSheet();
     sheet.replaceSync(`
@@ -129,11 +129,11 @@
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
   } catch {}
 
-  // --- 3) Fareyle sürükle = parmakla kaydır ---------------------------------
-  const DRAG_START = 6; // px; bundan az hareket normal tıklama sayılır
-  const SWIPE_MIN = 40; // px; tam sayfa kaydırma (Shorts/Reels) için en az sürükleme
+  // --- 3) Mouse drag = finger swipe --------------------------------------------------
+  const DRAG_START = 6; // px; a smaller move counts as a normal click
+  const SWIPE_MIN = 40; // px; the least drag for a full-page swipe (Shorts / Reels)
 
-  let d = null; // etkin sürükleme
+  let d = null; // active drag
 
   function makeTouch(target, x, y) {
     return new Touch({
@@ -177,10 +177,10 @@
     return document.scrollingElement;
   }
 
-  // Reels / Shorts gibi "tam ekran video listesi" öğesini bul: ekran yüksekliğine yakın
-  // ve komşusuyla aynı boyda bir öğe. Bulunursa sürükleme bitince tam o öğeye oturturuz.
+  // Find a "full-screen video list" item like Reels / Shorts: an item close to the screen height
+  // and the same size as its neighbour. If found, the drag snaps exactly onto it at the end.
   function findPageItem(target, scroller) {
-    // X'in ana sayfası video listesi değil, gönderi akışı: orada serbest kaydırılsın
+    // X's home is a post feed, not a video list: scroll freely there
     if (/(^|\.)(x|twitter)\.com$/.test(location.hostname) && location.pathname === "/home") return null;
     const isDoc = scroller === document.scrollingElement;
     const viewH = isDoc ? window.innerHeight : scroller.clientHeight;
@@ -239,7 +239,7 @@
         d.scroller = scrollableParent(d.target, d.vertical);
         d.startTop = d.scroller.scrollTop;
         d.startLeft = d.scroller.scrollLeft;
-        // Sürüklerken yapışmalı kaydırma (scroll-snap) araya girmesin
+        // Don't let scroll snapping get in the way while dragging
         d.hadSnap = getComputedStyle(d.scroller).scrollSnapType !== "none";
         d.snap = d.scroller.style.scrollSnapType;
         d.scroller.style.scrollSnapType = "none";
@@ -247,10 +247,10 @@
         document.documentElement.style.userSelect = "none";
       }
 
-      e.preventDefault(); // metin seçimini ve resim sürüklemeyi engelle
+      e.preventDefault(); // prevent text selection and image dragging
       if (fireTouch("touchmove", d.x, d.y)) d.siteHandles = true;
       if (!d.siteHandles) {
-        // Site dokunmayı kendisi işlemiyorsa içeriği biz kaydıralım
+        // If the site doesn't handle touch itself, we scroll the content
         if (d.vertical) d.scroller.scrollTop = d.startTop - dy;
         else d.scroller.scrollLeft = d.startLeft - dx;
       }
@@ -269,10 +269,10 @@
     const sc = cur.scroller;
     sc.style.scrollSnapType = cur.snap;
 
-    // Yapışmalı kaydırmalı listelerde (Shorts / Reels) kısa bir sürükleme bir sonraki videoya geçsin
+    // In snapping lists (Shorts / Reels) a short drag goes to the next video
     const delta = cur.vertical ? cur.y - cur.y0 : cur.x - cur.x0;
     if (cur.pageItem) {
-      // Tam ekran video listesi: bir sonraki / önceki videoya ya da yerine tam otur
+      // Full-screen video list: snap exactly to the next / previous video or back in place
       const { top, height } = cur.pageItem;
       const step = Math.abs(delta) >= SWIPE_MIN ? -Math.sign(delta) : 0;
       sc.scrollTo({ top: Math.max(0, top + step * height), behavior: "smooth" });
@@ -286,8 +286,8 @@
       });
     }
 
-    // Sürüklemenin sonunda tıklama tetiklenmesin
-    // (Tıklama mouseup'tan hemen sonra gelir; gelmezse engel bir sonraki turda kalkar.)
+    // No click at the end of a drag
+    // (The click comes right after mouseup; if it doesn't, the block is lifted on the next turn.)
     const blockClick = (ev) => {
       ev.stopPropagation();
       ev.preventDefault();
@@ -298,15 +298,15 @@
 
   window.addEventListener("mouseup", endDrag, true);
 
-  // --- 3b) Fare tekerleği = bir sonraki video --------------------------------
-  // Reels / Shorts / TikTok gibi tam ekran video listelerinde tekerlek sayfayı serbestçe
-  // kaydırıp iki videonun arasında bırakmasın: her tekerlek hareketi tam bir video ilerler.
-  // Dokunmatik yüzeyin süzülmesi (art arda gelen olaylar) tek adım sayılır; olaylar
-  // kısa bir süre kesilince sıradaki hareket bir sonraki videoya geçer.
-  // Site tekerleği kendisi işliyorsa (preventDefault) karışılmaz.
-  const WHEEL_MIN = 30; // px; bundan küçük hareketler toplanır
-  const WHEEL_GAP = 180; // ms; bu kadar sessizlik olmadan yeni adım atılmaz
-  const WHEEL_LOCK = 400; // ms; bir adımdan sonra en az bu kadar beklenir
+  // --- 3b) Mouse wheel = next video -----------------------------------------------
+  // In full-screen video lists like Reels / Shorts / TikTok, the wheel shouldn't scroll freely and stop
+  // between two videos: every wheel movement moves exactly one video.
+  // A touchpad's glide (events in a row) counts as one step; once the events pause
+  // briefly, the next movement goes to the next video.
+  // If the site handles the wheel itself (preventDefault), we stay out of it.
+  const WHEEL_MIN = 30; // px; smaller movements are added up
+  const WHEEL_GAP = 180; // ms; no new step without this much quiet
+  const WHEEL_LOCK = 400; // ms; wait at least this long after a step
   let wLocked = false;
   let wLast = 0;
   let wUntil = 0;
@@ -339,13 +339,13 @@
     { passive: false }
   );
 
-  // --- 4) Telefona haber ver ------------------------------------------------
-  // Geri tuşunun doğru çalışması için telefon, iframe içinde kaç adım ilerlendiğini sayar:
-  // her yeni sayfa yüklemesi ve sitenin kendi "pushState" gezinmesi bir adımdır.
-  // Sayfa açılışının türü de gönderilir: "push" (yeni kayıt), "replace" (yerine koyma,
-  // ör. location.replace), "traverse" (geri/ileri), "reload". Yalnızca "push" adım sayılır;
-  // böylece geri tuşu asla alttaki sayfayı geri götürmez.
-  // Sayfanın adresi de gönderilir: telefon başka sekmeye taşınınca kalınan yerden açılsın.
+  // --- 4) Keep the phone informed -------------------------------------------------------------------
+  // For the back button to work, the phone counts how many steps were taken inside the iframe:
+  // each new page load and each of the site's own "pushState" navigations is a step.
+  // The kind of page load is sent too: "push" (new entry), "replace" (replacing,
+  // e.g. location.replace), "traverse" (back / forward), "reload". Only "push" counts as a step,
+  // so the back button never takes the page below back.
+  // The page address is sent too: when the phone moves to another tab it opens where you left off.
   post("load", { kind: window.navigation?.activation?.navigationType || null, url: location.href });
 
   const realPush = history.pushState;
@@ -365,11 +365,11 @@
     post("url", { url: location.href });
   });
 
-  // Medya (video / ses) durumu: adada gösterilir, adaya tıklayınca durdur / oynat.
+  // Media (video / audio) state: shown in the Island; tapping the Island pauses / plays.
   let lastMedia = null;
-  // Sitenin kendi medya düğmeleri (Spotify vb.): oynat, durdur, önceki, sonraki
+  // The site's own media buttons (Spotify etc.): play, pause, previous, next
   const sessionActions = {};
-  let posState = null; // sitenin bildirdiği şarkı süresi / konumu (setPositionState)
+  let posState = null; // track duration / position reported by the site (setPositionState)
   try {
     const ms = navigator.mediaSession;
     const orig = ms.setActionHandler.bind(ms);
@@ -384,7 +384,7 @@
       setTimeout(() => mediaState(), 0);
       return origPos?.(st);
     };
-    // Şarkı değişince (yeni başlık / kapak) ya da çalma / durma bildirilince telefona hemen haber ver
+    // When the track changes (new title / artwork) or play / pause is reported, tell the phone right away
     for (const prop of ["metadata", "playbackState"]) {
       const desc = Object.getOwnPropertyDescriptor(MediaSession.prototype, prop);
       if (!desc?.set) continue;
@@ -400,14 +400,14 @@
       });
     }
   } catch {}
-  // Çalarken konum saniyede bir bildirilir (adadaki ilerleme çubuğu için)
+  // While playing, the position is reported once a second (for the Island's progress bar)
   let lastTick = 0;
   const tick = (el) => {
     if (el !== lastMedia || Date.now() - lastTick < 1000) return;
     lastTick = Date.now();
     mediaState();
   };
-  // Sayfaya eklenmemiş ses öğeleri (new Audio()) olaylarını belgeye iletmez: play() ile yakala
+  // Audio elements not in the page (new Audio()) don't pass their events to the document: catch them in play()
   const watched = new WeakSet();
   const watch = (el) => {
     if (watched.has(el)) return;
@@ -419,11 +419,11 @@
       });
     el.addEventListener("timeupdate", () => tick(el));
   };
-  // Bazı siteler (Spotify) çalan ses öğesini ve çalma durumunu bize göstermez. Bölüm 6 o
-  // sitenin kendi oynatıcısından okur: { state() → {playing, pos, dur} | null, press(act) → bool }
+  // Some sites (Spotify) don't show us the playing audio element or the playing state. Part 6 reads
+  // them from that site's own player: { state() → {playing, pos, dur} | null, press(act) → bool }
   let siteMedia = null;
-  // Uygulama arkadayken (telefon küçültüldü ya da başka uygulamaya geçildi) site kendi
-  // kendine oynatamasın: YouTube gibi siteler pencere geri gelince videoyu yeniden başlatır.
+  // While the app is in the background (phone minimized or another app opened) the site shouldn't
+  // start playing on its own: sites like YouTube restart the video when the window comes back.
   let suspended = false;
   document.addEventListener(
     "play",
@@ -453,21 +453,21 @@
     try {
       const md = navigator.mediaSession?.metadata;
       artist = md?.artist || "";
-      // Albüm kapağı: en büyük boyuttaki
+      // Album artwork: the largest size
       const list = [...(md?.artwork || [])];
       list.sort((a, b) => (parseInt(b.sizes) || 0) - (parseInt(a.sizes) || 0));
       if (list[0]?.src) art = new URL(list[0].src, location.href).href;
     } catch {}
-    // Sitenin tarayıcıya bildirdiği durum (Spotify ses öğesini bizden gizleyebilir)
+    // The state the site reports to the browser (Spotify may hide its audio element from us)
     let sessState = "none";
     let hasMeta = false;
     try {
       sessState = navigator.mediaSession?.playbackState || "none";
       hasMeta = !!navigator.mediaSession?.metadata;
     } catch {}
-    const sm = siteMedia?.state() || null; // sitenin kendi oynatıcısı (Spotify)
+    const sm = siteMedia?.state() || null; // the site's own player (Spotify)
     const playing = sm ? sm.playing : m ? !m.paused && !m.ended : sessState === "playing";
-    // Konum / süre: sitenin oynatıcısı, sitenin bildirdiği ya da medya öğesinin kendisi
+    // Position / duration: from the site's player, what the site reported, or the media element itself
     let pos = null;
     let dur = null;
     if (sm?.dur) {
@@ -511,8 +511,8 @@
     );
   }
 
-  // Telefon başka sekmeye taşındı: video kaldığı saniyeden devam etsin. Sayfa yeni yüklendi,
-  // video henüz yok; aynı uzunlukta bir video çıkınca (önce reklam gelebilir) ona sarılır.
+  // The phone moved to another tab: the video continues from where it was. The page just loaded,
+  // the video isn't there yet; when a video of the same length appears (an ad may come first) it seeks.
   function restoreMedia(v) {
     const t = Number(v?.t);
     const dur = Number(v?.dur) || 0;
@@ -532,14 +532,14 @@
     }, 300);
   }
 
-  // Telefondan gelen komutlar
+  // Commands from the phone
   window.addEventListener("message", (e) => {
     if (e.source !== window.parent || !e.data || !e.data.__telefonCmd) return;
     const cmd = e.data.__telefonCmd;
     const m = lastMedia;
-    // Sitenin kendi oynatıcısı varsa (Spotify) onun düğmelerine basılır
+    // If the site has its own player (Spotify), its buttons are pressed
     const SITE_ACT = { "media-toggle": "toggle", "media-next": "next", "media-prev": "prev", "media-seekto": "seek" };
-    const viaSession = cmd === "media-seekto" && sessionActions.seekto; // resmi sarma komutu önce
+    const viaSession = cmd === "media-seekto" && sessionActions.seekto; // the official seek command first
     if (SITE_ACT[cmd] && !viaSession && siteMedia?.press(SITE_ACT[cmd], Number(e.data.value) || 0)) {
       setTimeout(() => mediaState(), 250);
       return;
@@ -552,24 +552,24 @@
       const act = cmd === "media-next" ? "nexttrack" : "previoustrack";
       sessionActions[act]?.({ action: act });
     } else if (cmd === "media-resume") {
-      suspended = false; // uygulama yeniden önde: oynatmaya izin ver (kendiliğinden başlatma)
+      suspended = false; // the app is in front again: allow playing (not autoplay)
     } else if (cmd === "media-suspend" || cmd === "media-pause") {
       suspended = cmd === "media-suspend";
-      // Telefon küçültülünce tüm medya dursun
+      // When the phone is minimized all media stops
       for (const el of document.querySelectorAll("video, audio")) el.pause();
       if (m && !m.paused) m.pause();
       if (m && !m.paused) sessionActions.pause?.({ action: "pause" });
     } else if (cmd === "media-seek" && m) {
-      // Kontrol merkezinden ±10 sn
+      // ±10 s from Control Center
       m.currentTime = Math.max(0, m.currentTime + (Number(e.data.value) || 0));
     } else if (cmd === "media-seekto") {
-      // Adadaki ilerleme çubuğundan: şarkının belirli saniyesine git
+      // From the Island's progress bar: go to a given second of the track
       const t = Math.max(0, Number(e.data.value) || 0);
       if (sessionActions.seekto) sessionActions.seekto({ action: "seekto", seekTime: t });
       else if (m) m.currentTime = t;
       setTimeout(() => mediaState(), 200);
     } else if (cmd === "media-state") {
-      mediaState(); // ada açılınca güncel durum
+      mediaState(); // the current state when the Island opens
     } else if (cmd === "media-volume" && m) {
       const v = Math.max(0, Math.min(1, Number(e.data.value)));
       m.volume = v;
@@ -579,13 +579,13 @@
     } else if (cmd === "exit-fullscreen") {
       exitFs();
     } else if (cmd === "app-back") {
-      window.__telefonAppBack?.(); // bkz. bölüm 6
+      window.__telefonAppBack?.(); // see part 6
     }
   });
 
-  // --- 4d) Uygulama mağazası / uygulamayı aç yönlendirmeleri ------------------
-  // Bazı mobil siteler (ör. TikTok) bir süre sonra sayfayı uygulama indirme sayfasına ya da
-  // uygulamayı açan bir adrese götürür. Telefonun içinde bunlar engellenir, site yerinde kalır.
+  // --- 4d) App store / "open the app" redirects ---------------------------------------
+  // Some mobile sites (e.g. TikTok) after a while send the page to an app download page or to
+  // an address that opens the app. Inside the phone these are blocked and the site stays put.
   const STORE_RE =
     /^(intent|market|itms-apps?|itms-appss|snssdk\d*|tiktok|musically|instagram|youtube|vnd\.youtube|twitter|fb|whatsapp|spotify):/i;
   const STORE_HOSTS = /(^|\.)(apps\.apple\.com|itunes\.apple\.com|play\.google\.com|onelink\.me|app\.adjust\.com|app\.appsflyer\.com|smart\.link)$/i;
@@ -594,7 +594,7 @@
       if (STORE_RE.test(String(raw))) return true;
       const u = new URL(raw, location.href);
       if (STORE_HOSTS.test(u.hostname)) return true;
-      // TikTok'un "uygulamayı indir" sayfaları
+      // TikTok's "download the app" pages
       return /(^|\.)tiktok\.com$/i.test(u.hostname) && /^\/(download|app)(\/|$)/i.test(u.pathname);
     } catch {
       return false;
@@ -622,15 +622,15 @@
     true
   );
 
-  // --- 4c) Sayfanın üst ve alt rengi -------------------------------------------
-  // iPhone'da durum çubuğu ve alttaki çizginin alanı uygulamanın oradaki rengini alır,
-  // böylece ölü alan gibi durmaz. Sayfanın en üst ve en alt satırında birkaç noktadaki
-  // arka plan rengine bakılır, en çok görüleni telefona bildirilir.
+  // --- 4c) The page's top and bottom color ---------------------------------------------
+  // On iPhone the status bar and the area of the bar at the bottom take the app's color there,
+  // so they don't look like dead space. The background color at a few points on the page's top
+  // and bottom row is read, and the most common one is reported to the phone.
   const rgbOf = (c) => {
     const m = /rgba?\(([^)]+)\)/.exec(c || "");
     if (!m) return null;
     const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number);
-    if (p.length > 3 && p[3] < 0.5) return null; // saydam: arkasındakine bak
+    if (p.length > 3 && p[3] < 0.5) return null; // transparent: look at what's behind
     return `rgb(${p[0]}, ${p[1]}, ${p[2]})`;
   };
   function bgAt(x, y) {
@@ -679,12 +679,12 @@
   addEventListener("scroll", soonColors, { capture: true, passive: true });
   addEventListener("resize", soonColors);
   document.addEventListener("DOMContentLoaded", soonColors);
-  setInterval(sendColors, 1500); // tek sayfalık uygulamalar sayfayı olaysız değiştirir
+  setInterval(sendColors, 1500); // single-page apps change the page without events
 
-  // --- 4b) Bağlantılar ve formlar telefonun içinde açılsın ----------------
-  // Bazı siteler (ör. Google) iframe içinde olduklarını görünce bağlantı ve formları
-  // "_top" (tüm sekme) hedefiyle açar. Telefon iframe'i alttaki sayfayı değiştiremediği
-  // için (sandbox) tıklama hiçbir şey yapmaz. Bu hedefleri iframe'in kendisine çeviriyoruz.
+  // --- 4b) Links and forms open inside the phone ----------------------------------------
+  // Some sites (e.g. Google) open links and forms with the "_top" (whole tab) target when they see
+  // they are in an iframe. The phone's iframe can't change the page below (sandbox), so
+  // the click does nothing. We point these targets at the iframe itself.
   const OUTER_TARGETS = new Set(["_top", "_parent", "_unfencedtop"]);
   const baseTarget = () => document.querySelector("base[target]")?.getAttribute("target") || "";
   const fixTarget = (el) => {
@@ -696,7 +696,7 @@
   document.addEventListener("click", (e) => fixTarget(e.target.closest?.("a[href], area[href]")), true);
   document.addEventListener("auxclick", (e) => fixTarget(e.target.closest?.("a[href], area[href]")), true);
   document.addEventListener("submit", (e) => fixTarget(e.target), true);
-  // Sayfa kodu formu doğrudan form.submit() ile gönderirse "submit" olayı oluşmaz
+  // If the page's code submits a form directly with form.submit(), no "submit" event happens
   const realSubmit = HTMLFormElement.prototype.submit;
   HTMLFormElement.prototype.submit = function () {
     fixTarget(this);
@@ -718,9 +718,9 @@
     return realOpen.call(this, url, target, ...rest);
   };
 
-  // --- 5) Telefon içi tam ekran -------------------------------------------
-  // Site bir öğeyi tam ekrana almak isteyince gerçek tam ekran yerine o öğeyi iframe'i
-  // (yani telefon ekranını) kaplayacak şekilde büyütüyoruz; telefon da yataya döner.
+  // --- 5) Full screen inside the phone ---------------------------------------------
+  // When the site wants to put an element in full screen, instead of real full screen we grow it to
+  // cover the iframe (that is, the phone's screen); the phone also turns to landscape.
   let fsEl = null;
 
   function fireFsChange(el) {
@@ -729,17 +729,17 @@
     }
   }
 
-  // X'te tam ekran telefonu döndürmez (null = olduğu yönde kalsın)
+  // Full screen on X doesn't rotate the phone (null = keep the current orientation)
   const NO_ROTATE = /(^|\.)(x|twitter)\.com$/.test(location.hostname);
 
   function wantsLandscape(el) {
     if (NO_ROTATE) return null;
     const v = el instanceof HTMLVideoElement ? el : el.querySelector?.("video");
-    if (!v || !v.videoWidth) return true; // bilinmiyorsa videolar genelde yataydır
+    if (!v || !v.videoWidth) return true; // if unknown, videos are usually landscape
     return v.videoWidth >= v.videoHeight;
   }
 
-  // Tam ekran öğesi ile videosu arasındaki kutuları işaretle (CSS hepsini ekrana yayar)
+  // Mark the boxes between the full-screen element and its video (CSS stretches them all over the screen)
   function markPath(el) {
     clearPath();
     const v = el instanceof HTMLVideoElement ? null : el.querySelector?.("video");
@@ -754,7 +754,7 @@
       n.removeAttribute("data-telefon-fs-anc");
     }
   }
-  // Telefon dönünce oynatıcı kendini yeni ölçüye göre yeniden çizsin
+  // When the phone rotates, the player redraws itself for the new size
   function nudgeResize() {
     for (const t of [50, 350, 700]) setTimeout(() => dispatchEvent(new Event("resize")), t);
   }
@@ -804,7 +804,7 @@
   define(docProto, "fullscreenEnabled", true);
   define(docProto, "webkitFullscreenEnabled", true);
 
-  // Mobil siteler tam ekranda ekranı yataya kilitlemek ister: telefonu döndür.
+  // Mobile sites want to lock the screen to landscape in full screen: rotate the phone.
   try {
     const so = screen.orientation;
     so.lock = (o) => {
@@ -823,13 +823,13 @@
     true
   );
 
-  // --- 6) Masaüstü sitelerini telefon ekranına uydur ------------------------
-  // Spotify ve WhatsApp Web'in mobil sitesi yok (ya da müzik çalmıyor). Masaüstü sitesini
-  // küçültmek yerine (yazılar minicik kalıyor) düzenini tek sütuna çeviriyoruz.
-  // Düzen kurulunca telefona "narrow-ok" gider; telefon küçültmeyi bırakır. Kurulamazsa
-  // (ör. giriş ekranı) site eskisi gibi küçültülmüş görünür.
-  // Sitenin kendi "geri"si (WhatsApp'ta açık sohbet, Spotify'da kitaplık) telefonun geri
-  // hareketiyle kapanır: "appback" durumu bildirilir, "app-back" komutu gelir.
+  // --- 6) Fit desktop sites to the phone screen -------------------------------------
+  // Spotify and WhatsApp Web have no mobile site (or it doesn't play music). Instead of scaling the
+  // desktop site down (the text gets tiny) we turn its layout into a single column.
+  // Once the layout is set, "narrow-ok" goes to the phone and the phone stops scaling. If it can't be
+  // set (e.g. the sign-in screen), the site stays scaled down as before.
+  // The site's own "back" (the open chat in WhatsApp, the library in Spotify) closes with the phone's
+  // back gesture: an "appback" state is reported and an "app-back" command comes in.
   const host = location.hostname;
   const SITE = /(^|\.)spotify\.com$/.test(host)
     ? "spotify"
@@ -862,7 +862,7 @@
     post("appback", { can: v });
   };
 
-  // Sayfa değiştikçe (React yeniden çizer) düzeni tekrar kur; karede bir kez
+  // Set the layout up again whenever the page changes (React redraws); once per frame
   let queued = false;
   const onChange = (fn) => {
     const run = () => {
@@ -883,8 +883,8 @@
   };
 
   if (SITE === "spotify") {
-    // Izgara: üst çubuk | ana görünüm | oynatıcı. Sol kitaplık ve sağ panel gizlenir;
-    // kitaplık sol üstteki düğmeyle tam ekran açılır.
+    // Grid: top bar | main view | player. The left library and the right panel are hidden;
+    // the library opens full screen from the top-left button.
     addCss(`
       /* Spotify sayfaya en az 800px genişlik veriyor; kalkmazsa her şey sağa taşar */
       body { min-width: 0 !important; min-height: 0 !important; }
@@ -953,7 +953,7 @@
       setCanBack(on);
     };
     libBtn.addEventListener("click", () => setLib(!root.classList.contains("tw-lib")));
-    // Kitaplıktan bir şeye tıklayınca sayfa değişir: kitaplık kapansın
+    // Clicking something in the library changes the page: close the library
     const closeOnNav = () => setLib(false);
     window.addEventListener("popstate", closeOnNav);
     const push = history.pushState;
@@ -964,10 +964,10 @@
 
     window.__telefonAppBack = () => setLib(false);
 
-    // Oynatıcı: Spotify çalan sesi ve "çalıyor mu"yu tarayıcıya bildirmiyor. Alttaki çubuktan
-    // okunur: konum / süre yazıları; çalıp çalmadığı konumun ilerleyip ilerlemediğinden
-    // (düğmenin etiketi dile göre değişir ve her zaman doğru değil). Adadaki düğmeler
-    // Spotify'ın kendi düğmelerine basar.
+    // Player: Spotify doesn't report the playing audio or "is it playing" to the browser. It is read
+    // from the bar at the bottom: the position / duration text; whether it plays, from whether the position
+    // moves (the button's label depends on the language and isn't always right). The Island's buttons
+    // press Spotify's own buttons.
     const q = (id) => document.querySelector(`[data-testid="now-playing-bar"] [data-testid="${id}"]`);
     const secs = (t) => {
       const p = String(t || "").replace(/[^\d:]/g, "").split(":").filter(Boolean).map(Number);
@@ -975,8 +975,8 @@
       return p.reduce((a, b) => a * 60 + b, 0);
     };
     let lastPos = null;
-    let lastMove = 0; // konumun en son ilerlediği an
-    let forced = null; // { playing, until }: düğmeye basınca hemen yansısın
+    let lastMove = 0; // the last moment the position moved
+    let forced = null; // { playing, until }: show a button press right away
     const readBar = () => {
       const pos = secs(q("playback-position")?.textContent);
       const dur = secs(q("playback-duration")?.textContent);
@@ -1008,7 +1008,7 @@
           return true;
         }
         if (act === "seek") {
-          // İlerleme çubuğuna o noktada tıklanmış gibi
+          // As if the progress bar were clicked at that point
           const barEl =
             document.querySelector('[data-testid="playback-progressbar"] [data-testid="progress-bar"]') ||
             q("playback-progressbar");
@@ -1027,7 +1027,7 @@
         return false;
       },
     };
-    // Çubuk değiştikçe (saniyede bir) telefona bildir
+    // Tell the phone whenever the bar changes (once a second)
     let lastKey = "";
     setInterval(() => {
       const st = readBar();
@@ -1046,8 +1046,8 @@
   }
 
   if (SITE === "whatsapp") {
-    // İki sütun (sohbet listesi #side | sohbet #main) yerine tek sütun:
-    // sohbet açık değilken liste, açıkken yalnızca sohbet. Geri hareketi sohbeti kapatır (Esc).
+    // One column instead of two (chat list #side | chat #main):
+    // the list when no chat is open, only the chat when one is. The back gesture closes the chat (Esc).
     addCss(`
       [data-tw-anc] { min-width: 0 !important; max-width: none !important; }
       [data-tw-side], [data-tw-main] {
@@ -1059,10 +1059,10 @@
     `);
 
     const mark = (el, attr) => el && !el.hasAttribute(attr) && el.setAttribute(attr, "");
-    let found = null; // { pane, row, main } – bir kez bulununca saklanır (gizli sütunun genişliği 0 olur)
+    let found = null; // { pane, row, main } – kept once found (the hidden column's width becomes 0)
 
-    // Sohbet listesinin (#side) sütununu ve onun sağındaki sohbet sütununu bul:
-    // #side'dan yukarı çıkarken sağında geniş bir kardeşi olan ilk öğe liste sütunudur.
+    // Find the chat list (#side) column and the chat column to its right:
+    // going up from #side, the first element with a wide sibling to its right is the list column.
     function findColumns(side) {
       for (let pane = side; pane.parentElement && pane.parentElement !== document.body; pane = pane.parentElement) {
         const right = pane.getBoundingClientRect().right;
@@ -1090,7 +1090,7 @@
       mark(pane, "data-tw-side");
       mark(main, "data-tw-main");
       const kids = [...row.children];
-      // Listenin solundaki dar şerit (Sohbetler / Durum / Kanallar menüsü)
+      // The narrow strip left of the list (Chats / Status / Channels menu)
       for (const k of kids.slice(0, kids.indexOf(pane))) mark(k, "data-tw-rail");
       for (let n = row; n && n !== document.body; n = n.parentElement) mark(n, "data-tw-anc");
       const chat = !!document.getElementById("main");
@@ -1107,11 +1107,11 @@
     };
   }
   if (SITE === "tiktok") {
-    // TikTok'un mobil sitesi 2-3 videodan sonra "Uygulamayı aç" penceresiyle akışı kilitliyor;
-    // masaüstü sitesinde böyle bir sınır yok. Masaüstü akışını telefon ekranına yayıyoruz:
-    // soldaki menü ve sağdaki yukarı/aşağı okları gizlenir, her video tam ekran olur
-    // (beğeni / yorum düğmeleri zaten videonun üstünde, sağda durur).
-    // Sınıf adlarının başı her sürümde değişiyor; "--Ad" kısmı sabit.
+    // TikTok's mobile site locks the feed with an "Open the app" dialog after 2-3 videos;
+    // the desktop site has no such limit. We stretch the desktop feed over the phone screen:
+    // the left menu and the up / down arrows on the right are hidden, each video is full screen
+    // (the like / comment buttons already sit on the video, on the right).
+    // The start of class names changes with every release; the "--Name" part is stable.
     addCss(`
       [class*="--DivSideNavContainer"], [class*="--DivSideNavPlaceholderContainer"],
       [class*="--DivFeedNavigationContainer"] { display: none !important; }
@@ -1133,8 +1133,8 @@
         max-width: calc(100vw - 16px) !important; min-width: 0 !important; box-sizing: border-box !important;
       }
     `);
-    // Sınıf adları değiştiği için CSS her kutuyu yakalayamıyor: sayfanın üst katlarında ekrandan
-    // geniş kutuların en küçük genişliğini kaldır (yalnızca ilk birkaç kat; akışın içine inmez).
+    // Class names change, so CSS can't catch every box: in the page's top levels, remove the
+    // min-width of boxes wider than the screen (only the first few levels; doesn't go into the feed).
     const unpin = (el) => {
       el.style.setProperty("min-width", "0", "important");
       el.style.setProperty("max-width", "100vw", "important");
@@ -1146,7 +1146,7 @@
         if (depth < 6) fitWide(c, depth + 1);
       }
     };
-    // Akış sürekli değişiyor: ölçüm en fazla yarım saniyede bir (kaydırmayı yavaşlatmasın)
+    // The feed changes all the time: measure at most every half second (don't slow scrolling down)
     let fitTimer = 0;
     onChange(() => {
       if (!fitTimer) fitTimer = setTimeout(fitAll, 500);
@@ -1154,7 +1154,7 @@
     function fitAll() {
       fitTimer = 0;
       fitWide(document.body, 0);
-      // Pencereler (ilgi alanı seçimi, giriş) ve içleri
+      // Dialogs (interest picker, sign-in) and their contents
       for (const d of document.querySelectorAll('[role="dialog"], [aria-modal="true"]')) {
         let el = d;
         for (let i = 0; i < 4 && el && el !== document.body; i++, el = el.parentElement) {

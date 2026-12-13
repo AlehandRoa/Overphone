@@ -1,5 +1,5 @@
-// Overphone – ana ekran parçaları: duvar kağıtları, widget'lar ve Ayarlar ekranı.
-// phone.js'ten önce enjekte edilir ve globalThis.TelefonHome üzerinden kullanılır.
+// Overphone – Home Screen parts: wallpapers, widgets and the Settings screen.
+// Injected before phone.js and used through globalThis.TelefonHome.
 
 (() => {
   const SETTINGS_KEY = "telefonSettings";
@@ -52,10 +52,10 @@
     lang: I18n.DEFAULT, // interface language (i18n.js → LANGS)
     size: "m", // s | m | l
     widgets: { clock: true, calendar: true, battery: true, note: false },
-    // Fare telefondan ayrılınca, delay saniye sonra telefon camlaşır; level: saydamlık (%)
+    // When the mouse leaves the phone, it turns to glass after delay seconds; level: transparency (%)
     glass: { on: false, delay: 5, level: 60 },
-    lock: true, // telefon açılınca kilit ekranı
-    wallDim: true, // duvar kağıdını karart (yazılar her duvar kağıdında okunsun)
+    lock: true, // lock screen when the phone opens
+    wallDim: true, // dim the wallpaper (so text stays readable on every wallpaper)
     sounds: false, // interface sounds: tap, lock, unlock
     theme: "dark", // dark | light | auto (follows the computer's setting)
     accent: "blue", // ACCENTS key
@@ -92,7 +92,7 @@
     return (WALLPAPERS[settings.wallpaper] || WALLPAPERS[DEFAULTS.wallpaper]).css;
   }
 
-  // Seçilen resmi telefon ekranına yetecek boyuta küçült (depolama küçük kalsın)
+  // Scale the chosen image down to what the phone screen needs (keeps storage small)
   async function resizeImage(file, maxSide = 1000) {
     const bmp = await createImageBitmap(file);
     const scale = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
@@ -104,7 +104,7 @@
     return canvas.toDataURL("image/jpeg", 0.85);
   }
 
-  // --- Pil (laptopun gerçek şarjı) -----------------------------------------
+  // --- Battery (the laptop's real charge) -----------------------------------
   const batteryListeners = new Set();
   let battery = null;
   let batteryStarted = false;
@@ -126,7 +126,7 @@
       .catch(() => {});
   }
 
-  // --- Widget'lar ------------------------------------------------------------
+  // --- Widgets -------------------------------------------------------------------
 
   function el(tag, cls, text) {
     const e = document.createElement(tag);
@@ -136,13 +136,13 @@
   }
 
   function createWidgets(container) {
-    // Saat
+    // Clock
     const clock = el("div", "widget w-clock wide");
     const clockTime = el("div", "w-clock-time");
     const clockDate = el("div", "w-clock-date");
-    clock.append(clockDate, clockTime); // iPhone kilit ekranı gibi: tarih üstte
+    clock.append(clockDate, clockTime); // Like the iPhone lock screen: the date on top
 
-    // Takvim
+    // Calendar
     const cal = el("div", "widget w-cal");
     const calHead = el("div", "w-cal-head");
     const calGrid = el("div", "w-cal-grid");
@@ -155,7 +155,7 @@
       calGrid.textContent = "";
       for (const d of t("w.days").split(",")) calGrid.append(el("span", "w-cal-dn", d));
       const first = new Date(now.getFullYear(), now.getMonth(), 1);
-      const offset = (first.getDay() + 6) % 7; // Pazartesi ilk gün
+      const offset = (first.getDay() + 6) % 7; // Monday is the first day
       const days = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
       for (let i = 0; i < offset; i++) calGrid.append(el("span"));
       for (let d = 1; d <= days; d++) {
@@ -163,7 +163,7 @@
       }
     }
 
-    // Pil
+    // Battery
     const bat = el("div", "widget w-bat");
     bat.innerHTML = `
       <svg viewBox="0 0 36 36"><circle class="w-bat-track" cx="18" cy="18" r="15.5"/>
@@ -225,9 +225,9 @@
     return { render, tick };
   }
 
-  // --- Ayarlar ekranı --------------------------------------------------------
+  // --- Settings screen ---------------------------------------------------------
   const WIDGET_NAMES = { clock: "w.clock", calendar: "w.calendar", battery: "w.battery", note: "w.note" };
-  // iPhone Ayarlar'daki gibi satır başı renkli simgeler (özgün, basit çizgi simgeler)
+  // Colored icons at the start of rows, like iPhone Settings (original, simple line icons)
   const SET_ICONS = {
     clock: ["#ff9500", '<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>'],
     calendar: ["#ff3b30", '<rect x="4.5" y="5.5" width="15" height="14" rx="2.5"/><path d="M4.5 10h15M9 3.5v4M15 3.5v4"/>'],
@@ -250,8 +250,8 @@
     `<span class="set-ico" style="--c:${SET_ICONS[key][0]}"><svg viewBox="0 0 24 24">${SET_ICONS[key][1]}</svg></span>`;
   const SIZE_NAMES = { s: "set.small", m: "set.medium", l: "set.large" };
 
-  // state: { settings, image }  onChange(state, hint): ayar değişince çağrılır
-  // (hint "glass-preview": saydamlık kaydırılıyor, telefon kısa süre camlaşıp göstersin)
+  // state: { settings, image }  onChange(state, hint): called when a setting changes
+  // (hint "glass-preview": the transparency is being dragged, the phone briefly turns to glass to show it)
   // opts.page: open this page right away (used when the language changes and the view is rebuilt).
   // Returns { back(), reset(), page } for phone.js: back() leaves a page (false on the root list).
   function createSettingsView(container, state, onChange, opts = {}) {
@@ -383,7 +383,7 @@
       refresh();
     };
 
-    // Duvar kağıdı örnekleri
+    // Wallpaper swatches
     const swatches = {};
     for (const [key, wp] of Object.entries(WALLPAPERS)) {
       const b = el("button", "wp-swatch");
@@ -396,7 +396,7 @@
       swatches[key] = b;
       wpGrid.append(b);
     }
-    // Bilgisayardan resim
+    // Image from the computer
     const custom = el("label", "wp-swatch wp-custom");
     custom.title = t("set.customImage");
     const file = el("input");
@@ -419,7 +419,7 @@
     swatches.custom = custom;
     wpGrid.append(custom);
 
-    // Widget anahtarları
+    // Widget switches
     const toggles = {};
     for (const [key, name] of Object.entries(WIDGET_NAMES)) {
       const row = el("label", "set-row");
@@ -435,7 +435,7 @@
       wList.append(row);
     }
 
-    // Boyut
+    // Phone size
     const sizeBtns = {};
     for (const [key, name] of Object.entries(SIZE_NAMES)) {
       const b = el("button", "set-row set-check", t(name));
@@ -493,7 +493,7 @@
       langSeg.append(b);
     }
 
-    // Kilit ekranı
+    // Lock screen
     const lockOn = container.querySelector(".lock-on");
     lockOn.addEventListener("change", () => {
       state.settings.lock = lockOn.checked;
@@ -552,7 +552,7 @@
       if (soundOn.checked) onChange(state, "sound-preview");
     });
 
-    // Duvar kağıdını karart
+    // Dim the wallpaper
     const dimOn = container.querySelector(".dim-on");
     dimOn.addEventListener("change", () => {
       state.settings.wallDim = dimOn.checked;
@@ -669,7 +669,7 @@
 
     readApps().then(renderApps, () => {});
 
-    // Cam görünüm
+    // Glass mode
     const glassOn = container.querySelector(".glass-on");
     const glassDelay = container.querySelector(".glass-delay");
     const glassLevel = container.querySelector(".glass-level");
@@ -679,7 +679,7 @@
       state.settings.glass.on = glassOn.checked;
       commit();
     });
-    // Kaydırırken anında uygula (saydamlık önizlemesiyle), bırakınca kaydet
+    // Apply right away while dragging (with the transparency preview), save on release
     glassDelay.addEventListener("input", () => {
       state.settings.glass.delay = Number(glassDelay.value);
       refresh();

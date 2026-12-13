@@ -1,4 +1,4 @@
-/* Telefon oyunları: ortak görünüm (koyu, iOS havasında) */
+/* Phone games: shared look (dark, iOS-like) */
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
 html,
@@ -18,7 +18,7 @@ button {
   cursor: pointer;
 }
 
-/* Üst çubuk: başlık, sayaçlar, düğmeler */
+/* Top bar: title, counters, buttons */
 .bar {
   display: flex;
   align-items: center;
@@ -55,7 +55,7 @@ button {
 .btn.on { background: #ff9f0a; color: #111; }
 .btn:disabled { opacity: 0.4; cursor: default; }
 
-/* Kazandın / kaybettin kartı */
+/* You won / you lost card */
 .overlay {
   position: fixed;
   inset: 0;

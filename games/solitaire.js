@@ -1,5 +1,5 @@
-// Solitaire (Klondike, tek kart çekme). Kartı sürükle ya da dokun: dokununca gidebileceği
-// en iyi yere (önce temel yığınlar) kendisi gider. Desteye dokun: kart çek.
+// Solitaire (Klondike, draw one). Drag a card or tap it: a tapped card moves by itself to the
+// best place it can go (foundations first). Tap the stock: draw a card.
 (() => {
   OverphoneI18n.init();
   const SUITS = ["♠", "♥", "♦", "♣"];
@@ -12,12 +12,12 @@
   const undoBtn = document.getElementById("undo");
   const winEl = document.getElementById("win");
 
-  // Telefon üst / alt çubuğu oyunun renginde olsun
+  // Color the phone's top / bottom bars like the game
   try {
     parent.postMessage({ __telefon: "colors", top: "rgb(23, 88, 65)", bottom: "rgb(11, 58, 43)" }, "*");
   } catch {}
 
-  // --- Kartlar ---------------------------------------------------------------
+  // --- Cards -------------------------------------------------------------------
   const cards = [];
   for (let s = 0; s < 4; s++)
     for (let r = 1; r <= 13; r++) {
@@ -29,7 +29,7 @@
       cards.push(card);
     }
 
-  // Yığınlar: deste, açılan, 4 temel, 7 masa
+  // Piles: stock, waste, 4 foundations, 7 tableau piles
   let stock, waste, found, tab;
   let moves = 0;
   let started = 0;
@@ -76,7 +76,7 @@
     render();
   }
 
-  // --- Yerleşim ----------------------------------------------------------------
+  // --- Layout -------------------------------------------------------------------
   let L = null; // { cw, ch, gap, x0, top, tabTop, upOff, downOff }
 
   function layout() {
@@ -84,7 +84,7 @@
     const H = table.clientHeight;
     const gap = Math.max(4, Math.round(W * 0.016));
     let cw = (W - gap * 8) / 7;
-    // Yatayda yükseklik sınırlar: üst sıra + en az birkaç kartlık masa sığsın
+    // In landscape the height is the limit: the top row and a few cards of the tableau must fit
     cw = Math.min(cw, (H - gap * 3) / 3.3 / 1.42, 110);
     const ch = cw * 1.42;
     const x0 = (W - (cw * 7 + gap * 6)) / 2;
@@ -101,7 +101,7 @@
     el.style.zIndex = z;
   }
 
-  // Masadaki bir yığının kartları arası aralık (sığmazsa sıkışır)
+  // Gap between the cards of a tableau pile (tightens when it doesn't fit)
   function offsets(pile) {
     const downs = pile.filter((c) => !c.up).length;
     const ups = pile.length - downs;
@@ -134,7 +134,7 @@
       c.up = false;
       setCard(c, colX(0), top, z++);
     });
-    // Açılan kartlardan son üçü hafif kaydırılmış görünür
+    // The last three waste cards are fanned slightly
     waste.forEach((c, i) => {
       const fromEnd = waste.length - 1 - i;
       const shift = Math.max(0, 2 - fromEnd) * cw * 0.22;
@@ -162,7 +162,7 @@
     c.y = y;
   }
 
-  // --- Kurallar ----------------------------------------------------------------
+  // --- Rules -------------------------------------------------------------------
   const top = (p) => p[p.length - 1];
 
   function canFound(c, f) {
@@ -178,7 +178,7 @@
     return tt.up && isRed(tt) !== isRed(c) && tt.r === c.r + 1;
   }
 
-  // Kartın bulunduğu yer
+  // Where a card is
   function where(c) {
     if (stock.includes(c)) return { pile: stock, kind: "stock" };
     if (waste.includes(c)) return { pile: waste, kind: "waste" };
@@ -210,7 +210,7 @@
     }, 1000);
   }
 
-  // group: taşınan kartlar (alttan üste), to: hedef yığın
+  // group: cards being moved (bottom to top), to: target pile
   function move(group, from, to) {
     history.push(snapshot());
     if (history.length > 200) history.shift();
@@ -243,7 +243,7 @@
     render();
   }
 
-  // Dokununca: önce temel yığına, sonra uygun bir masa yığınına
+  // On tap: a foundation first, then a suitable tableau pile
   function autoMove(c) {
     const w = where(c);
     if (!w) return false;
@@ -254,7 +254,7 @@
     const order = [...Array(7).keys()].sort((a, b) => (tab[b].length > 0) - (tab[a].length > 0));
     for (const t of order) {
       if (tab[t] === w.pile) continue;
-      // Kral zaten boş yerin dibindeyse boşuna taşıma
+      // Don't move a king that already sits at the bottom of an empty pile
       if (!tab[t].length && w.kind === "tab" && w.pile.indexOf(c) === 0) continue;
       if (canTab(c, t)) return move(group, w.pile, tab[t]), true;
     }
@@ -269,7 +269,7 @@
       setTimeout(() => winEl.classList.add("shown"), 300);
       return;
     }
-    // Her şey açıksa kalanları kendisi yerleştirsin
+    // When every card is face up, finish the game automatically
     if (!autoRunning && !stock.length && !waste.length && tab.every((p) => p.every((c) => c.up))) {
       autoRunning = true;
       const step = () => {
@@ -289,7 +289,7 @@
     }
   }
 
-  // --- Sürükleme ve dokunma --------------------------------------------------------
+  // --- Dragging and tapping ---------------------------------------------------------
   let drag = null;
 
   table.addEventListener("pointerdown", (e) => {

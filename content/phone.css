@@ -1,4 +1,4 @@
-/* Overphone – görünüm. Shadow DOM içinde yüklenir, sayfanın CSS'inden etkilenmez. */
+/* Overphone – styles. Loaded inside a Shadow DOM, so the page's CSS doesn't affect it. */
 
 :host {
   --frame: #15161a;
@@ -11,17 +11,17 @@
 }
 
 /* =========================================================================
-   Çerçeve
+   Frame
    ========================================================================= */
 
 .phone {
-  /* Boyut: Ayarlar > Telefon boyutu (size-s / size-l sınıfları --phone-h'yi değiştirir) */
+  /* Size: Settings > Phone size (the size-s / size-l classes change --phone-h) */
   --phone-h: min(720px, calc(100vh - 32px));
   --phone-w: calc(var(--phone-h) * 0.49);
-  --ease-out: cubic-bezier(0.32, 0.72, 0, 1); /* iOS benzeri yumuşak yavaşlama */
-  --spring: cubic-bezier(0.34, 1.32, 0.52, 1); /* hafif taşıp yerine oturan yaylanma */
-  /* iPhone simge biçimi: köşeleri yumuşakça kıvrılan "squircle" (süper elips, n=5).
-     clip-path polygon: dışarıdan resim yüklemez, sitelerin CSP'sine takılmaz. */
+  --ease-out: cubic-bezier(0.32, 0.72, 0, 1); /* soft iOS-like slowdown */
+  --spring: cubic-bezier(0.34, 1.32, 0.52, 1); /* spring that overshoots slightly and settles */
+  /* iPhone icon shape: a "squircle" with softly curving corners (superellipse, n=5).
+     clip-path polygon: loads no external image, so it doesn't trip over sites' CSP. */
   --squircle: polygon(100% 50%, 99.92% 68.84%, 99.69% 74.82%, 99.31% 79.12%, 98.77% 82.55%, 98.07% 85.43%, 97.20% 87.89%, 96.17% 90.03%, 94.94% 91.90%, 93.53% 93.53%, 91.90% 94.94%, 90.03% 96.17%, 87.89% 97.20%, 85.43% 98.07%, 82.55% 98.77%, 79.12% 99.31%, 74.82% 99.69%, 68.84% 99.92%, 50% 100%, 31.16% 99.92%, 25.18% 99.69%, 20.88% 99.31%, 17.45% 98.77%, 14.57% 98.07%, 12.11% 97.20%, 9.97% 96.17%, 8.10% 94.94%, 6.47% 93.53%, 5.06% 91.90%, 3.83% 90.03%, 2.80% 87.89%, 1.93% 85.43%, 1.23% 82.55%, 0.69% 79.12%, 0.31% 74.82%, 0.08% 68.84%, 0% 50%, 0.08% 31.16%, 0.31% 25.18%, 0.69% 20.88%, 1.23% 17.45%, 1.93% 14.57%, 2.80% 12.11%, 3.83% 9.97%, 5.06% 8.10%, 6.47% 6.47%, 8.10% 5.06%, 9.97% 3.83%, 12.11% 2.80%, 14.57% 1.93%, 17.45% 1.23%, 20.88% 0.69%, 25.18% 0.31%, 31.16% 0.08%, 50% 0%, 68.84% 0.08%, 74.82% 0.31%, 79.12% 0.69%, 82.55% 1.23%, 85.43% 1.93%, 87.89% 2.80%, 90.03% 3.83%, 91.90% 5.06%, 93.53% 6.47%, 94.94% 8.10%, 96.17% 9.97%, 97.20% 12.11%, 98.07% 14.57%, 98.77% 17.45%, 99.31% 20.88%, 99.69% 25.18%, 99.92% 31.16%);
   --font-text: "SF Pro Text", -apple-system, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   --font-display: "SF Pro Display", -apple-system, "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
@@ -35,8 +35,8 @@
   padding: 8px;
   border: 3px solid transparent;
   border-radius: 54px;
-  /* Çerçeve ::before katmanında: cam görünümde o katman solar, arkadaki sayfa bulanık görünür */
-  --g: 0.6; /* cam görünüm saydamlığı (0–1), Ayarlar'dan */
+  /* The frame is on the ::before layer: in glass mode that layer fades and the page behind looks blurred */
+  --g: 0.6; /* glass mode transparency (0–1), from Settings */
   box-shadow:
     0 0 0 1px rgba(0, 0, 0, 0.55),
     0 30px 70px rgba(0, 0, 0, 0.5),
@@ -49,7 +49,7 @@
   -webkit-font-smoothing: antialiased;
   color: var(--text);
 
-  /* Kapalı durum: ekranın altına kaymış */
+  /* Closed state: slid below the screen */
   transform: translateY(calc(100vh + 60px));
   opacity: 0;
   will-change: transform;
@@ -60,7 +60,7 @@
     box-shadow 0.6s ease;
 }
 
-/* İnce siyah çerçeve + titanyum kenar */
+/* Thin black bezel + titanium edge */
 .phone::before {
   content: "";
   position: absolute;
@@ -75,13 +75,13 @@
   transition: opacity 0.6s ease;
 }
 
-/* Cam görünüm (Ayarlar > Cam görünüm): fare telefondan ayrılınca bir süre sonra telefon
-   bombeli bir cam levhaya döner. Telefonun kendi ekranı (oynayan video dahil) bulanıklaşıp
-   kaybolur, dikkat dağıtmaz; cam arkasındaki sayfayı gösterir ama kenarlarda mercek gibi
-   kırar (--lens, phone.js'teki SVG filtresi), kenarlar ışığı yakalar: orada olduğu belli olur.
-   Saydamlık ne kadar yüksekse ekran o kadar çok kaybolur (%60 ve üstünde hiç görünmez).
-   Fare gelince hemen eski hâline döner.
-   .glass-preview: Ayarlar'da saydamlık kaydırılırken fare üstündeyken de göster. */
+/* Glass mode (Settings > Glass mode): some time after the mouse leaves the phone, it turns into
+   a curved pane of glass. The phone's own screen (a playing video included) blurs and disappears,
+   so it doesn't distract; the glass shows the page behind but bends it like a lens at the edges
+   (--lens, the SVG filter in phone.js), and the edges catch the light: you can tell it is there.
+   The higher the transparency, the more the screen disappears (at 60% and above, not at all visible).
+   When the mouse comes back it returns right away.
+   .glass-preview: also show it with the mouse over the phone while transparency is dragged in Settings. */
 .phone::after {
   content: "";
   position: absolute;
@@ -90,7 +90,7 @@
   border-radius: inherit;
   pointer-events: none;
   opacity: 0;
-  /* Bombe: üst solda parlak yansıma, ortada hafif ışık, kenarlara doğru koyulaşan cam */
+  /* Curve: a bright reflection at the top left, soft light in the middle, glass darkening toward the edges */
   background:
     linear-gradient(118deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 18%, transparent 32%),
     radial-gradient(120% 80% at 50% 38%, rgba(255, 255, 255, 0.07), transparent 62%),
@@ -103,8 +103,8 @@
     inset 0 -18px 34px -20px rgba(255, 255, 255, 0.28);
   transition: opacity 0.6s ease;
 }
-/* Saydamlık arttıkça cam da incelir: bulanıklık, gölge, parlak kenar ve yan tuşlar azalır;
-   en yüksekte arkası neredeyse olduğu gibi görünür, yalnızca ince bir cam izi kalır */
+/* The more transparent, the thinner the glass: less blur, shadow, bright edge and side buttons;
+   at the highest setting what's behind shows almost as is, with only a faint trace of glass */
 .phone.glass:not(:hover):not(.dragging),
 .phone.glass-preview {
   backdrop-filter: var(--lens,) blur(calc(11px - var(--g) * 10px)) saturate(calc(1.9 - var(--g) * 0.8)) brightness(1.04);
@@ -122,9 +122,9 @@
   filter: blur(calc(var(--g) * 18px));
 }
 .screen { transition: opacity 0.6s ease, filter 0.6s ease; }
-/* Site çerçeveleri (X, YouTube...) ayrı süreçte çizilir; Edge ekranın saydamlığını onlara
-   her zaman uygulamıyor, cam altında bulanık site kalıyordu. Ekran tamamen kaybolacaksa
-   (saydamlık %60+), solma bitince çerçeveler gizlenir; fare gelince hemen geri gelir. */
+/* Site frames (X, YouTube…) are drawn in a separate process; Edge doesn't always apply the screen's
+   transparency to them, so a blurred site stayed under the glass. When the screen disappears completely
+   (transparency 60%+), the frames are hidden once the fade ends; they come back as soon as the mouse does. */
 /* The site is not cut off in one frame: a cover in the site's own color (--app-bg) fades in over it
    first (a plain element, so its opacity always applies), the frame is hidden only once the cover is
    opaque, then the cover fades out with the rest of the screen. Hovering brings the site back at once. */
@@ -171,7 +171,7 @@
   transition: none;
 }
 
-/* Ayrı pencere modu: telefon pencereyi doldurur, sürüklemeyi Windows yapar */
+/* Separate window mode: the phone fills the window, Windows does the dragging */
 .phone.pip,
 .phone.pip.landscape {
   left: 0 !important;
@@ -181,14 +181,14 @@
   transform: none;
   opacity: 1;
   transition: none;
-  translate: none !important; /* konum satır içi translate ile verilir (applyPos) */
+  translate: none !important; /* position comes from an inline translate (applyPos) */
   cursor: default;
   box-shadow: none;
   border: 0;
   border-radius: 0;
 }
 
-/* Yan tuşlar (titanyum): solda eylem tuşu ve ses tuşları */
+/* Side buttons (titanium): action button and volume buttons on the left */
 .side-btn {
   position: absolute;
   left: -7px;
@@ -202,7 +202,7 @@
 .phone.pip .side-btn,
 .phone.landscape .side-btn { display: none; }
 
-/* Güç tuşu sağ kenarda: tıklayınca telefon aşağı kayar, altta küçük balon kalır */
+/* Power button on the right edge: a click slides the phone down and leaves a small bubble */
 .power-btn {
   position: absolute;
   top: 22%;
@@ -217,7 +217,7 @@
   transition: transform 0.12s ease, background 0.15s ease;
 }
 .power-btn::before {
-  /* Tıklanacak alan görünen tuştan geniş */
+  /* The click area is wider than the visible button */
   content: "";
   position: absolute;
   inset: -6px -8px -6px -4px;
@@ -226,7 +226,7 @@
 .power-btn:active { transform: translateX(-2px); }
 .phone.pip .power-btn { display: none; }
 
-/* Küçültülmüş telefon: sağ altta yarı saydam küçük balon (tutup sürükleyince yeri değişir) */
+/* Minimized phone: a small translucent bubble at the bottom right (drag it to move it) */
 .mini-bubble {
   position: fixed;
   right: 20px;
@@ -245,7 +245,7 @@
     inset 0 0 0 1px rgba(255, 255, 255, 0.28),
     0 6px 18px rgba(0, 0, 0, 0.3);
   opacity: 0;
-  visibility: hidden; /* görünmezken bulanıklık efekti de çizilmesin (alt ortada leke yapıyordu) */
+  visibility: hidden; /* don't draw the blur effect while invisible (it left a smudge at the bottom center) */
   pointer-events: none;
   cursor: pointer;
   transform: translate(0, 24px) scale(0.6);
@@ -284,7 +284,7 @@ button {
 }
 
 /* =========================================================================
-   Ekran düzeni: durum çubuğu | içerik | hareket çizgisi
+   Screen layout: status bar | content | gesture bar
    ========================================================================= */
 
 .screen {
@@ -295,10 +295,10 @@ button {
   height: 100%;
   overflow: hidden;
   border-radius: 43px;
-  background: var(--screen-bg); /* duvar kağıdı phone.js'ten gelir */
+  background: var(--screen-bg); /* the wallpaper comes from phone.js */
 }
 
-/* Durum çubuğu */
+/* Status bar */
 .statusbar {
   position: relative;
   display: flex;
@@ -314,14 +314,14 @@ button {
 }
 
 .statusbar { transition: background 0.3s ease; }
-/* Okunurluk (iPhone'daki gibi): ana ekranda / kilitte durum çubuğu yazısı yumuşak gölgeli */
+/* Readability (like on iPhone): on Home and the lock screen the status bar text has a soft shadow */
 .phone:not(.in-app):not(.in-settings) .statusbar { text-shadow: 0 0 6px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.3); }
 .phone:not(.in-app):not(.in-settings) .statusbar svg { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35)); }
 
-/* Açık renkli duvar kağıtlarında yazılar okunsun: iPhone üstte (ada / durum çubuğu / saat) ve altta
-   (Dock) duvar kağıdını hafifçe karartır. Karartma duvar kağıdının en üst katmanı (--shade; phone.js
-   arka planı "var(--shade), duvar kağıdı" diye kurar), böylece adanın yanı dahil tüm ekranı kaplar.
-   "Duvar kağıdını karart" ayarı ya da açık duvar kağıdı tamamını biraz daha koyulaştırır. */
+/* Text stays readable on light wallpapers: iPhone slightly darkens the wallpaper at the top (Island /
+   status bar / clock) and the bottom (Dock). The shade is the wallpaper's top layer (--shade; phone.js
+   builds the background as "var(--shade), wallpaper"), so it covers the whole screen, beside the Island too.
+   The "Dim wallpaper" setting or a light wallpaper darkens all of it a bit more. */
 .phone {
   --shade: linear-gradient(180deg, rgba(0, 0, 0, 0.18), transparent 26%, transparent 78%, rgba(0, 0, 0, 0.14));
 }
@@ -329,12 +329,12 @@ button {
 .phone.wall-light {
   --shade: linear-gradient(180deg, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.26) 30%, rgba(0, 0, 0, 0.26) 75%, rgba(0, 0, 0, 0.42));
 }
-/* Uygulamada durum çubuğu sitenin üst kenarının rengini alır (iPhone'daki gibi uygulamanın
-   parçası görünür); yazı ve simgeler zemine göre açık ya da koyu */
+/* In an app the status bar takes the color of the site's top edge (part of the app, like on iPhone);
+   text and icons are light or dark to match the background */
 .phone.in-app .statusbar { background: var(--bar-top, #000); }
 .phone.in-app.bar-top-light .statusbar { --text: #111; color: #111; }
 .phone.in-app.bar-top-light .battery { border-color: rgba(0, 0, 0, 0.4); }
-/* Ayarlar açıkken durum çubuğu Ayarlar'la aynı renkte: üstte duvar kağıdı şeridi kalmasın */
+/* While Settings is open the status bar matches Settings: no strip of wallpaper at the top */
 .phone.in-settings:not(.in-app) .statusbar { background: #000; }
 
 .status-icons {
@@ -393,7 +393,7 @@ button {
 .battery.charging i { background: #30d158; }
 .battery.low i { background: #ff5a5f; }
 
-/* İçerik alanı: ana ekran, uygulama ve Ayarlar üst üste durur */
+/* Content area: Home Screen, app and Settings are stacked */
 .content {
   position: relative;
   flex: 1;
@@ -413,7 +413,7 @@ button {
 }
 
 /* =========================================================================
-   Ana ekran
+   Home Screen
    ========================================================================= */
 
 .home {
@@ -424,7 +424,7 @@ button {
   overflow: hidden;
 }
 
-/* Sayfalar: 0 = ana ekran, 1 = tüm uygulamalar (sağa kaydırınca) */
+/* Pages: Home Screen pages, then the App Library (swipe left); --i is each page's index */
 .pages {
   position: relative;
   flex: 1;
@@ -448,14 +448,14 @@ button {
 .library-page { --i: 1; }
 .pages.dragging > * { transition: none; }
 
-/* --- Uygulama Arşivi ------------------------------------------------------- */
+/* --- App Library ------------------------------------------------------------ */
 .library-page {
-  bottom: calc(-1 * var(--below, 0px)); /* Dock ve noktaların yerini de kullan */
+  bottom: calc(-1 * var(--below, 0px)); /* use the space of the Dock and the dots too */
   gap: 18px;
   padding-top: 4px;
-  padding-bottom: 22px; /* alttaki çizgiye binmesin */
+  padding-bottom: 22px; /* stay clear of the bar at the bottom */
 }
-/* Arşivde sayfa noktaları görünmez (sağa kaydırınca ana ekrana dönülür) */
+/* No page dots in the Library (swiping right returns to Home) */
 .page-dots { transition: opacity 0.3s ease; }
 .home.on-library .page-dots {
   opacity: 0;
@@ -512,7 +512,7 @@ button {
 }
 .library-page.searching .lib-cancel { display: block; }
 
-/* Klasörler: iki sütun, her biri 2x2 büyük simge */
+/* Folders: two columns, each with 2x2 large icons */
 .lib-folders {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -524,7 +524,7 @@ button {
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr 1fr;
-  aspect-ratio: 1; /* az uygulama olsa da kutu kare kalır */
+  aspect-ratio: 1; /* the box stays square even with few apps */
   gap: 9px;
   padding: 10px;
   border-radius: 22px;
@@ -568,7 +568,7 @@ button {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 0 8px rgba(0, 0, 0, 0.35);
 }
 
-/* Arama sonuçları: alfabetik liste */
+/* Search results: alphabetical list */
 .lib-list {
   display: none;
   flex-direction: column;
@@ -632,8 +632,8 @@ button {
 }
 .spotlight[hidden] { display: none; }
 
-/* Spotlight animasyonu: --spot 0..1 (.home üstünde). Çekerken parmağı izler (spot-drag),
-   bırakınca geçişler tamamlar. Ana ekran geriye kayıp bulanıklaşır, arama yukarıdan iner. */
+/* Spotlight animation: --spot 0..1 (on .home). Follows the finger while pulling (spot-drag),
+   transitions finish it on release. Home slides back and blurs, search comes down from the top. */
 .home.spot-active .pages,
 .home.spot-active .dock,
 .home.spot-active .page-dots {
@@ -645,7 +645,7 @@ button {
 }
 .spotlight-bar {
   transform: translateY(calc((1 - var(--spot, 0)) * -46px)) scale(calc(0.92 + var(--spot, 0) * 0.08));
-  transition: transform 0.5s cubic-bezier(0.32, 1.35, 0.5, 1); /* hafif yaylanma */
+  transition: transform 0.5s cubic-bezier(0.32, 1.35, 0.5, 1); /* light spring */
 }
 .spotlight-results,
 .spotlight-empty {
@@ -660,7 +660,7 @@ button {
 .home.spot-drag .spotlight-bar,
 .home.spot-drag .spotlight-results,
 .home.spot-drag .spotlight-empty { transition: none; }
-/* Sonuçlar sırayla belirir */
+/* Results appear one after another */
 .spotlight-results .lib-row {
   animation: spotlight-row 0.32s var(--ease-out) both;
   animation-delay: calc(var(--i, 0) * 28ms);
@@ -699,7 +699,7 @@ button {
   .spotlight-results .lib-row { animation: none; }
 }
 
-/* Açılan klasör */
+/* Open folder */
 .lib-open {
   position: absolute;
   inset: 0;
@@ -712,7 +712,7 @@ button {
   pointer-events: none;
   transition: opacity 0.25s ease;
 }
-/* Klasör açıkken arşiv bulanıklaşır (backdrop-filter iç içe katmanlarda tutmuyor) */
+/* While a folder is open the Library blurs (backdrop-filter doesn't hold in nested layers) */
 .library-page { transition: transform 0.45s var(--ease-out), filter 0.25s ease, opacity 0.25s ease; }
 .home.folder-open .library-page { filter: blur(10px); opacity: 0.6; will-change: filter, opacity; }
 .home.folder-open .lib-open {
@@ -739,7 +739,7 @@ button {
   backdrop-filter: blur(24px);
 }
 
-/* Sayfa noktaları; ana ekranda yerine iPhone'daki "Ara" hapı durur (Spotlight'ı açar) */
+/* Page dots; on Home the iPhone-style "Search" pill stands in their place (opens Spotlight) */
 .page-dots {
   display: flex;
   flex: none;
@@ -790,7 +790,7 @@ button {
 }
 .page-dots button[data-p].on { background: #fff; }
 
-/* Çekmecede Dock görünmez */
+/* No Dock in the drawer */
 .dock { transition: opacity 0.3s ease, transform 0.45s var(--ease-out); }
 .home.on-library .dock {
   opacity: 0;
@@ -798,7 +798,7 @@ button {
   pointer-events: none;
 }
 
-/* Düzenleme modu: simgeler sallanır, üstlerinde × belirir */
+/* Edit mode: icons jiggle and an × appears on them */
 .icon-wrap {
   position: relative;
   display: block;
@@ -823,7 +823,7 @@ button {
   cursor: pointer;
 }
 .app .del::before {
-  /* Tıklama alanı görünen yuvarlaktan geniş: sallanırken de kolay tutturulsun */
+  /* The click area is wider than the visible circle: easy to hit while jiggling */
   content: "";
   position: absolute;
   inset: -8px;
@@ -846,7 +846,7 @@ button {
   animation: none !important;
 }
 
-/* Düzenlemeyi bitir */
+/* Finish editing */
 .edit-done {
   position: absolute;
   top: 6px;
@@ -872,14 +872,14 @@ button {
   opacity: 0;
   pointer-events: none;
 }
-/* Uygulamayı yukarı çekerken ve son uygulamalarda arkada ana ekran görünür (beyaz değil) */
+/* While pulling an app up and in recent apps, the Home Screen shows behind (not white) */
 .phone.swiping .home,
 .phone.switcher .home {
   transform: scale(1.03);
   opacity: 1;
 }
-/* Çekerken ve son uygulamalarda üst şerit (saat, ada) uygulamanın renginde kalmasın:
-   saydam olur, bulanık arka plan onun altına da uzanır; saat ve simgeler beyaz */
+/* While pulling and in recent apps the top strip (clock, Island) doesn't keep the app's color:
+   it turns transparent and the blurred background reaches under it; clock and icons are white */
 .phone.swiping .statusbar,
 .phone.switcher .statusbar {
   z-index: 2;
@@ -889,11 +889,11 @@ button {
 }
 .phone.swiping .battery,
 .phone.switcher .battery { border-color: rgba(255, 255, 255, 0.5) !important; }
-/* Bulanık arka plan saat şeridinin (48px) tamamını kaplar; üstte bulanmamış ince şerit kalmasın */
+/* The blurred background covers the whole clock strip (48px); no unblurred sliver at the top */
 .phone.switcher .app-view { top: -48px; }
 .phone.switcher.landscape .app-view { top: 0; }
 
-/* Widget'lar */
+/* Widgets */
 .widgets {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -919,7 +919,7 @@ button {
   text-align: center;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 2px 16px rgba(0, 0, 0, 0.35);
 }
-/* Kilit ekranı saati: üstte tarih, altında kalın büyük saat */
+/* Lock screen clock: the date on top, a big bold time below */
 .w-clock-time {
   font-family: var(--font-display);
   font-size: clamp(52px, calc(var(--phone-w) * 0.235), 86px);
@@ -1013,7 +1013,7 @@ button {
 }
 .w-note-text::placeholder { color: rgba(255, 255, 255, 0.45); }
 
-/* Uygulama ızgarası */
+/* App grid */
 .app-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -1021,7 +1021,7 @@ button {
   margin-top: 4px;
 }
 
-/* Dock: altta yarı saydam buzlu cam şerit, dört uygulama, adsız */
+/* Dock: a translucent frosted glass strip at the bottom, four apps, no names */
 .dock {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -1068,19 +1068,19 @@ button {
   width: clamp(44px, calc(var(--phone-w) * 0.165), 62px);
   aspect-ratio: 1;
   overflow: hidden;
-  border-radius: 23%; /* clip-path desteklenmezse */
+  border-radius: 23%; /* if clip-path isn't supported */
   clip-path: var(--squircle);
   font-size: 20px;
   font-weight: 700;
   color: #fff;
   transition: transform 0.3s var(--spring), filter 0.2s ease;
 }
-/* Logolar simgeyi kenardan kenara doldurur */
+/* Logos fill the icon edge to edge */
 .has-logo svg {
   width: 100%;
   height: 100%;
 }
-/* iPhone'daki gibi: basınca simge kararır ve hafifçe küçülür */
+/* Like on iPhone: a pressed icon darkens and shrinks slightly */
 .app:hover .app-icon { transform: scale(1.04); }
 .app:active .app-icon,
 .lib-icon:active .app-icon {
@@ -1097,17 +1097,17 @@ button {
   letter-spacing: 0;
   white-space: nowrap;
   text-overflow: ellipsis;
-  /* iki katlı gölge: yakın keskin + uzak yumuşak; açık duvar kağıdında bile okunur */
+  /* two-layer shadow: close and sharp + far and soft; readable even on light wallpapers */
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 0 8px rgba(0, 0, 0, 0.35);
 }
 
 /* =========================================================================
-   Uygulama ekranı
+   App screen
    ========================================================================= */
 
-/* Uygulama, simgesinin olduğu yerden büyüyerek açılır (transform-origin phone.js'ten).
-   Arka plan saydam: beyazı iframe'in kendisi verir. Böylece çekip bırakınca ya da son
-   uygulamalardan çıkarken küçülen kartın çevresinde beyaz bir çerçeve parlamaz. */
+/* The app opens by growing from where its icon is (transform-origin from phone.js).
+   The background is transparent: the white comes from the iframe itself. So no white frame flashes
+   around the shrinking card when you pull and release or leave recent apps. */
 .app-view {
   overflow: hidden;
   border-radius: 40px;
@@ -1140,15 +1140,15 @@ button {
   background: #fff;
 }
 .app-frame.closing { pointer-events: none; }
-/* Arkada bekleyen uygulama: gizli ama çalışıyor (kaldığı yerden devam eder; Spotify çalmaya da) */
+/* An app waiting in the background: hidden but running (continues where it was; Spotify keeps playing) */
 .app-frame.parked { visibility: hidden; pointer-events: none; }
-/* Hızlı geçişte yana kayan uygulamalar */
+/* Apps sliding sideways in quick switching */
 .app-frame.sliding {
   visibility: visible;
   pointer-events: none;
   transition: transform 0.36s var(--ease-out);
 }
-/* Son uygulamalar kartı (phone.js konumlandırır) */
+/* Recent apps card (positioned by phone.js) */
 .app-frame.card {
   visibility: visible;
   pointer-events: none;
@@ -1160,7 +1160,7 @@ button {
 }
 .app-frame.no-anim { transition: none; }
 
-/* Son uygulamalar ekranı: arka plan bulanık duvar kağıdı, kartlar yan yana */
+/* Recent apps screen: blurred wallpaper behind, cards side by side */
 .phone.switcher .app-view {
   overflow: visible;
   border-radius: 0;
@@ -1196,11 +1196,11 @@ button {
 }
 .card-label .app-icon { width: 26px; height: 26px; border-radius: 7px; font-size: 11px; }
 
-/* Sürüklerken fare iframe'e kaçmasın */
+/* Don't let the mouse slip into the iframe while dragging */
 .phone.dragging .app-frame { pointer-events: none; }
 
-/* Açılış ekranı: uygulamanın büyük simgesi hafifçe nabız atar */
-/* iframe'in üstünde durur (yoksa boş beyaz iframe görünür); site yüklenince yumuşakça kaybolur */
+/* Loading screen: the app's large icon pulses gently */
+/* sits above the iframe (otherwise an empty white iframe shows); fades out softly once the site loads */
 .app-loading {
   position: absolute;
   inset: 0;
@@ -1240,14 +1240,14 @@ button {
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* =========================================================================
-   Ayarlar ekranı
+   Settings screen
    ========================================================================= */
 
 .settings-view {
   box-sizing: border-box;
   overflow: hidden;
   background: #000;
-  /* Öteki uygulamalar gibi simgesinden büyüyerek açılır (transform-origin phone.js'ten) */
+  /* Opens by growing from its icon like the other apps (transform-origin from phone.js) */
   border-radius: 40px;
   transform: scale(0.14);
   opacity: 0;
@@ -1269,7 +1269,7 @@ button {
   letter-spacing: -0.4px;
 }
 
-/* iPhone Ayarlar'ın en üstündeki hesap kartı gibi */
+/* Like the account card at the top of iPhone Settings */
 .set-profile {
   display: flex;
   align-items: center;
@@ -1292,7 +1292,7 @@ button {
 .set-profile b { display: block; font-size: 17px; font-weight: 600; }
 .set-profile span { font-size: 12.5px; color: var(--text-dim); }
 
-/* Satır başındaki renkli simge kutuları */
+/* Colored icon boxes at the start of rows */
 .set-ico {
   display: grid;
   flex: none;
@@ -1457,7 +1457,7 @@ button {
   cursor: pointer;
 }
 .set-row:active { background: rgba(255, 255, 255, 0.08); }
-/* iOS gibi: ayırıcı çizgi simgenin sağından başlar */
+/* Like iOS: the separator line starts right of the icon */
 .set-row + .set-row::before {
   content: "";
   position: absolute;
@@ -1469,7 +1469,7 @@ button {
 }
 .set-row + .set-row:has(.set-ico)::before { left: 53px; }
 
-/* Aç/kapa anahtarı */
+/* On/off switch */
 .switch {
   appearance: none;
   position: relative;
@@ -1512,7 +1512,7 @@ button {
 }
 .seg button.selected { background: #3a3c44; }
 
-/* Kaydırıcı satırı: ad | kaydırıcı | değer */
+/* Slider row: name | slider | value */
 .set-slider { gap: 10px; cursor: default; }
 .set-slider span { flex: none; width: 66px; }
 .set-slider b { flex: none; width: 40px; font-weight: 500; font-size: 12px; text-align: right; color: var(--text-dim); }
@@ -1621,11 +1621,11 @@ button {
 .set-btn:active { filter: brightness(0.85); }
 
 /* =========================================================================
-   Ada
-   .loading → uygulama simgesi + dönen halka
-   .media   → simge + ses çubukları
-   .toast   → simge + uygulama adı (açılışta kısa süre)
-   .menu-open → (yalnızca medya varken) büyür, cam "Şimdi çalıyor" kartı olur
+   Island
+   .loading → app icon + spinning ring
+   .media   → icon + sound bars
+   .toast   → icon + app name (briefly on launch)
+   .menu-open → (only with media) grows into a glass "Now playing" card
    ========================================================================= */
 
 .island {
@@ -1634,7 +1634,7 @@ button {
   left: 50%;
   z-index: 5;
   box-sizing: border-box;
-  /* Telefonun dikey genişliğine göre: yatay ve geniş görünümde de aynı boyda kalır */
+  /* Based on the phone's portrait width: stays the same size in landscape and wide view */
   width: calc(var(--phone-w) * 0.31);
   height: 30px;
   overflow: hidden;
@@ -1645,7 +1645,7 @@ button {
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
-  /* iPhone'daki gibi yaylı büyüme / küçülme (hafif taşıp yerine oturur) */
+  /* Springy grow / shrink like on iPhone (overshoots slightly and settles) */
   --spring: cubic-bezier(0.34, 1.32, 0.52, 1);
   transition:
     width 0.5s var(--spring),
@@ -1656,7 +1656,7 @@ button {
 }
 .island:active:not(.menu-open) { transform: translateX(-50%) scale(0.96); }
 
-/* Ada büyüyünce (uygulama adı, menü) saat ve sağdaki simgeler soluklaşır: üst üste binmesin */
+/* When the Island grows (app name, menu) the clock and the icons on the right fade: no overlap */
 .statusbar > * { transition: opacity 0.25s ease, filter 0.25s ease; }
 .phone.island-big .statusbar > * { opacity: 0; filter: blur(3px); }
 
@@ -1730,7 +1730,7 @@ button {
   50% { transform: scaleY(1); }
 }
 
-/* Duraklatınca çubuklar dinip kaybolur (ada da normal boyuna döner) */
+/* On pause the bars settle and disappear (the Island returns to its normal size too) */
 .island.paused .island-eq i { animation-play-state: paused; }
 
 .island-play,
@@ -1758,13 +1758,13 @@ button {
 .island-prev:hover,
 .island-next:hover,
 .island-kill:hover { background: rgba(255, 255, 255, 0.18); }
-/* Arkada çalan uygulamanın simgesi menüde tıklanabilir: uygulamaya döner */
+/* The icon of the app playing in the background is clickable in the menu: returns to the app */
 .island.menu-open.bgsrc .island-icon { cursor: pointer; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.35); }
 .island.menu-open.bgsrc .island-text { cursor: pointer; }
 .island.menu-open.bgsrc .island-text:hover { text-decoration: underline; }
 
-/* Durumlar. Küçük hâllerde (yükleniyor, çalıyor) ada yalnızca biraz genişler: sağdaki
-   sinyal / pil simgelerine değmesin. Simge solda, çubuklar sağda, adanın içinde. */
+/* States. In the small states (loading, playing) the Island only widens a little so it doesn't touch
+   the signal / battery icons on the right. Icon on the left, bars on the right, inside the Island. */
 .island.loading:not(.menu-open):not(.toast),
 .island.media:not(.paused):not(.menu-open):not(.toast) { width: calc(var(--phone-w) * 0.31 + 10px); }
 .island.loading .island-icon,
@@ -1787,20 +1787,20 @@ button {
 .island.toast .island-pill { height: 32px; }
 .island.toast .island-text { opacity: 1; }
 
-/* İçerik ada büyürken bulanıktan netleşerek belirir */
+/* Content sharpens from blurred as the Island grows */
 @keyframes islandIn {
   from { opacity: 0; transform: scale(0.9) translateY(-8px); }
   to { opacity: 1; transform: none; }
 }
 
-/* Açık ada (yalnızca medya varken): "liquid glass" cam kart. Arkası bulanıklaşıp
-   doygunlaşır, ince parlak kenar ve üstten vuran yumuşak ışık. */
+/* Open Island (only with media): a "liquid glass" card. What's behind blurs and
+   saturates, a thin bright edge and soft light from above. */
 .island.menu-open {
   width: calc(100% - 20px);
   height: 208px;
   border-radius: 36px;
   cursor: default;
-  /* Ada kartı yazılar okunsun diye biraz daha koyu cam (arkası sitenin kendisi olabilir) */
+  /* The Island card uses slightly darker glass so text stays readable (the site itself may be behind it) */
   background: var(--lg-fill), rgba(14, 14, 18, 0.42);
   backdrop-filter: blur(18px) saturate(2) brightness(1.05);
   box-shadow:
@@ -1821,7 +1821,7 @@ button {
 }
 .island.menu-open::before { opacity: 1; }
 .island-pill,
-.island-now { position: relative; } /* ışığın üstünde kalsın */
+.island-now { position: relative; } /* stay above the light */
 .island.menu-open .island-pill {
   height: 32px;
   padding: 0 10px;
@@ -1833,7 +1833,7 @@ button {
 .island.menu-open .island-eq { display: none !important; }
 .island.menu-open.bgsrc .island-kill { display: grid; opacity: 1; }
 
-/* "Şimdi çalıyor" kartı: ada açıkken medya varsa (ör. arkada Spotify) */
+/* "Now playing" card: when the Island is open and there is media (e.g. Spotify in the background) */
 .island-now {
   display: none;
   padding: 2px 14px 6px;
@@ -1874,7 +1874,7 @@ button {
 .now-bar {
   --p: 0;
   position: relative;
-  overflow: hidden; /* dolgu kaydırılarak çizilir, uçlar çubuğun yuvarlağında kalır */
+  overflow: hidden; /* drawn by shifting the fill, so the ends stay inside the bar's rounding */
   height: 5px;
   margin: 14px 0 4px;
   border-radius: 3px;
@@ -1882,7 +1882,7 @@ button {
   cursor: pointer;
 }
 .now-bar::before {
-  /* Tıklanacak alan görünen çubuktan kalın */
+  /* The click area is thicker than the visible bar */
   content: "";
   position: absolute;
   inset: -8px 0;
@@ -1892,7 +1892,7 @@ button {
   inset: 0;
   border-radius: inherit;
   background: #fff;
-  /* width yerine transform: her karede sayfa düzeni hesaplanmaz */
+  /* transform instead of width: no page layout on every frame */
   transform: translateX(calc((var(--p) - 1) * 100%));
   transition: transform 0.45s linear;
 }
@@ -1934,9 +1934,9 @@ button {
 .now-ctrl .now-play svg { width: 26px; height: 26px; }
 .now-ctrl .now-play svg .fill { fill: #000; }
 .now-art { transition: transform 0.4s var(--spring); }
-.island-now:not(.playing) .now-art { transform: scale(0.88); } /* duraklatınca kapak hafifçe küçülür */
+.island-now:not(.playing) .now-art { transform: scale(0.88); } /* the artwork shrinks slightly on pause */
 
-/* Ortak simge çizgileri */
+/* Shared icon strokes */
 svg { display: block; }
 .fs-exit svg,
 .island-play svg,
@@ -1956,10 +1956,10 @@ svg { display: block; }
 .now-ctrl .now-play svg .fill { fill: #000; }
 
 /* =========================================================================
-   Hareketler: alttaki çizgi ve sol kenar
+   Gestures: the bar at the bottom and the left edge
    ========================================================================= */
 
-/* Çizgi içeriğin üstünde süzülür: uygulama ekranın en altına kadar uzanır, arkası siyah kalmaz */
+/* The bar floats above the content: the app reaches the bottom of the screen, nothing black behind it */
 .home-indicator {
   position: absolute;
   right: 0;
@@ -1977,7 +1977,7 @@ svg { display: block; }
   height: 5px;
   border-radius: 3px;
   background: rgba(255, 255, 255, 0.85);
-  /* Fare çizginin alanında değilken gizli; üstüne gelince ya da sürüklerken belirir */
+  /* Hidden while the mouse isn't over the bar's area; appears on hover or while dragging */
   opacity: 0;
   transition:
     background 0.15s ease,
@@ -1988,8 +1988,8 @@ svg { display: block; }
 .home-indicator.held span,
 .home-indicator.nudge span { opacity: 1; }
 .home-indicator:hover span { background: #fff; width: 40%; }
-/* Uygulamada çizginin kendi şeridi var: uygulama şeridin üstünde biter, şerit sitenin alt
-   kenarının rengini alır. Çizgi artık içeriğin üstüne binmez; rengi zemine göre açık / koyu. */
+/* In an app the bar has its own strip: the app ends above it, and the strip takes the color of the
+   site's bottom edge. The bar no longer covers content; its color is light / dark to match. */
 .phone { --home-strip: 18px; }
 .phone.landscape { --home-strip: 14px; }
 .phone.in-app:not(.switcher):not(.immersive) .app-view { bottom: var(--home-strip); }
@@ -2002,7 +2002,7 @@ svg { display: block; }
 .phone.in-app .home-indicator:hover span { height: 4px; background: rgba(255, 255, 255, 0.75); }
 .phone.in-app.bar-bottom-light .home-indicator span,
 .phone.in-app.bar-bottom-light .home-indicator:hover span { background: rgba(0, 0, 0, 0.55); }
-/* Şerit ince; tutması kolay olsun diye görünmez tutma alanı yukarı taşar */
+/* The strip is thin; an invisible handle reaches up so it is easy to grab */
 .phone.in-app .home-indicator::before {
   content: "";
   position: absolute;
@@ -2059,8 +2059,8 @@ svg { display: block; }
 .edge-back.armed .edge-arrow { background: var(--accent); }
 
 /* =========================================================================
-   Yatay mod ve telefon içi tam ekran
-   Telefon 90° döner (animasyon phone.js'te), sonra ekran yeniden dizilir.
+   Landscape and full screen inside the phone
+   The phone turns 90° (animation in phone.js), then the screen is laid out again.
    ========================================================================= */
 
 .phone.landscape {
@@ -2068,27 +2068,27 @@ svg { display: block; }
   height: var(--phone-w);
 }
 
-/* Yatay oynanan uygulamalar (apps.js → landscape: true): telefon yatayda büyür.
-   Oran normal telefonla aynı; ekrana sığacak kadar, en fazla 960px genişlik. */
+/* Apps played in landscape (apps.js → landscape: true): the phone grows in landscape.
+   Same ratio as a normal phone; as large as fits the screen, at most 960px wide. */
 .phone.landscape.wide {
   --wide-w: min(960px, calc(100vw - 32px), calc((100vh - 32px) / 0.49));
   width: var(--wide-w);
   height: calc(var(--wide-w) * 0.49);
 }
 
-/* Dönüşten sonra ekran içeriği yeni yöne geçerken kısa bir belirme */
+/* A short fade-in as the screen content switches to the new orientation after rotating */
 .phone.relayout .screen > * { animation: telefon-relayout 0.22s ease; }
 @keyframes telefon-relayout { from { opacity: 0; } }
 .phone.landscape .statusbar { display: none; }
-/* Yatay ana ekran (büyük iPhone'lardaki gibi): solda sayfalar, sağ kenarda dikey Dock.
-   Yer dar: widget'lardan yalnızca küçük saat kalır, uygulamalar 6 sütun. */
+/* Landscape Home Screen (like on large iPhones): pages on the left, a vertical Dock on the right edge.
+   Space is tight: of the widgets only the small clock stays, apps get 6 columns. */
 .phone.landscape .home {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: minmax(0, 1fr) auto;
   padding-top: 24px;
 }
-.phone.landscape .pages { grid-column: 1; grid-row: 1; overflow-x: clip; } /* yandaki sayfa Dock altından görünmesin */
+.phone.landscape .pages { grid-column: 1; grid-row: 1; overflow-x: clip; } /* the side page doesn't show under the Dock */
 .phone.landscape .page-dots { grid-column: 1; grid-row: 2; height: 24px; margin-bottom: 10px; }
 .phone.landscape .dock {
   grid-column: 2;
@@ -2103,8 +2103,8 @@ svg { display: block; }
 .phone.landscape .dock .app-icon { width: clamp(38px, calc(var(--phone-w) * 0.13), 48px); }
 .home.on-library .dock { transform: translateX(24px); }
 .phone:not(.landscape) .home.on-library .dock { transform: translateY(24px); }
-/* Widget'lar ve uygulamalar tek ızgarada (iPhone yatay ana ekranı gibi): 6 sütun, satır yüksekliği
-   ekranın üçte biri. Saat 3x1, takvim 2x2, pil / not 1x1 ve 2x1; uygulamalar boşlukları doldurur. */
+/* Widgets and apps in one grid (like the iPhone landscape Home Screen): 6 columns, each row a third
+   of the screen. Clock 3x1, calendar 2x2, battery / note 1x1 and 2x1; apps fill the gaps. */
 .phone.landscape .home-page {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -2129,7 +2129,7 @@ svg { display: block; }
 .phone.landscape .library-page { padding-left: 28px; padding-right: 12px; }
 .phone.landscape .lib-folders { grid-template-columns: repeat(4, 1fr); gap: 12px 14px; }
 
-/* Yatayda ada içeriğin üstünde durur; boştayken yarı saydam */
+/* In landscape the Island sits above the content; translucent while idle */
 .phone.landscape .island { top: 5px; }
 .phone.landscape .island:not(:hover):not(.menu-open):not(.toast):not(.loading) { opacity: 0.45; }
 .phone.landscape .island.menu-open { width: min(360px, calc(100% - 20px)); }
@@ -2196,7 +2196,7 @@ svg { display: block; }
 .phone.pip .side-btn,
 .phone.pip .power-btn { display: none; }
 
-/* Telefon içi tam ekran: çizgi gizlenir, ada yalnızca fare üstündeyken görünür */
+/* Full screen inside the phone: the bar hides, the Island shows only with the mouse over it */
 .phone.immersive .statusbar,
 .phone.immersive .home-indicator { display: none; }
 .phone.immersive .island:not(:hover):not(.menu-open) { opacity: 0; }
@@ -2223,10 +2223,10 @@ svg { display: block; }
 .phone.immersive .content:hover .fs-exit { opacity: 1; }
 
 /* =========================================================================
-   Kontrol merkezi (üstten aşağı çekince iner)
+   Control Center (comes down when pulled from the top)
    ========================================================================= */
 
-/* Parlaklık: ekranın üstüne koyulaşan bir katman */
+/* Brightness: a layer that darkens over the screen */
 .screen::after {
   content: "";
   position: absolute;
@@ -2238,9 +2238,9 @@ svg { display: block; }
   transition: opacity 0.15s ease;
 }
 
-/* Kontrol merkezi: iOS'un "liquid glass" havasında. Arkadaki ekran bulanıklaşıp kararır,
-   üstünde cam kutular durur: ince parlak kenar, üstten vuran ışık, yumuşak köşeler.
-   Açılırken kutular sırayla, hafif yaylanarak düşer. */
+/* Control Center: in the spirit of iOS "liquid glass". The screen behind blurs and darkens,
+   with glass tiles on top: thin bright edge, light from above, soft corners.
+   On opening the tiles drop in one after another with a slight spring. */
 .cc {
   position: absolute;
   inset: 0;
@@ -2265,8 +2265,8 @@ svg { display: block; }
 }
 .phone.landscape .cc { padding-top: 30px; }
 
-/* iPhone düzeni: kare hücreli ızgara. Hücre boyu panel genişliğinden hesaplanır (cqi), uzun
-   sürgüler iki satır kaplar. Dikey: 4 sütun; yatay: 6 sütun. */
+/* iPhone layout: a grid of square cells. The cell size comes from the panel width (cqi); the long
+   sliders span two rows. Portrait: 4 columns; landscape: 6 columns. */
 .cc { container-type: inline-size; }
 .cc-grid {
   --cols: 4;
@@ -2287,8 +2287,8 @@ svg { display: block; }
 .cc-slider[data-s="bright"] { grid-column: 3; grid-row: 3 / 5; }
 .cc-slider[data-s="vol"] { grid-column: 4; grid-row: 3 / 5; }
 .cc-pill { grid-column: 1 / 3; grid-row: 4; }
-/* Yatay: 7 sütun x 3 satır, hücre boyu hem genişliğe hem yüksekliğe sığacak kadar.
-   Üst iki satır: düğmeler, medya, iki sürgü, döndür / pencere; alt satır: Sessiz + Dock uygulamaları */
+/* Landscape: 7 columns x 3 rows, cells as large as fit both the width and the height.
+   Top two rows: buttons, media, two sliders, rotate / window; bottom row: Silent + Dock apps */
 .phone.landscape .cc { container-type: size; padding: 26px 18px 18px; }
 .phone.landscape .cc-grid {
   --cols: 7;
@@ -2310,9 +2310,9 @@ svg { display: block; }
 .phone.landscape .cc-tile,
 .phone.landscape .cc-app { border-radius: 20px; }
 
-/* Liquid glass (Apple'ın yeni cam görünümü): buzlu değil berrak; arkası canlı renkli, hafif
-   bulanık. Kenar ışığı yakalar: sol üstte parlak, sağ altta yansıyan ince çizgi (::after,
-   eğimli kenar). İçeriden hafif ışıma, altta yansıyan ışık. Basınca yaylanıp parlar. */
+/* Liquid glass (Apple's new glass look): clear rather than frosted; vivid colors behind, slightly
+   blurred. The edge catches the light: bright at the top left, a thin reflected line at the bottom right (::after,
+   beveled edge). A soft glow inside, reflected light at the bottom. Springs and brightens when pressed. */
 .phone {
   --lg-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.04) 38%, rgba(255, 255, 255, 0.02) 62%, rgba(255, 255, 255, 0.07));
   --lg-filter: blur(9px) saturate(2) brightness(1.08) contrast(1.04);
@@ -2337,7 +2337,7 @@ svg { display: block; }
   color: #fff;
   transition: transform 0.35s var(--spring), filter 0.2s ease;
 }
-/* Üstten vuran yumuşak ışık */
+/* Soft light from above */
 .cc-glass::before {
   content: "";
   position: absolute;
@@ -2346,7 +2346,7 @@ svg { display: block; }
   background: var(--lg-sheen);
   pointer-events: none;
 }
-/* Işığı yakalayan kenar: degrade çerçeve (yalnızca 1px'lik halka görünür) */
+/* The edge that catches the light: a gradient frame (only a 1px ring shows) */
 .cc-glass::after,
 .cc-app::after,
 .island.menu-open::after {
@@ -2362,14 +2362,14 @@ svg { display: block; }
   mask-composite: exclude;
   pointer-events: none;
 }
-/* Basınca cam hafifçe parlar (sürgüler hariç: onlar sürüklenir) */
+/* The glass brightens slightly when pressed (not the sliders: those are dragged) */
 .cc-glass:not(.cc-slider):active,
 .cc-app:active { filter: brightness(1.18); }
 .cc button { cursor: pointer; }
 .cc svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .cc svg .fill { fill: currentColor; stroke: none; }
 
-/* Açılış: kutular sırayla düşer */
+/* Opening: the tiles drop in one after another */
 @keyframes ccIn {
   from { opacity: 0; transform: translateY(-18px) scale(0.9); }
   to { opacity: 1; transform: none; }
@@ -2379,7 +2379,7 @@ svg { display: block; }
 .phone.cc-open .cc-grid > :nth-child(3) { animation-delay: 0.08s; }
 .phone.cc-open .cc-grid > :nth-child(4) { animation-delay: 0.12s; }
 
-/* Medya kutusu: kapak + başlık, altta düğmeler */
+/* Media tile: artwork + title, buttons below */
 .cc-media {
   display: flex;
   flex-direction: column;
@@ -2448,7 +2448,7 @@ svg { display: block; }
 .cc-ctrl .cc-play svg { width: 26px; height: 26px; }
 .cc-media.empty .cc-ctrl { opacity: 0.35; pointer-events: none; }
 
-/* Hızlı düğmeler: cam kutuda 2x2 renkli yuvarlak (iPhone'daki bağlantı kutusu gibi) */
+/* Quick buttons: 2x2 colored circles in a glass tile (like the iPhone connectivity tile) */
 .cc-quick {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -2474,7 +2474,7 @@ svg { display: block; }
 .cc-quick button[data-cc="power"] { background: #ff9f0a; }
 .cc-quick button:disabled { background: rgba(120, 120, 128, 0.35); opacity: 0.55; cursor: default; }
 
-/* Tek hücrelik kare düğmeler (döndür, ayrı pencere); açıkken beyaz zemin */
+/* Single-cell square buttons (rotate, separate window); white background when on */
 .cc-tile {
   display: grid;
   place-items: center;
@@ -2486,7 +2486,7 @@ svg { display: block; }
 .cc-tile:active { transform: scale(0.92); }
 .cc-tile.on { background: rgba(255, 255, 255, 0.92); color: #111; }
 
-/* Uzun hap: Sessiz (o an çalanın sesi). İçinde yuvarlak simge + başlık / durum */
+/* Long pill: Silent (the sound of what's playing). A round icon + title / state inside */
 .cc-pill {
   display: flex;
   align-items: center;
@@ -2515,7 +2515,7 @@ svg { display: block; }
 .cc-pill-text small { font-size: 11.5px; color: rgba(255, 255, 255, 0.65); }
 .cc-pill.disabled { opacity: 0.5; pointer-events: none; }
 
-/* Sürgüler: iPhone'daki gibi uzun dikey cam kutu, aşağıdan yukarı beyaz dolar */
+/* Sliders: tall vertical glass tiles like on iPhone, filling white from the bottom up */
 .cc-slider {
   border-radius: 26px;
   cursor: ns-resize;
@@ -2526,7 +2526,7 @@ svg { display: block; }
   position: absolute;
   inset: 0;
   background: rgba(255, 255, 255, 0.92);
-  /* height yerine transform: her karede sayfa düzeni hesaplanmaz */
+  /* transform instead of height: no page layout on every frame */
   transform: translateY(calc((1 - var(--v, 0)) * 100%));
   transition: transform 0.08s linear;
 }
@@ -2547,7 +2547,7 @@ svg { display: block; }
 .cc-slider[data-s="vol"] .cc-ico { cursor: pointer; }
 .cc-slider.disabled { opacity: 0.45; cursor: default; }
 
-/* Alt sıra: Dock uygulamaları, her biri ayrı kare cam düğme */
+/* Bottom row: Dock apps, each a separate square glass button */
 .cc-apps { display: contents; }
 .cc-apps[hidden] { display: none; }
 .cc-app {
@@ -2576,8 +2576,8 @@ svg { display: block; }
 .cc .cc-glyph svg { width: 100%; height: 100%; }
 
 /* =========================================================================
-   Kilit ekranı (Ayarlar > Kilit ekranı). Telefon açılınca görünür; yukarı kaydır, alttaki
-   yazıya tıkla ya da tekerlekle yukarı kaydır: kilit yukarı kayar, ana ekran yaklaşarak gelir.
+   Lock screen (Settings > Lock screen). Shown when the phone opens; swipe up, click the text
+   at the bottom or scroll up with the wheel: the lock slides up and the Home Screen zooms in.
    ========================================================================= */
 .lock {
   position: absolute;
@@ -2596,7 +2596,7 @@ svg { display: block; }
   transition: transform 0.5s var(--ease-out), opacity 0.5s ease;
 }
 .lock::before {
-  /* üstte ve altta hafif kararma: yazılar her duvar kağıdında okunsun */
+  /* a light darkening at the top and bottom: text stays readable on every wallpaper */
   content: "";
   position: absolute;
   inset: 0;
@@ -2609,7 +2609,7 @@ svg { display: block; }
 .phone.unlock-drag .content { transition: none; }
 .phone.locked .statusbar { z-index: 5; }
 .phone.locked .statusbar .clock { opacity: 0; }
-/* Arkadaki ana ekran kilit kalkarken hafif büyükten yerine gelir */
+/* The Home Screen behind grows into place from slightly larger as the lock lifts */
 .phone.locked .content {
   transform: scale(calc(1.08 - var(--unlock, 0) * 0.08));
   transition: transform 0.5s var(--ease-out);
