@@ -1,5 +1,7 @@
 <div align="center">
 
+![Overphone – the phone that lives in your browser](docs/cover.jpg)
+
 # 📱 Overphone
 
 **A draggable virtual phone that lives on top of your browser.**

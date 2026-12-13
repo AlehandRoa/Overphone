@@ -74,7 +74,7 @@ globalThis.OverphoneI18n ??= (() => {
       "cc.silent": "Silent",
       "cc.on": "On",
       "cc.off": "Off",
-      "cc.nothing": "Nothing playing",
+      "cc.nothing": "No audio",
       "cc.dockApps": "Dock apps",
 
       "set.title": "Settings",

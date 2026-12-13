@@ -462,8 +462,9 @@
     const dock = apps.slice(0, DOCK_SIZE).map((a) => a.name);
     return {
       dock,
-      grid: allApps.filter((a) => !dock.includes(a.name)).map((a) => a.name),
+      grid: allApps.filter((a) => !dock.includes(a.name) && a.home !== false).map((a) => a.name),
       known: allApps.map((a) => a.name),
+      hidden: allApps.filter((a) => a.home === false).map((a) => a.name),
     };
   }
 
@@ -477,7 +478,16 @@
     L.grid = L.grid.filter((n) => byName.has(n) && !L.dock.includes(n));
     const known = new Set(L.known || []);
     for (const a of allApps)
-      if (!known.has(a.name) && !L.dock.includes(a.name) && !L.grid.includes(a.name)) L.grid.push(a.name);
+      if (!known.has(a.name) && a.home !== false && !L.dock.includes(a.name) && !L.grid.includes(a.name)) L.grid.push(a.name);
+    // home: false apps (apps.js) start in the App Library only; applied once per app so the
+    // user can still add them to the Home Screen later
+    const hidden = new Set(L.hidden || []);
+    for (const a of allApps)
+      if (a.home === false && !hidden.has(a.name)) {
+        L.grid = L.grid.filter((n) => n !== a.name);
+        hidden.add(a.name);
+      }
+    L.hidden = [...hidden];
     L.known = allApps.map((a) => a.name);
     homeLayout = L;
     renderHome();

@@ -24,6 +24,8 @@
 //   landscape (optional): true rotates the phone to landscape when the app opens and back when
 //           you return Home (e.g. games played sideways).
 //   local (optional): true for pages bundled with the extension (games/).
+//   home (optional): false keeps the app off the Home Screen by default (App Library only);
+//           the user can still add it with a long press in the App Library.
 //
 // The first four apps sit in the Dock, the rest on the Home Screen.
 
@@ -97,6 +99,7 @@ return [
     icon: "101",
     color: "linear-gradient(160deg, #1f8a52, #0b4a2a)",
     landscape: true,
+    home: false, // App Library only by default
     // Sitenin kendi logosu gibi: üç okey taşı (1 kırmızı, 0 siyah, 1 mavi)
     logo:
       '<svg viewBox="0 0 24 24" font-family="Segoe UI, system-ui, sans-serif" font-weight="800" ' +

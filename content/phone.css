@@ -1951,6 +1951,68 @@ svg { display: block; }
 .phone.landscape .island:not(:hover):not(.menu-open):not(.toast):not(.loading) { opacity: 0.45; }
 .phone.landscape .island.menu-open { width: min(360px, calc(100% - 20px)); }
 
+/* Landscape like a real phone: the top edge (and the island) ends up on the side the phone turned to.
+   Counter-clockwise → left edge, clockwise (.landscape-cw) → right edge. The island stays there as a
+   vertical pill in every state (also while a video plays); only the Now Playing card the user opens
+   (.menu-open) floats at the top center. :not(#_) lifts specificity above the state width rules. */
+.phone.landscape .island:not(.menu-open):not(#_) {
+  top: 50%;
+  left: 9px;
+  width: 30px;
+  height: calc(var(--phone-w) * 0.31);
+  transform: translateY(-50%);
+}
+.phone.landscape-cw .island:not(.menu-open):not(#_) { left: calc(100% - 39px); }
+.phone.landscape .island:not(.menu-open):not(#_):active { transform: translateY(-50%) scale(0.96); }
+.phone.landscape .island:not(.menu-open):not(#_) .island-pill { opacity: 0; }
+/* Keep the Home Screen clear of the island side (safe area) */
+.phone.landscape:not(.landscape-cw) .home { padding-left: 22px; }
+.phone.landscape-cw .home { padding-right: 30px; }
+
+/* Side buttons follow the rotation. Portrait: volume / action on the left, power on the right.
+   Counter-clockwise: power on top, volume at the bottom. Clockwise: volume on top, power at the bottom. */
+.phone.landscape .side-btn { display: block; top: auto; left: auto; height: 4px; }
+.phone.landscape .side-btn--action { width: 28px; }
+.phone.landscape .side-btn--vol-up,
+.phone.landscape .side-btn--vol-down { width: 50px; }
+.phone.landscape:not(.landscape-cw) .side-btn {
+  bottom: -7px;
+  border-radius: 0 0 2px 2px;
+  background: linear-gradient(180deg, #a1a1a7, #6a6a70);
+}
+.phone.landscape:not(.landscape-cw) .side-btn--action { left: 15%; }
+.phone.landscape:not(.landscape-cw) .side-btn--vol-up { left: calc(15% + 44px); }
+.phone.landscape:not(.landscape-cw) .side-btn--vol-down { left: calc(15% + 104px); }
+.phone.landscape-cw .side-btn {
+  top: -7px;
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(0deg, #a1a1a7, #6a6a70);
+}
+.phone.landscape-cw .side-btn--action { right: 15%; }
+.phone.landscape-cw .side-btn--vol-up { right: calc(15% + 44px); }
+.phone.landscape-cw .side-btn--vol-down { right: calc(15% + 104px); }
+
+.phone.landscape .power-btn { top: auto; right: auto; width: 72px; height: 4px; }
+.phone.landscape:not(.landscape-cw) .power-btn {
+  top: -7px;
+  left: 22%;
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(0deg, #a8a8ae, #66666c);
+}
+.phone.landscape:not(.landscape-cw) .power-btn::before { inset: -8px -6px -4px -6px; }
+.phone.landscape:not(.landscape-cw) .power-btn:active { transform: translateY(2px); }
+.phone.landscape-cw .power-btn {
+  bottom: -7px;
+  right: 22%;
+  border-radius: 0 0 2px 2px;
+  background: linear-gradient(180deg, #a8a8ae, #66666c);
+}
+.phone.landscape-cw .power-btn::before { inset: -4px -6px -8px -6px; }
+.phone.landscape-cw .power-btn:active { transform: translateY(-2px); }
+.phone.landscape .power-btn:hover { background: #c4c4ca; }
+.phone.pip .side-btn,
+.phone.pip .power-btn { display: none; }
+
 /* Telefon içi tam ekran: çizgi gizlenir, ada yalnızca fare üstündeyken görünür */
 .phone.immersive .statusbar,
 .phone.immersive .home-indicator { display: none; }

@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+### Added
+- Cover image (`docs/cover.jpg`) shown at the top of the README
+- `home: false` option in `apps.js`: the app starts in the App Library only
+
+### Changed
+- 101 Okey is no longer on the default Home Screen (still in the App Library)
+- Landscape works like a real phone: the Dynamic Island moves to the side the top edge turned to
+  (also while a video plays) and the side and power buttons follow the rotation
+
 ## [0.4.0]
 
 ### Added
