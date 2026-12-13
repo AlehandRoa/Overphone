@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-14
+
+### Fixed
+- When a page video goes full screen, the phone moves into it without reloading: the app open in the
+  phone (video, music, game) keeps running instead of starting over (uses `Element.moveBefore`,
+  falls back to the old behavior in older browsers)
+
 ## [0.4.0] - 2026-12-14
 
 ### Added

@@ -3084,10 +3084,23 @@
     return fs && !["IFRAME", "VIDEO"].includes(fs.tagName) ? fs : document.documentElement;
   }
 
+  // Move the phone without reloading its iframes: Element.moveBefore (Chromium 133+) keeps the
+  // open app running (video, music) when the page enters / leaves full screen. Moving into another
+  // document (the PiP window) or an older browser falls back to appendChild, which reloads them.
+  function moveHost(parent) {
+    if (host.parentNode === parent) return;
+    if (typeof parent.moveBefore === "function" && host.isConnected && host.ownerDocument === parent.ownerDocument) {
+      try {
+        parent.moveBefore(host, null);
+        return;
+      } catch {}
+    }
+    parent.appendChild(host);
+  }
+
   document.addEventListener("fullscreenchange", () => {
     if (pipWin) return;
-    const parent = pageParent();
-    if (host.parentNode !== parent) parent.appendChild(host);
+    moveHost(pageParent());
     requestAnimationFrame(applyPos);
   });
 

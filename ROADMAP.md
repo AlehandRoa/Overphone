@@ -35,8 +35,8 @@ Status: ✅ done · 🚧 in progress · 📋 planned · 💡 idea
 - ✅ Interface languages: English (default) and Türkçe, switchable in Settings
 - ✅ New original wallpapers
 - ✅ Playing video continues from the same second after switching tabs
-- 🚧 Document Picture-in-Picture: stay on top of **full-screen** YouTube
-- 📋 Fallback when PiP is unavailable: move the phone into `document.fullscreenElement`
+- ✅ Document Picture-in-Picture: separate always-on-top window that stays over **full-screen** YouTube
+- ✅ Full-screen fallback: the phone moves into `document.fullscreenElement` and the open app keeps running
 - 📋 Fine-tune hiding sites in glass mode
 
 ## v0.5 – Personalization 📋
