@@ -26,6 +26,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - Glass mode (transparency 60%+): the open site no longer disappears in one frame; it fades into its
   own background color first, then the screen fades into glass
 
+### Fixed
+- Home Screen icons that don't fit (for example with every widget on) no longer slide under the Search
+  pill and Dock: they move to a second (third, …) Home Screen page. Swipe between pages, with page dots
+  under the Search pill; the App Library stays after the last page. In edit mode, hold a dragged icon at
+  the left or right edge to move it to another page
+
 ## [0.4.1] - 2026-12-14
 
 ### Fixed

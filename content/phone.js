@@ -128,7 +128,7 @@
               <div class="app-grid lib-open-grid"></div>
             </div>
           </div>
-          <div class="page-dots"><button class="search-pill" type="button" title="Spotlight (Ctrl+K)"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span data-i18n="home.search"></span></button><button data-p="0" data-i18n-title="home.homeScreen"></button><button data-p="1" data-i18n-title="home.allApps"></button></div>
+          <div class="page-dots"><button class="search-pill" type="button" title="Spotlight (Ctrl+K)"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span data-i18n="home.search"></span></button></div>
           <div class="dock"></div>
           <section class="spotlight" aria-label="Spotlight" hidden>
             <div class="spotlight-bar">
@@ -524,7 +524,10 @@
   }
   let homeLayout = defaultLayout();
   let editing = false;
-  let page = 0; // 0: ana ekran, 1: tüm uygulamalar
+  // Pages: 0 … homePages-1 are Home Screen pages (icons that don't fit flow onto the next one),
+  // page homePages is the App Library (always the last, like on iPhone)
+  let page = 0;
+  let homePages = 1;
   let suppressClickUntil = 0;
 
   function defaultLayout() {
@@ -667,10 +670,83 @@
         el.appendChild(btn);
         iconOf.set(app, icon);
       }
+    paginateHome();
     renderLibrary();
     renderDockShortcuts();
     if (spotOpen) renderSpotlight();
   }
+
+  // Splits the Home Screen icons into pages: everything goes on page 0 (under the widgets), and
+  // icons that would end below the page (behind the Search pill / Dock) move to the next page.
+  // Measured from the real layout, so it follows widgets, phone size and landscape. Runs again
+  // whenever the page or the widgets change size.
+  function homePageEls() {
+    return [...pagesEl.querySelectorAll(":scope > .home-page")];
+  }
+  function paginateHome() {
+    const first = homePageEls()[0];
+    const onLibrary = page === homePages;
+    const icons = homePageEls().flatMap((p) => [...p.querySelectorAll(".app")]);
+    for (const p of homePageEls().slice(1)) p.remove();
+    gridEl.append(...icons);
+    let count = 1;
+    if (first.clientHeight > 0) {
+      let current = first;
+      for (let guard = 0; guard < 40; guard++) {
+        const box = current.getBoundingClientRect();
+        const limit = box.bottom - parseFloat(getComputedStyle(current).paddingBottom || "0") + 1;
+        const grid = current.querySelector(".app-grid");
+        // Measured by the icon itself: its name may hang a few pixels below a landscape row
+        const over = [...grid.children].filter((b) => (b.querySelector(".app-icon") || b).getBoundingClientRect().bottom > limit);
+        if (!over.length || (over.length === grid.children.length && current !== first)) break;
+        const next = document.createElement("div");
+        next.className = "home-page home-extra";
+        const nextGrid = document.createElement("div");
+        nextGrid.className = "app-grid";
+        next.append(nextGrid);
+        next.style.setProperty("--i", String(count));
+        pagesEl.insertBefore(next, libEl);
+        nextGrid.append(...over);
+        current = next;
+        count++;
+      }
+    }
+    homePages = count;
+    libEl.style.setProperty("--i", String(homePages));
+    homeEl.classList.toggle("multi-page", homePages > 1);
+    // Page dots: one per Home Screen page, then the App Library
+    const dots = $(".page-dots");
+    let dotRow = dots.querySelector(".dot-row");
+    if (!dotRow) {
+      dotRow = document.createElement("div");
+      dotRow.className = "dot-row";
+      dots.append(dotRow);
+    }
+    dotRow.replaceChildren();
+    for (let i = 0; i <= homePages; i++) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.dataset.p = String(i);
+      if (i === homePages) b.className = "lib-dot";
+      b.title = t(i === homePages ? "home.allApps" : "home.homeScreen");
+      dotRow.append(b);
+    }
+    page = onLibrary ? homePages : Math.min(page, homePages - 1);
+    pagesEl.style.setProperty("--page", String(page));
+    for (const b of dots.querySelectorAll("button[data-p]")) b.classList.toggle("on", Number(b.dataset.p) === page);
+  }
+  // Re-split when the space changes (phone size, rotation, widgets turned on / off)
+  let paginateQueued = false;
+  const queuePaginate = () => {
+    if (paginateQueued || iconDrag) return;
+    paginateQueued = true;
+    requestAnimationFrame(() => {
+      paginateQueued = false;
+      paginateHome();
+    });
+  };
+  new ResizeObserver(queuePaginate).observe(pagesEl);
+  new ResizeObserver(queuePaginate).observe($(".home-page .widgets"));
 
   function renderDockShortcuts() {
     const shortcuts = $(".cc-apps");
@@ -930,7 +1006,7 @@
   }
 
   function openSpotlight() {
-    if (spotOpen || editing || page !== 0 || frame || inSettings || switcher || ccOpen) return hideSpotlightLayer();
+    if (spotOpen || editing || page >= homePages || frame || inSettings || switcher || ccOpen) return hideSpotlightLayer();
     spotOpen = true;
     spotlightPreviousFocus = shadow.activeElement;
     if (spotlightEl.hidden) {
@@ -1039,7 +1115,7 @@
     { passive: false }
   );
   homeEl.addEventListener("keydown", (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && page === 0 && !editing) {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && page < homePages && !editing) {
       e.preventDefault();
       e.stopPropagation();
       openSpotlight();
@@ -1079,7 +1155,7 @@
     if (!on && iconDrag) finishIconDrag();
     editing = on;
     phone.classList.toggle("editing", on);
-    if (on && page !== 0) setPage(0);
+    if (on && page === homePages) setPage(0);
   }
   $(".edit-done").addEventListener("click", () => setEditing(false));
   // Düzenlemede boş yere dokununca biter
@@ -1097,16 +1173,16 @@
   new ResizeObserver(measureBelow).observe(homeEl);
 
   function setPage(p, { instant = false } = {}) {
-    page = Math.max(0, Math.min(1, p));
-    if (page === 1) {
+    page = Math.max(0, Math.min(homePages, p));
+    if (page === homePages) {
       closeSpotlight();
       setEditing(false);
     }
     pagesEl.classList.toggle("dragging", instant);
     pagesEl.style.setProperty("--page", String(page));
     pagesEl.style.setProperty("--drag", "0px");
-    homeEl.classList.toggle("on-library", page === 1);
-    if (page !== 1) {
+    homeEl.classList.toggle("on-library", page === homePages);
+    if (page !== homePages) {
       closeFolder();
       if (libEl.classList.contains("searching")) setSearching(false);
     }
@@ -1134,7 +1210,7 @@
   }
   function movePageSwipe(e) {
     let dx = e.clientX - pageDrag.x0;
-    if ((page === 0 && dx > 0) || (page === 1 && dx < 0)) dx *= 0.3; // kenarda esneme
+    if ((page === 0 && dx > 0) || (page === homePages && dx < 0)) dx *= 0.3; // kenarda esneme
     pageDrag.dx = dx;
     pagesEl.style.setProperty("--drag", dx + "px");
   }
@@ -1163,7 +1239,7 @@
 
   // Simgenin kendisi ızgarada yer tutar, kopyası işaretçiyi takip eder.
   let iconDrag = null;
-  const homePage = $(".home-page");
+  const homePage = $(".home-page"); // first Home Screen page (with the widgets)
   const iconDragPreview = document.createElement("div");
   iconDragPreview.className = "icon-drag-preview";
   iconDragPreview.hidden = true;
@@ -1204,8 +1280,9 @@
 
   function iconDropTarget(x, y) {
     const inDock = inside(dockEl.getBoundingClientRect(), x, y);
-    if (!inDock && !inside(homePage.getBoundingClientRect(), x, y)) return null;
-    const container = inDock ? dockEl : gridEl;
+    const pageEl = page < homePages ? homePageEls()[page] : null;
+    if (!inDock && !(pageEl && inside(pageEl.getBoundingClientRect(), x, y))) return null;
+    const container = inDock ? dockEl : pageEl.querySelector(".app-grid");
     let target = null;
     let distance = Infinity;
     for (const button of container.children) {
@@ -1236,12 +1313,36 @@
     const bounds = homeEl.getBoundingClientRect();
     iconDragPreview.style.left = `${x - bounds.left}px`;
     iconDragPreview.style.top = `${y - bounds.top}px`;
+    flipWhileDragging(x, y);
     iconDrag.target?.marker.classList.remove("icon-drop-target");
     iconDrag.target = iconDropTarget(x, y);
     iconDrag.target?.marker.classList.add("icon-drop-target");
   }
 
+  // Holding a dragged icon at the left / right edge turns to the previous / next Home Screen page
+  let flipTimer = 0;
+  let flipDir = 0;
+  function flipWhileDragging(x, y) {
+    const r = pagesEl.getBoundingClientRect();
+    const edge = Math.min(28, r.width * 0.1);
+    const dir = y < r.top || y > r.bottom ? 0 : x < r.left + edge ? -1 : x > r.right - edge ? 1 : 0;
+    const to = page + dir;
+    if (dir === flipDir && flipTimer) return;
+    clearTimeout(flipTimer);
+    flipTimer = 0;
+    flipDir = dir;
+    if (!dir || to < 0 || to >= homePages) return;
+    flipTimer = setTimeout(() => {
+      flipTimer = 0;
+      flipDir = 0;
+      if (iconDrag) setPage(to);
+    }, 600);
+  }
+
   function finishIconDrag(e) {
+    clearTimeout(flipTimer);
+    flipTimer = 0;
+    flipDir = 0;
     const { source, name, button, target: previousTarget } = iconDrag;
     const target = e?.type === "pointerup" && !iconDragPreview.hidden
       ? iconDropTarget(e.clientX, e.clientY) : null;
@@ -3089,7 +3190,7 @@
       moved: false,
       onPages,
       startButton: e.target.closest(".app"),
-      canSearch: onPages && page === 0 && !editing && !homePage.scrollTop &&
+      canSearch: onPages && page < homePages && !editing && !homePage.scrollTop &&
         !e.target.closest("input, textarea, label, .widgets"),
       pageOnly: onPages && (noDrag || !!pipWin || editing), // simgeden tutunca telefon taşınmaz
     };
