@@ -40,6 +40,7 @@ Status: ✅ done · 🚧 in progress · 📋 planned · 💡 idea
 - ✅ Glass mode: the site fades into its own color instead of disappearing in one frame
 
 ## v0.5 – Personalization 🚧
+- ✅ Settings redesigned: main list + sliding pages per section
 - ✅ Manage the app list from Settings: add any website, turn built-in apps off (reorder on the Home Screen)
 - 📋 Optional interface sounds (lock, taps)
 - 📋 Export / import settings

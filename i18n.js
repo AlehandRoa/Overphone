@@ -78,6 +78,8 @@ globalThis.OverphoneI18n ??= (() => {
       "cc.dockApps": "Dock apps",
 
       "set.title": "Settings",
+      "set.on": "On",
+      "set.off": "Off",
       "set.wallpaper": "Wallpaper",
       "set.customImage": "Choose an image from your computer",
       "set.dim": "Dim wallpaper",
@@ -220,6 +222,8 @@ globalThis.OverphoneI18n ??= (() => {
       "cc.dockApps": "Dock uygulamaları",
 
       "set.title": "Ayarlar",
+      "set.on": "Açık",
+      "set.off": "Kapalı",
       "set.wallpaper": "Duvar kağıdı",
       "set.customImage": "Bilgisayardan resim seç",
       "set.dim": "Duvar kağıdını karart",

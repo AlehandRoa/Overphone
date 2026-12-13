@@ -214,6 +214,12 @@
     lock: ["#5e5ce6", '<rect x="6" y="10.5" width="12" height="9" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>'],
     dim: ["#636366", '<circle cx="12" cy="12" r="7.5"/><path d="M12 4.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/>'],
     glass: ["#0a84ff", '<path d="M12 4s5.5 6 5.5 9.5a5.5 5.5 0 0 1-11 0C6.5 10 12 4 12 4z"/>'],
+    wallpaper: ["#32ade6", '<rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M5 16l4.5-4.5 3.5 3.5 2-2 4 4"/>'],
+    widgets: ["#af52de", '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/>'],
+    apps: ["#007aff", '<rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/>'],
+    size: ["#8e8e93", '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M10.5 18h3"/>'],
+    language: ["#ff2d55", '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.6 2.6 2.6 13.4 0 16M12 4c-2.6 2.6-2.6 13.4 0 16"/>'],
+    gestures: ["#ff9f0a", '<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V12m0-1a1.5 1.5 0 0 1 3 0v3.5A5.5 5.5 0 0 1 12.5 20h-1A5.5 5.5 0 0 1 6 14.5V12a1.5 1.5 0 0 1 3 0"/>'],
   };
   const setIcon = (key) =>
     `<span class="set-ico" style="--c:${SET_ICONS[key][0]}"><svg viewBox="0 0 24 24">${SET_ICONS[key][1]}</svg></span>`;
@@ -221,72 +227,106 @@
 
   // state: { settings, image }  onChange(state, hint): ayar değişince çağrılır
   // (hint "glass-preview": saydamlık kaydırılıyor, telefon kısa süre camlaşıp göstersin)
-  function createSettingsView(container, state, onChange) {
+  // opts.page: open this page right away (used when the language changes and the view is rebuilt).
+  // Returns { back(), reset(), page } for phone.js: back() leaves a page (false on the root list).
+  function createSettingsView(container, state, onChange, opts = {}) {
+    // iPhone-style navigation: a short root list; anything that takes room has its own page that
+    // slides in from the right ("‹ Settings" or the back gesture returns, see back() below).
+    const chev = '<svg class="set-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
+    const link = (page, icon, label) =>
+      `<button type="button" class="set-row set-link" data-go="${page}">${setIcon(icon)}<span>${label}</span>` +
+      `<em class="set-val" data-val="${page}"></em>${chev}</button>`;
+    const sub = (page, title, body) =>
+      `<div class="set-page" data-page="${page}" inert>` +
+      `<button type="button" class="set-back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>${t("set.title")}</span></button>` +
+      `<div class="set-title">${title}</div>${body}</div>`;
     container.innerHTML = `
-      <div class="set-title">${t("set.title")}</div>
-      <div class="set-profile">
-        <div class="set-avatar"><svg viewBox="0 0 24 24"><path d="M8 2.5h8A2.5 2.5 0 0 1 18.5 5v14a2.5 2.5 0 0 1-2.5 2.5H8A2.5 2.5 0 0 1 5.5 19V5A2.5 2.5 0 0 1 8 2.5zm2 1.8a.7.7 0 0 0 0 1.4h4a.7.7 0 0 0 0-1.4z"/></svg></div>
-        <div><b>${t("phone.name")}</b><span>${t("phone.tagline")}</span></div>
+      <div class="set-stack">
+        <div class="set-page set-root">
+          <div class="set-title">${t("set.title")}</div>
+          <div class="set-profile">
+            <div class="set-avatar"><svg viewBox="0 0 24 24"><path d="M8 2.5h8A2.5 2.5 0 0 1 18.5 5v14a2.5 2.5 0 0 1-2.5 2.5H8A2.5 2.5 0 0 1 5.5 19V5A2.5 2.5 0 0 1 8 2.5zm2 1.8a.7.7 0 0 0 0 1.4h4a.7.7 0 0 0 0-1.4z"/></svg></div>
+            <div><b>${t("phone.name")}</b><span>${t("phone.tagline")}</span></div>
+          </div>
+          <section class="set-list">
+            ${link("wallpaper", "wallpaper", t("set.wallpaper"))}
+            ${link("widgets", "widgets", t("set.widgets"))}
+          </section>
+          <section class="set-list">
+            <label class="set-row">${setIcon("lock")}<span>${t("set.lockOnOpen")}</span><input type="checkbox" class="switch lock-on"></label>
+            ${link("size", "size", t("set.size"))}
+          </section>
+          <section class="set-list">
+            ${link("apps", "apps", t("set.apps"))}
+            ${link("glass", "glass", t("set.glass"))}
+          </section>
+          <section class="set-list">
+            ${link("language", "language", t("set.language"))}
+            ${link("gestures", "gestures", t("set.gestures"))}
+          </section>
+        </div>
+        ${sub("wallpaper", t("set.wallpaper"), `
+          <section><div class="wp-grid"></div></section>
+          <section class="set-list">
+            <label class="set-row">${setIcon("dim")}<span>${t("set.dim")}</span><input type="checkbox" class="switch dim-on"></label>
+          </section>`)}
+        ${sub("widgets", t("set.widgets"), `<section class="set-list w-list"></section>`)}
+        ${sub("size", t("set.size"), `<section class="set-list set-checks size-seg"></section>`)}
+        ${sub("apps", t("set.apps"), `
+          <section>
+            <div class="set-list app-list"></div>
+            <p class="set-hint set-hint-after">${t("set.appsHelp")}</p>
+          </section>
+          <section>
+            <h4>${t("set.addApp")}</h4>
+            <form class="set-list app-add" autocomplete="off" novalidate>
+              <label class="set-row set-field"><input class="app-name" maxlength="24" spellcheck="false" placeholder="${t("set.appName")}"></label>
+              <label class="set-row set-field"><input class="app-url" inputmode="url" spellcheck="false" placeholder="${t("set.appUrl")}"></label>
+              <label class="set-row"><span>${t("set.appDesktop")}</span><input type="checkbox" class="switch app-desktop"></label>
+              <div class="set-row set-actions"><span class="app-msg" role="status"></span><button type="submit" class="set-btn">${t("set.add")}</button></div>
+            </form>
+            <p class="set-hint set-hint-after">${t("set.addHelp")}</p>
+          </section>`)}
+        ${sub("glass", t("set.glass"), `
+          <section class="set-list">
+            <label class="set-row">${setIcon("glass")}<span>${t("set.glassOn")}</span><input type="checkbox" class="switch glass-on"></label>
+            <div class="set-row set-slider">
+              <span>${t("set.delay")}</span><input type="range" class="glass-delay" min="1" max="30" step="1"><b class="glass-delay-v"></b>
+            </div>
+            <div class="set-row set-slider">
+              <span>${t("set.opacity")}</span><input type="range" class="glass-level" min="10" max="90" step="5"><b class="glass-level-v"></b>
+            </div>
+          </section>`)}
+        ${sub("language", t("set.language"), `<section class="set-list set-checks lang-seg"></section>`)}
+        ${sub("gestures", t("set.gestures"), `<p class="set-hint">${t("set.gesturesHelp")}</p>`)}
       </div>
-      <section>
-        <h4>${t("set.wallpaper")}</h4>
-        <div class="wp-grid"></div>
-      </section>
-      <section>
-        <div class="set-list">
-          <label class="set-row">${setIcon("dim")}<span>${t("set.dim")}</span><input type="checkbox" class="switch dim-on"></label>
-        </div>
-      </section>
-      <section>
-        <h4>${t("set.widgets")}</h4>
-        <div class="set-list w-list"></div>
-      </section>
-      <section>
-        <h4>${t("set.lockScreen")}</h4>
-        <div class="set-list">
-          <label class="set-row">${setIcon("lock")}<span>${t("set.lockOnOpen")}</span><input type="checkbox" class="switch lock-on"></label>
-        </div>
-      </section>
-      <section>
-        <h4>${t("set.size")}</h4>
-        <div class="seg size-seg"></div>
-      </section>
-      <section>
-        <h4>${t("set.language")}</h4>
-        <div class="seg lang-seg"></div>
-      </section>
-      <section>
-        <h4>${t("set.apps")}</h4>
-        <div class="set-list app-list"></div>
-        <p class="set-hint set-hint-after">${t("set.appsHelp")}</p>
-      </section>
-      <section>
-        <h4>${t("set.addApp")}</h4>
-        <form class="set-list app-add" autocomplete="off" novalidate>
-          <label class="set-row set-field"><input class="app-name" maxlength="24" spellcheck="false" placeholder="${t("set.appName")}"></label>
-          <label class="set-row set-field"><input class="app-url" inputmode="url" spellcheck="false" placeholder="${t("set.appUrl")}"></label>
-          <label class="set-row"><span>${t("set.appDesktop")}</span><input type="checkbox" class="switch app-desktop"></label>
-          <div class="set-row set-actions"><span class="app-msg" role="status"></span><button type="submit" class="set-btn">${t("set.add")}</button></div>
-        </form>
-        <p class="set-hint set-hint-after">${t("set.addHelp")}</p>
-      </section>
-      <section>
-        <h4>${t("set.glass")}</h4>
-        <div class="set-list">
-          <label class="set-row">${setIcon("glass")}<span>${t("set.glassOn")}</span><input type="checkbox" class="switch glass-on"></label>
-          <div class="set-row set-slider">
-            <span>${t("set.delay")}</span><input type="range" class="glass-delay" min="1" max="30" step="1"><b class="glass-delay-v"></b>
-          </div>
-          <div class="set-row set-slider">
-            <span>${t("set.opacity")}</span><input type="range" class="glass-level" min="10" max="90" step="5"><b class="glass-level-v"></b>
-          </div>
-        </div>
-      </section>
-      <section>
-        <h4>${t("set.gestures")}</h4>
-        <p class="set-hint">${t("set.gesturesHelp")}</p>
-      </section>
     `;
+
+    const stack = container.querySelector(".set-stack");
+    const root = container.querySelector(".set-root");
+    const pages = [...container.querySelectorAll(".set-page[data-page]")];
+    let current = null;
+    function go(page, { instant = false } = {}) {
+      current = pages.some((p) => p.dataset.page === page) ? page : null;
+      stack.classList.toggle("instant", instant);
+      stack.classList.toggle("sub", !!current);
+      for (const p of pages) {
+        const on = p.dataset.page === current;
+        p.classList.toggle("shown", on);
+        p.inert = !on;
+        if (on) p.scrollTop = 0;
+      }
+      root.inert = !!current;
+      if (instant) requestAnimationFrame(() => requestAnimationFrame(() => stack.classList.remove("instant")));
+    }
+    for (const b of container.querySelectorAll("[data-go]")) b.addEventListener("click", () => go(b.dataset.go));
+    for (const b of container.querySelectorAll(".set-back")) b.addEventListener("click", () => go(null));
+    // Current value shown on the right of a root row ("Medium", "On", "English", …)
+    const setVal = (page, text) => {
+      const v = container.querySelector(`[data-val="${page}"]`);
+      if (v) v.textContent = text;
+      return v;
+    };
 
     const wpGrid = container.querySelector(".wp-grid");
     const wList = container.querySelector(".w-list");
@@ -353,7 +393,8 @@
     // Boyut
     const sizeBtns = {};
     for (const [key, name] of Object.entries(SIZE_NAMES)) {
-      const b = el("button", "", t(name));
+      const b = el("button", "set-row set-check", t(name));
+      b.type = "button";
       b.addEventListener("click", () => {
         state.settings.size = key;
         commit();
@@ -365,7 +406,8 @@
     // Language (changing it re-renders the whole interface, see phone.js)
     const langSeg = container.querySelector(".lang-seg");
     for (const [key, name] of Object.entries(I18n.LANGS)) {
-      const b = el("button", "", name);
+      const b = el("button", "set-row set-check", name);
+      b.type = "button";
       b.classList.toggle("selected", state.settings.lang === key);
       b.addEventListener("click", () => {
         if (state.settings.lang === key) return;
@@ -436,6 +478,7 @@
 
     function renderApps() {
       appList.textContent = "";
+      setVal("apps", String(builtins.filter((a) => !stored.hidden.includes(a.name)).length + stored.custom.length));
       for (const app of builtins) {
         const sw = el("input", "switch");
         sw.type = "checkbox";
@@ -538,8 +581,31 @@
       }
       for (const [key, box] of Object.entries(toggles)) box.checked = !!s.widgets[key];
       for (const [key, b] of Object.entries(sizeBtns)) b.classList.toggle("selected", s.size === key);
+      setVal("size", t(SIZE_NAMES[s.size] || SIZE_NAMES.m));
+      setVal("glass", t(s.glass.on ? "set.on" : "set.off"));
+      setVal("language", I18n.LANGS[s.lang] || "");
+      setVal("widgets", String(Object.values(s.widgets).filter(Boolean).length));
+      const wp = setVal("wallpaper", "");
+      wp.classList.add("set-val-wp");
+      wp.style.background = wallpaperCss(s, state.image);
     }
     refresh();
+
+    if (opts.page) go(opts.page, { instant: true });
+    return {
+      back() {
+        if (!current) return false;
+        go(null);
+        return true;
+      },
+      reset() {
+        go(null, { instant: true });
+        root.scrollTop = 0;
+      },
+      get page() {
+        return current;
+      },
+    };
   }
 
   // Average brightness of a bundled wallpaper (null for custom images: phone.js measures those)

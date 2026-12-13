@@ -261,6 +261,7 @@
   const state = { settings: null, image: null }; // home.js ile paylaşılır
   const widgets = Home.createWidgets(widgetsEl);
   let settingsBuilt = false;
+  let settingsNav = null; // home.js: { back(), reset(), page } of the Settings pages
 
   function applySettings(_state, hint) {
     const s = state.settings;
@@ -1783,12 +1784,11 @@
 
   function openSettings() {
     if (!settingsBuilt) {
-      Home.createSettingsView(settingsEl, state, applySettings);
+      settingsNav = Home.createSettingsView(settingsEl, state, applySettings);
       settingsBuilt = true;
-    }
+    } else if (!inSettings) settingsNav?.reset(); // reopening starts on the root list
     if (!inSettings) zoomFromIcon(SETTINGS_APP, settingsEl);
     inSettings = true;
-    settingsEl.scrollTop = 0;
     updateViews();
   }
 
@@ -1807,7 +1807,8 @@
   // Geri: önce Ayarlar kapanır; uygulamada iframe geçmişinde bir adım geri gidilir.
   // Geri gidecek yer yoksa hiçbir şey olmaz (uygulamadan çıkmak için yukarı kaydır).
   function goBack() {
-    if (inSettings) return closeSettings();
+    // In Settings, back leaves a page first (like "‹ Settings"), then closes Settings
+    if (inSettings) return settingsNav?.back() || closeSettings();
     // Sitenin kendi geri'si önce (WhatsApp'ta sohbeti kapat, Spotify'da kitaplığı kapat)
     if (frame && appCanBack) return sendToFrame("app-back");
     if (!frame || steps <= 0 || goingBack) return nudge();
@@ -3431,7 +3432,7 @@
     renderHome();
     renderIsland();
     if (state.settings) widgets.render(state.settings);
-    if (settingsBuilt) Home.createSettingsView(settingsEl, state, applySettings);
+    if (settingsBuilt) settingsNav = Home.createSettingsView(settingsEl, state, applySettings, { page: settingsNav?.page });
     if (open) {
       updateClock();
       renderCc();

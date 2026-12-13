@@ -1239,9 +1239,7 @@ button {
 
 .settings-view {
   box-sizing: border-box;
-  padding: 0 16px 34px;
-  overflow-y: auto;
-  scrollbar-width: none;
+  overflow: hidden;
   background: #000;
   /* Öteki uygulamalar gibi simgesinden büyüyerek açılır (transform-origin phone.js'ten) */
   border-radius: 40px;
@@ -1302,6 +1300,90 @@ button {
 }
 .set-ico svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .set-row > span:not(.set-ico):not(.set-app-ico) { flex: 1; }
+
+/* Settings pages (iPhone style): the root list stays put, a page slides in over it from the right
+   while the root moves a little to the left and dims. Each page scrolls on its own. */
+.set-stack { position: absolute; inset: 0; overflow: hidden; }
+.set-page {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  padding: 0 16px 34px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  background: #000;
+  --set-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  transition: transform 0.42s var(--set-ease), opacity 0.42s ease;
+}
+.set-page[data-page] {
+  transform: translateX(100%);
+  visibility: hidden;
+  box-shadow: -12px 0 30px rgba(0, 0, 0, 0.55);
+  transition: transform 0.42s var(--set-ease), visibility 0s linear 0.42s;
+}
+.set-page[data-page].shown {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.42s var(--set-ease), visibility 0s;
+}
+.set-stack.sub .set-root { transform: translateX(-28%); opacity: 0.45; }
+.set-stack.instant .set-page { transition: none !important; }
+
+.set-back {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  margin: 6px 0 0 -8px;
+  padding: 4px 6px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+.set-back svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.set-back:active { opacity: 0.6; }
+
+/* Root rows that open a page: label | current value | › */
+.set-link,
+.set-check {
+  width: 100%;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+}
+.set-val {
+  flex: none;
+  margin-left: 8px;
+  font-style: normal;
+  color: var(--text-dim);
+}
+.set-val-wp {
+  width: 18px;
+  height: 28px;
+  border-radius: 5px;
+  background-size: cover !important;
+  background-position: center !important;
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.3);
+}
+.set-chev {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin-left: 6px;
+  fill: none;
+  stroke: #5b5b60;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Pick-one lists (phone size, language): a check mark on the chosen row */
+.set-check { cursor: pointer; }
+.set-check.selected::after { content: "\2713"; color: var(--accent); font-weight: 700; }
 
 .settings-view section {
   margin-bottom: 18px;

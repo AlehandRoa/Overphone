@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 ## [Unreleased]
 
 ### Added
+- Settings redesigned like a phone: a short main list (with the current value on each row) and a page
+  per section that slides in from the right; "‹ Settings" or the back gesture returns
 - Settings → Apps: add any website as an app (name, address, optional desktop site) and turn built-in apps
   off, without editing `apps.js`. Added sites get the same per-tab network rules as built-in apps, limited
   to their exact host name
