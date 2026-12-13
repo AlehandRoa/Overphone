@@ -1,4 +1,4 @@
-// Telefon – ana ekran parçaları: duvar kağıtları, widget'lar ve Ayarlar ekranı.
+// Overphone – ana ekran parçaları: duvar kağıtları, widget'lar ve Ayarlar ekranı.
 // phone.js'ten önce enjekte edilir ve globalThis.TelefonHome üzerinden kullanılır.
 
 (() => {

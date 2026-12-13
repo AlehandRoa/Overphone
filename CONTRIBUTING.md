@@ -4,9 +4,9 @@ Thanks for wanting to help! 🎉
 
 ## Ways to contribute
 
-- **Report a bug** with the [bug report template](https://github.com/AlehandRoa/Telefon/issues/new?template=bug_report.md).
+- **Report a bug** with the [bug report template](https://github.com/AlehandRoa/Overphone/issues/new?template=bug_report.md).
   Include your browser and version, which app you were in and the steps to reproduce.
-- **Suggest a feature** with the [feature request template](https://github.com/AlehandRoa/Telefon/issues/new?template=feature_request.md).
+- **Suggest a feature** with the [feature request template](https://github.com/AlehandRoa/Overphone/issues/new?template=feature_request.md).
   For bigger changes, open an issue to discuss first so no work is wasted.
 - **Send code** through a pull request (see below).
 - **Translate** the interface: add a language to [`i18n.js`](i18n.js) and [`_locales/`](_locales).
@@ -18,8 +18,8 @@ There is no build step: edit the files and reload the extension.
 
 1. Fork and clone the repository:
    ```bash
-   git clone https://github.com/<your-username>/Telefon.git
-   cd Telefon
+   git clone https://github.com/<your-username>/Overphone.git
+   cd Overphone
    ```
 2. `chrome://extensions` (or `edge://extensions`) → **Developer mode** → **Load unpacked** → the project folder.
 3. Make your change, press ↻ on the extension card and reload the tab you're testing in.

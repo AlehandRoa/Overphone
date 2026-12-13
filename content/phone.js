@@ -1,4 +1,4 @@
-// Telefon – sayfaya eklenen telefon katmanı.
+// Overphone – sayfaya eklenen telefon katmanı.
 // Bu dosya her kısayolda yeniden enjekte edilir; ilk seferde telefonu kurar,
 // sonraki seferlerde yalnızca açıp kapatır.
 // Ana ekran parçaları (duvar kağıdı, widget'lar, Ayarlar) content/home.js'te.

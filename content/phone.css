@@ -1,4 +1,4 @@
-/* Telefon – görünüm. Shadow DOM içinde yüklenir, sayfanın CSS'inden etkilenmez. */
+/* Overphone – görünüm. Shadow DOM içinde yüklenir, sayfanın CSS'inden etkilenmez. */
 
 :host {
   --frame: #15161a;

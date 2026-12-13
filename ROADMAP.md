@@ -1,7 +1,7 @@
 # Roadmap
 
 Where Overphone came from and where it's going. Have an idea? Open an
-[issue](https://github.com/AlehandRoa/Telefon/issues/new/choose).
+[issue](https://github.com/AlehandRoa/Overphone/issues/new/choose).
 
 Status: ✅ done · 🚧 in progress · 📋 planned · 💡 idea
 

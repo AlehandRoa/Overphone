@@ -1,4 +1,4 @@
-// Telefon – telefon ekranındaki (iframe) sitelerin içinde çalışan betik.
+// Overphone – telefon ekranındaki (iframe) sitelerin içinde çalışan betik.
 // Her sayfanın her çerçevesine yüklenir ama yalnızca telefonun iframe'inde iş yapar
 // (iframe'e "telefon-app" adı veriliyor; ad, iframe içinde sayfa değişse de korunur).
 // Sayfanın kendi dünyasında (MAIN world) ve sayfa kodundan önce (document_start) çalışır.

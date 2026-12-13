@@ -8,7 +8,7 @@ Only the latest version on the `main` branch receives security fixes.
 
 Please **do not report security vulnerabilities in public issues.**
 
-Use GitHub's [private vulnerability reporting](https://github.com/AlehandRoa/Telefon/security/advisories/new).
+Use GitHub's [private vulnerability reporting](https://github.com/AlehandRoa/Overphone/security/advisories/new).
 Please include:
 
 - A description of the issue and its possible impact

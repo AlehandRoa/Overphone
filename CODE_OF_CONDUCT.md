@@ -25,7 +25,7 @@ orientation.
 ## Enforcement
 
 Report unacceptable behavior to the maintainers through a
-[private advisory](https://github.com/AlehandRoa/Telefon/security/advisories/new) or a direct message on
+[private advisory](https://github.com/AlehandRoa/Overphone/security/advisories/new) or a direct message on
 GitHub. All complaints are reviewed confidentially.
 
 ## Attribution

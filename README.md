@@ -13,7 +13,7 @@ without leaving the page you're on.
 [![Chrome](https://img.shields.io/badge/Chrome-supported-34A853?logo=googlechrome&logoColor=white)](#installation)
 [![Edge](https://img.shields.io/badge/Edge-supported-0078D7?logo=microsoftedge&logoColor=white)](#installation)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![CI](https://github.com/AlehandRoa/Telefon/actions/workflows/ci.yml/badge.svg)](https://github.com/AlehandRoa/Telefon/actions/workflows/ci.yml)
+[![CI](https://github.com/AlehandRoa/Overphone/actions/workflows/ci.yml/badge.svg)](https://github.com/AlehandRoa/Overphone/actions/workflows/ci.yml)
 
 </div>
 
@@ -72,7 +72,7 @@ Overphone isn't on the extension stores yet; load it in developer mode.
 
 1. Get the code:
    ```bash
-   git clone https://github.com/AlehandRoa/Telefon.git
+   git clone https://github.com/AlehandRoa/Overphone.git
    ```
    or use **Code → Download ZIP** and extract it.
 2. Open the extensions page:

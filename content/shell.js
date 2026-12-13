@@ -1,4 +1,4 @@
-// Telefon – uygulama kabuğu (content/shell.html)
+// Overphone – uygulama kabuğu (content/shell.html)
 // Telefondaki siteler doğrudan alttaki sayfaya değil, bu eklenti sayfasının içine açılır.
 // Sitenin telefona gönderdiği mesajlar (hangi sayfada, ne çalıyor) buraya gelir ve buradan
 // yalnızca phone.js'in özel kanalına (MessageChannel) iletilir: telefonun açık olduğu sayfa
