@@ -164,7 +164,7 @@
   transform: none;
   opacity: 1;
   transition: none;
-  translate: none;
+  translate: none !important; /* konum satır içi translate ile verilir (applyPos) */
   cursor: default;
   box-shadow: none;
   border: 0;
