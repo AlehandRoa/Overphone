@@ -218,7 +218,7 @@
     function tick() {
       const now = new Date();
       clockTime.textContent = I18n.time(now);
-      clockDate.textContent = now.toLocaleDateString(I18n.locale(), { weekday: "long", day: "numeric", month: "long" });
+      clockDate.textContent = I18n.upperFirst(now.toLocaleDateString(I18n.locale(), { weekday: "long", day: "numeric", month: "long" }));
       if (calDay !== now.toDateString() + I18n.lang) renderCalendar(now);
     }
 

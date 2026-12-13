@@ -477,7 +477,7 @@
 
   const SETTINGS_APP = {
     name: "Settings",
-    names: { tr: "Ayarlar" },
+    names: { tr: "Ayarlar", de: "Einstellungen", es: "Ajustes" },
     icon: "⚙",
     color: "linear-gradient(180deg, #e3e3e8, #8e8e93)",
     // iPhone Ayarlar simgesi havasında: açık gri zemin, dişli içinde dişli
@@ -2648,7 +2648,7 @@
     clockEl.textContent = I18n.time(now);
     if (locked) {
       lockTimeEl.textContent = clockEl.textContent;
-      lockDateEl.textContent = now.toLocaleDateString(I18n.locale(), { weekday: "long", day: "numeric", month: "long" });
+      lockDateEl.textContent = I18n.upperFirst(now.toLocaleDateString(I18n.locale(), { weekday: "long", day: "numeric", month: "long" }));
     }
     widgets.tick();
   }

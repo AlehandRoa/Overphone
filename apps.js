@@ -148,7 +148,7 @@ return [
   },
   {
     name: "Minesweeper",
-    names: { tr: "Mayın Tarlası" },
+    names: { tr: "Mayın Tarlası", es: "Buscaminas" },
     glyph: '<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><circle cx="12" cy="12" r="5.2" fill="currentColor" stroke="none"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6 6l2.1 2.1M15.9 15.9 18 18M18 6l-2.1 2.1M8.1 15.9 6 18"/><circle cx="10.2" cy="10.2" r="1.1" fill="#000" fill-opacity=".45" stroke="none"/></svg>',
     category: "games",
     url: "games/minesweeper.html",

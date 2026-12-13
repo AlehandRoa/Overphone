@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 ## [Unreleased]
 
 ### Added
+- German (Deutsch) and Spanish (Español) interface, store description and date / time formats
 - Settings → Appearance: dark, light or automatic theme (follows the computer) for Settings, and an
   accent color (7 choices) used across the phone
 - Settings → Backup: export settings, Home Screen layout, added websites, note and wallpaper to a JSON
@@ -20,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   to their exact host name
 
 ### Changed
+- Dates on the Home Screen and lock screen capitalize only the first letter ("Lunes, 14 de diciembre")
 - The default accent color is now blue (was green); the charging battery stays green
 - Glass mode (transparency 60%+): the open site no longer disappears in one frame; it fades into its
   own background color first, then the screen fades into glass

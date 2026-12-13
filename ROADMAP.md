@@ -45,7 +45,7 @@ Status: ✅ done · 🚧 in progress · 📋 planned · 💡 idea
 - ✅ Optional interface sounds (tap, lock, unlock), synthesized, off by default
 - ✅ Export / import settings (Settings → Backup)
 - ✅ Light / dark / automatic theme and accent color (Settings → Appearance)
-- 📋 More interface languages (community translations)
+- ✅ More interface languages: German and Spanish (more welcome as community translations)
 
 ## v1.0 – Release 📋
 - 📋 Extension icons and store screenshots

@@ -1,0 +1,6 @@
+{
+  "extName": { "message": "Overphone" },
+  "extDescription": { "message": "Un teléfono virtual que se abre sobre tu navegador y puedes arrastrar. Usa Instagram, YouTube, TikTok y más sin salir de la página." },
+  "actionTitle": { "message": "Abrir / cerrar Overphone (Alt+Shift+P)" },
+  "cmdToggle": { "message": "Abrir / cerrar el teléfono" }
+}

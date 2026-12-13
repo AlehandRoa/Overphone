@@ -64,7 +64,7 @@ No build step, no framework, no `npm` dependencies: plain HTML, CSS and JavaScri
 **Settings**
 - Original wallpapers (or your own image), widgets (clock, calendar, battery, note)
 - Phone size, lock screen, glass mode delay and transparency
-- Interface language: **English** (default) or **Türkçe**
+- Interface language: **English** (default), **Türkçe**, **Deutsch** or **Español**
 
 ## Installation
 
@@ -129,9 +129,9 @@ Optional fields: `logo`, `glyph`, `desktop`, `minWidth`, `zoom`, `background`, `
 
 ## Languages
 
-The interface ships in **English** and **Türkçe**; switch in **Settings → Language** (the change is instant).
+The interface ships in **English**, **Türkçe**, **Deutsch** and **Español**; switch in **Settings → Language** (the change is instant).
 All strings live in [`i18n.js`](i18n.js): to add a language, copy the `en` block, translate the values and add
-it to `LANGS`. The extension's store name and description are in [`_locales/`](_locales).
+it to `LANGS` and `LOCALES` (date and time format). The extension's store name and description are in [`_locales/`](_locales).
 
 ## Project structure
 

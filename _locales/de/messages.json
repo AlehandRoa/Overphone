@@ -1,0 +1,6 @@
+{
+  "extName": { "message": "Overphone" },
+  "extDescription": { "message": "Ein verschiebbares virtuelles Telefon über deinem Browser. Nutze Instagram, YouTube, TikTok und mehr, ohne die Seite zu verlassen." },
+  "actionTitle": { "message": "Overphone öffnen / schließen (Alt+Shift+P)" },
+  "cmdToggle": { "message": "Telefon öffnen / schließen" }
+}
