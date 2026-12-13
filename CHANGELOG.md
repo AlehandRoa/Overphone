@@ -10,6 +10,11 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) temellidir ve
 - Açık kaynak belgeleri: README, LICENSE (MIT), ROADMAP, CONTRIBUTING, SECURITY, davranış kuralları
 - Mimari belgesi (`docs/ARCHITECTURE.md`)
 - GitHub issue / PR şablonları ve temel CI denetimi
+- Sekme değişince oynayan video yeni sekmede kaldığı saniyeden devam ediyor
+
+### Düzeltildi
+- Telefon içi tam ekranda video (YouTube, X) yatay ekrana tam sığıyor
+- Ayrı pencere (PiP) düğmesi: telefon pencerenin dışında kalıp görünmüyordu
 
 ## [0.3.0]
 
