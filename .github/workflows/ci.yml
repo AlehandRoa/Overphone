@@ -33,7 +33,7 @@ jobs:
         run: |
           node -e "
           const fs=require('fs'); const m=JSON.parse(fs.readFileSync('manifest.json','utf8'));
-          const files=[m.background.service_worker, ...m.content_scripts.flatMap(c=>c.js||[])];
+          const files=[m.background.service_worker, ...m.content_scripts.flatMap(c=>c.js||[]), ...Object.values(m.icons||{}), ...Object.values((m.action||{}).default_icon||{})];
           const missing=files.filter(f=>!fs.existsSync(f));
           if(missing.length){console.error('Missing:',missing);process.exit(1)} console.log('OK:',files.join(', '))"
 
@@ -48,7 +48,7 @@ jobs:
           if(missing.length){console.error('Missing translations:',missing);process.exit(1)} console.log(keys.length,'keys in',langs.join(', '))"
 
       - name: Package
-        run: zip -r overphone.zip manifest.json apps.js i18n.js background.js _locales content games wallpapers -x '*.DS_Store'
+        run: zip -r overphone.zip manifest.json apps.js i18n.js background.js _locales content games icons wallpapers -x '*.DS_Store'
 
       - uses: actions/upload-artifact@v4
         with:

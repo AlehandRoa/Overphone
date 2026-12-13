@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Added
 - Cover image (`docs/cover.jpg`) shown at the top of the README
+- Extension icon (`icons/`, 16–128 px; simplified phone shape at toolbar sizes)
 - `home: false` option in `apps.js`: the app starts in the App Library only
 
 ### Changed
