@@ -1,60 +1,61 @@
-# Katkıda Bulunma Rehberi
+# Contributing to Overphone
 
-Telefon'a katkıda bulunmak istediğiniz için teşekkürler! 🎉
+Thanks for wanting to help! 🎉
 
-## Nasıl katkıda bulunabilirim?
+## Ways to contribute
 
-- **Hata bildirin:** [Hata bildirimi şablonu](https://github.com/AlehandRoa/Telefon/issues/new?template=bug_report.md) ile.
-  Tarayıcı ve sürümünü, hangi uygulamada olduğunu ve adımları yazın.
-- **Özellik önerin:** [Özellik isteği şablonu](https://github.com/AlehandRoa/Telefon/issues/new?template=feature_request.md) ile.
-  Büyük değişikliklerden önce bir issue açıp tartışmak boşa emeği önler.
-- **Kod gönderin:** Aşağıdaki adımlarla bir pull request açın.
-- **Belgeleri iyileştirin:** Yazım hataları ve eksik açıklamalar da değerli katkılardır.
+- **Report a bug** with the [bug report template](https://github.com/AlehandRoa/Telefon/issues/new?template=bug_report.md).
+  Include your browser and version, which app you were in and the steps to reproduce.
+- **Suggest a feature** with the [feature request template](https://github.com/AlehandRoa/Telefon/issues/new?template=feature_request.md).
+  For bigger changes, open an issue to discuss first so no work is wasted.
+- **Send code** through a pull request (see below).
+- **Translate** the interface: add a language to [`i18n.js`](i18n.js) and [`_locales/`](_locales).
+- **Improve the docs**: typos and missing explanations are valuable contributions too.
 
-## Geliştirme ortamı
+## Development setup
 
-Derleme adımı yoktur; dosyaları düzenleyip eklentiyi yenilemeniz yeterli.
+There is no build step: edit the files and reload the extension.
 
-1. Depoyu fork'layın ve klonlayın:
+1. Fork and clone the repository:
    ```bash
-   git clone https://github.com/<kullanici-adiniz>/Telefon.git
+   git clone https://github.com/<your-username>/Telefon.git
    cd Telefon
    ```
-2. `chrome://extensions` (veya `edge://extensions`) → **Geliştirici modu** → **Paketlenmemiş öğe yükle** → depo klasörü.
-3. Değişiklik yapın, eklentiler sayfasında ↻ düğmesine basın ve test ettiğiniz sekmeyi yenileyin.
-4. Hata ayıklama:
-   - Telefon katmanı (`content/phone.js`): sayfanın geliştirici araçları → Console
-   - Service worker (`background.js`): eklentiler sayfasında **service worker** bağlantısı
-   - Telefondaki site (`content/frame-mobile.js`): Console'da çerçeve seçiciden `telefon-app` iframe'i
+2. `chrome://extensions` (or `edge://extensions`) → **Developer mode** → **Load unpacked** → the project folder.
+3. Make your change, press ↻ on the extension card and reload the tab you're testing in.
+4. Debugging:
+   - Phone overlay (`content/phone.js`): the page's DevTools → Console
+   - Service worker (`background.js`): the **service worker** link on the extensions page
+   - A site on the phone (`content/frame-mobile.js`): pick the `telefon-app` iframe in the Console's frame selector
 
-İsteğe bağlı sözdizimi denetimi (Node.js 18+ kuruluysa):
+Optional syntax checks (Node.js 18+):
 
 ```bash
 for f in *.js content/*.js games/*.js; do node --check "$f"; done
 node -e "JSON.parse(require('fs').readFileSync('manifest.json','utf8'))"
 ```
 
-## Kod kuralları
+## Code guidelines
 
-- **Bağımlılık yok:** Framework, paket yöneticisi veya derleme aracı eklemeyin. Düz HTML / CSS / JavaScript.
-- **Biçim:** 2 boşluk girinti, UTF-8, LF satır sonu (`.editorconfig` dosyasına bakın).
-- **Yorumlar ve arayüz metinleri Türkçe.** Değişken / fonksiyon adları İngilizce olabilir.
-- **Uygulama listesi tek yerde:** Yeni uygulamalar yalnızca `apps.js`'e eklenir.
-- **Güvenlik:** iframe'den gelen hiçbir veriye güvenmeyin; adresleri `safeUrl` ile denetleyin.
-  Ağ kurallarını telefonun iframe'leri dışına genişletmeyin. Ayrıntı: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-- **Akıcılık:** Animasyonlarda `transform` ve `opacity` kullanın; sürükleme işleyicilerini kare başına bir kez çalıştırın.
-- **Telif:** Apple, Rockstar / GTA veya başka markaların görsellerini, simgelerini, duvar kağıtlarını eklemeyin.
-  Uygulama logoları yalnızca ilgili siteyi göstermek için kullanılır.
+- **No dependencies:** don't add frameworks, package managers or build tools. Plain HTML / CSS / JavaScript.
+- **Formatting:** 2-space indentation, UTF-8, LF line endings (see `.editorconfig`).
+- **Language:** write new code comments in English. All user-facing text goes through `i18n.js`
+  (`t("key")` or `data-i18n` attributes), with both `en` and `tr` entries.
+- **One app list:** new apps are added only in `apps.js`.
+- **Security:** never trust data coming from an iframe; validate URLs with `safeUrl`. Don't widen network
+  rules beyond the phone's own iframes. Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+- **Smoothness:** animate `transform` and `opacity`; run drag handlers at most once per frame.
+- **Copyright:** don't add Apple, Rockstar / GTA or other brands' images, icons or wallpapers.
+  App logos are only used to identify the corresponding site.
 
-## Commit ve pull request
+## Commits and pull requests
 
-- Her PR tek bir konuya odaklansın.
-- Commit mesajları kısa, açıklayıcı ve Türkçe olsun; ne değiştiğini anlatsın:
-  `Spotlight: Esc ile kapanma eklendi`
-- PR açıklamasında neyi, neden değiştirdiğinizi ve **nasıl test edilebileceğini** yazın;
-  arayüz değişikliklerinde ekran görüntüsü ya da kısa bir video ekleyin.
-- Kullanıcıya görünen değişiklikleri `CHANGELOG.md` dosyasında **Yayınlanmadı** başlığına ekleyin.
+- Keep each PR focused on a single topic.
+- Write short, descriptive commit messages that say what changed:
+  `Spotlight: close with Esc`
+- In the PR description, explain what and why, and **how to test it**; add a screenshot or short video for UI changes.
+- Add user-visible changes to `CHANGELOG.md` under **Unreleased**.
 
-## Davranış kuralları
+## Code of Conduct
 
-Bu projeye katılan herkes [Davranış Kuralları](CODE_OF_CONDUCT.md)'na uymayı kabul eder.
+Everyone taking part in this project agrees to follow the [Code of Conduct](CODE_OF_CONDUCT.md).

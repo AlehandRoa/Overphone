@@ -6,118 +6,38 @@
   const IMAGE_KEY = "telefonWallpaperImage";
   const NOTE_KEY = "telefonNote";
 
-  // --- Duvar kağıtları -------------------------------------------------------
-  // Hepsi burada SVG olarak çizilir
-  // (dışarıdan resim indirilmez); telefon ekranı oranında, her boyda keskin.
-  const W = 390;
-  const H = 844;
+  const I18n = globalThis.OverphoneI18n;
+  const t = I18n.t;
 
-  // Aynı yıldızlar her açılışta aynı yerde olsun diye basit sabit tohumlu rastgele sayı
-  function rng(seed) {
-    let s = seed;
-    return () => ((s = (s * 16807) % 2147483647) / 2147483647);
-  }
-
-  function stars(seed, count, maxY = H) {
-    const r = rng(seed);
-    let out = "";
-    for (let i = 0; i < count; i++) {
-      const size = r() < 0.08 ? 1.3 : 0.4 + r() * 0.6;
-      out += `<circle cx="${(r() * W).toFixed(1)}" cy="${(r() * maxY).toFixed(1)}" r="${size.toFixed(2)}" fill="#fff" opacity="${(0.35 + r() * 0.65).toFixed(2)}"/>`;
-    }
-    return out;
-  }
-
-  // Işığı sol üstten alan küre: aydınlık taraf → gölge → gece tarafı
-  const sphere = (id, light, mid, dark, fx = 0.3, fy = 0.25) =>
-    `<radialGradient id="${id}" cx="${fx}" cy="${fy}" r="0.85" fx="${fx}" fy="${fy}">` +
-    `<stop offset="0" stop-color="${light}"/><stop offset="0.45" stop-color="${mid}"/>` +
-    `<stop offset="0.8" stop-color="${dark}"/><stop offset="1" stop-color="#000"/></radialGradient>`;
-
-  const blur = (id, d) => `<filter id="${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${d}"/></filter>`;
-
-  // iPhone lansman duvar kağıtlarının *havasında* özgün çizimler (Apple'ın görselleri telif
-  // kapsamında olduğu için birebir kopya değil): yumuşak renk dalgaları, ışık kabarcıkları.
-  const ART = {
-    // Koyu zeminde mor-mavi akışkan dalgalar (iOS 7 havası)
-    akis: () => `
-      <defs>${blur("b", 40)}
-        <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7bff"/><stop offset="1" stop-color="#8a3dff"/></linearGradient>
-        <linearGradient id="g2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00c6ff"/><stop offset="1" stop-color="#4d2bd9"/></linearGradient></defs>
-      <rect width="${W}" height="${H}" fill="#05060f"/>
-      <path d="M-60 520 C 80 380, 220 640, 460 430 L 460 900 L -60 900 Z" fill="url(#g1)" opacity="0.85" filter="url(#b)"/>
-      <path d="M-60 640 C 120 520, 260 760, 460 600 L 460 900 L -60 900 Z" fill="url(#g2)" opacity="0.8" filter="url(#b)"/>
-      <path d="M-60 300 C 90 220, 260 380, 460 260" fill="none" stroke="#7aa8ff" stroke-width="60" opacity="0.35" filter="url(#b)"/>`,
-
-    // Sıcak gün batımı bantları (yatay renk katmanları)
-    gunbatimi: () => `
-      <defs>${blur("b", 30)}
-        <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b0b3a"/><stop offset="0.45" stop-color="#7a1f5c"/><stop offset="0.75" stop-color="#ff6a3d"/><stop offset="1" stop-color="#ffc56e"/></linearGradient></defs>
-      <rect width="${W}" height="${H}" fill="url(#bg)"/>
-      <ellipse cx="195" cy="700" rx="320" ry="90" fill="#ffd27a" opacity="0.55" filter="url(#b)"/>
-      <path d="M-40 560 C 100 520, 260 600, 430 540" fill="none" stroke="#ff9a6b" stroke-width="40" opacity="0.45" filter="url(#b)"/>
-      <path d="M-40 430 C 120 380, 260 470, 430 410" fill="none" stroke="#d4407a" stroke-width="50" opacity="0.4" filter="url(#b)"/>`,
-
-    // Işık kabarcıkları (bokeh)
-    kabarcik: () => {
-      const r = rng(91);
-      const cols = ["#5ac8fa", "#ff2d55", "#ffcc00", "#af52de", "#34c759", "#ff9500"];
-      let dots = "";
-      for (let i = 0; i < 26; i++) {
-        const rad = 18 + r() * 70;
-        dots += `<circle cx="${(r() * W).toFixed(0)}" cy="${(r() * H).toFixed(0)}" r="${rad.toFixed(0)}" fill="${cols[i % cols.length]}" opacity="${(0.18 + r() * 0.35).toFixed(2)}" filter="url(#${rad > 50 ? "b" : "c"})"/>`;
-      }
-      return `<defs>${blur("b", 18)}${blur("c", 6)}
-        <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a2e"/><stop offset="1" stop-color="#1a0b24"/></linearGradient></defs>
-        <rect width="${W}" height="${H}" fill="url(#bg)"/>${dots}`;
-    },
-
-    // Koyu zeminde iç içe renkli dalga çizgileri
-    dalga: () => {
-      const cols = ["#ff375f", "#ff9f0a", "#ffd60a", "#30d158", "#64d2ff", "#5e5ce6", "#bf5af2"];
-      let lines = "";
-      cols.forEach((c, i) => {
-        const y = 380 + i * 34;
-        lines += `<path d="M-40 ${y} C 90 ${y - 140}, 250 ${y + 160}, 430 ${y - 40}" fill="none" stroke="${c}" stroke-width="22" stroke-linecap="round" opacity="0.9"/>`;
-      });
-      return `<defs>${blur("b", 14)}</defs><rect width="${W}" height="${H}" fill="#050507"/>
-        <g filter="url(#b)" opacity="0.7">${lines}</g><g opacity="0.85">${lines}</g>`;
-    },
-
-    // Açılan çiçek yaprakları gibi yarı saydam renkli kubbeler (iOS 16 havası)
-    yaprak: () => {
-      const cols = ["#0a84ff", "#5e5ce6", "#bf5af2", "#ff375f", "#ff9f0a"];
-      let petals = "";
-      cols.forEach((c, i) => {
-        const a = -60 + i * 30;
-        petals += `<ellipse cx="195" cy="560" rx="120" ry="330" fill="${c}" opacity="0.5" transform="rotate(${a} 195 760)"/>`;
-      });
-      return `<defs>${blur("b", 8)}</defs><rect width="${W}" height="${H}" fill="#0a0a12"/>
-        <g filter="url(#b)" style="mix-blend-mode:screen">${petals}</g>`;
-    },
-
-    // Gece: koyu lacivertte yeşil-mor kutup ışığı
-    gece: () => `
-      <defs>${blur("b", 45)}
-        <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#020611"/><stop offset="1" stop-color="#0a1430"/></linearGradient></defs>
-      <rect width="${W}" height="${H}" fill="url(#bg)"/>${stars(13, 90, 500)}
-      <path d="M-40 360 C 80 250, 210 420, 430 280" fill="none" stroke="#30d158" stroke-width="70" opacity="0.45" filter="url(#b)"/>
-      <path d="M-40 430 C 110 330, 240 500, 430 360" fill="none" stroke="#5e5ce6" stroke-width="80" opacity="0.4" filter="url(#b)"/>`,
+  // --- Wallpapers --------------------------------------------------------------
+  // Original images bundled in wallpapers/ (generated for this project, no third-party artwork).
+  // light: average brightness 0..1 (the page cannot read extension images into a canvas, so the
+  // value is measured once ahead of time; above 0.6 the phone dims the wallpaper on its own).
+  const WALLPAPER_FILES = {
+    flow: 0.1,
+    sunset: 0.3,
+    bokeh: 0.17,
+    bloom: 0.15,
+    aurora: 0.14,
+    glass: 0.37,
   };
-
-  const NAMES = { akis: "Akış", gunbatimi: "Gün batımı", kabarcik: "Kabarcık", dalga: "Dalga", yaprak: "Yaprak", gece: "Gece" };
+  // Keys used by older versions
+  const OLD_WALLPAPERS = { akis: "flow", gunbatimi: "sunset", kabarcik: "bokeh", yaprak: "bloom", gece: "aurora", dalga: "glass" };
 
   const WALLPAPERS = {};
-  for (const [key, draw] of Object.entries(ART)) {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">${draw()}</svg>`;
+  for (const [key, light] of Object.entries(WALLPAPER_FILES)) {
     WALLPAPERS[key] = {
-      name: NAMES[key],
-      css: `url("data:image/svg+xml,${encodeURIComponent(svg)}") center / cover no-repeat, #000`,
+      get name() {
+        return t("wp." + key);
+      },
+      light,
+      css: `url("${chrome.runtime.getURL(`wallpapers/${key}.webp`)}") center / cover no-repeat, #000`,
     };
   }
 
   const DEFAULTS = {
-    wallpaper: "akis", // WALLPAPERS anahtarı veya "custom" (bilgisayardan seçilen resim)
+    wallpaper: "flow", // WALLPAPERS key or "custom" (image chosen from the computer)
+    lang: I18n.DEFAULT, // interface language (i18n.js → LANGS)
     size: "m", // s | m | l
     widgets: { clock: true, calendar: true, battery: true, note: false },
     // Fare telefondan ayrılınca, delay saniye sonra telefon camlaşır; level: saydamlık (%)
@@ -135,7 +55,9 @@
       widgets: { ...DEFAULTS.widgets, ...(saved.widgets || {}) },
       glass: { ...DEFAULTS.glass, ...(saved.glass || {}) },
     };
-    // Eski sürümün duvar kağıtları artık yok: varsayılana geç
+    if (OLD_WALLPAPERS[settings.wallpaper]) settings.wallpaper = OLD_WALLPAPERS[settings.wallpaper];
+    if (!I18n.LANGS[settings.lang]) settings.lang = I18n.DEFAULT;
+    I18n.setLang(settings.lang);
     if (settings.wallpaper !== "custom" && !WALLPAPERS[settings.wallpaper]) settings.wallpaper = DEFAULTS.wallpaper;
     return { settings, image: r[IMAGE_KEY] || null };
   }
@@ -188,7 +110,6 @@
   }
 
   // --- Widget'lar ------------------------------------------------------------
-  const DAY_NAMES = ["Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pz"];
 
   function el(tag, cls, text) {
     const e = document.createElement(tag);
@@ -212,10 +133,10 @@
     let calDay = null;
 
     function renderCalendar(now) {
-      calDay = now.toDateString();
-      calHead.textContent = now.toLocaleDateString("tr-TR", { month: "long", year: "numeric" });
+      calDay = now.toDateString() + I18n.lang;
+      calHead.textContent = now.toLocaleDateString(I18n.locale(), { month: "long", year: "numeric" });
       calGrid.textContent = "";
-      for (const d of DAY_NAMES) calGrid.append(el("span", "w-cal-dn", d));
+      for (const d of t("w.days").split(",")) calGrid.append(el("span", "w-cal-dn", d));
       const first = new Date(now.getFullYear(), now.getMonth(), 1);
       const offset = (first.getDay() + 6) % 7; // Pazartesi ilk gün
       const days = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
@@ -230,15 +151,19 @@
     bat.innerHTML = `
       <svg viewBox="0 0 36 36"><circle class="w-bat-track" cx="18" cy="18" r="15.5"/>
       <circle class="w-bat-ring" cx="18" cy="18" r="15.5" pathLength="100"/></svg>
-      <div class="w-bat-pct">—</div><div class="w-bat-label">Pil</div>`;
+      <div class="w-bat-pct">—</div><div class="w-bat-label"></div>`;
     const batRing = bat.querySelector(".w-bat-ring");
     const batPct = bat.querySelector(".w-bat-pct");
     const batLabel = bat.querySelector(".w-bat-label");
+    let lastBattery = null;
+    const batLabelText = () => (lastBattery?.charging ? t("w.charging") : t("w.battery"));
+    batLabel.textContent = batLabelText();
     watchBattery((b) => {
+      lastBattery = b;
       const pct = Math.round(b.level * 100);
       batPct.textContent = pct + "%";
       batRing.style.strokeDasharray = `${pct} 100`;
-      batLabel.textContent = b.charging ? "Şarj oluyor" : "Pil";
+      batLabel.textContent = batLabelText();
       bat.classList.toggle("charging", b.charging);
       bat.classList.toggle("low", pct <= 20 && !b.charging);
     });
@@ -246,7 +171,7 @@
     // Not
     const note = el("div", "widget w-note wide");
     const noteArea = el("textarea", "w-note-text");
-    noteArea.placeholder = "Not al…";
+    noteArea.placeholder = t("w.notePlaceholder");
     noteArea.spellcheck = false;
     note.append(noteArea);
     chrome.storage.local.get(NOTE_KEY).then((r) => (noteArea.value = r[NOTE_KEY] || ""));
@@ -260,6 +185,8 @@
 
     function render(settings) {
       container.textContent = "";
+      batLabel.textContent = batLabelText();
+      noteArea.placeholder = t("w.notePlaceholder");
       for (const key of ["clock", "calendar", "battery", "note"]) {
         if (settings.widgets[key]) container.append(all[key]);
       }
@@ -268,16 +195,16 @@
 
     function tick() {
       const now = new Date();
-      clockTime.textContent = now.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
-      clockDate.textContent = now.toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" });
-      if (calDay !== now.toDateString()) renderCalendar(now);
+      clockTime.textContent = I18n.time(now);
+      clockDate.textContent = now.toLocaleDateString(I18n.locale(), { weekday: "long", day: "numeric", month: "long" });
+      if (calDay !== now.toDateString() + I18n.lang) renderCalendar(now);
     }
 
     return { render, tick };
   }
 
   // --- Ayarlar ekranı --------------------------------------------------------
-  const WIDGET_NAMES = { clock: "Saat", calendar: "Takvim", battery: "Pil", note: "Not" };
+  const WIDGET_NAMES = { clock: "w.clock", calendar: "w.calendar", battery: "w.battery", note: "w.note" };
   // iPhone Ayarlar'daki gibi satır başı renkli simgeler (özgün, basit çizgi simgeler)
   const SET_ICONS = {
     clock: ["#ff9500", '<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>'],
@@ -290,61 +217,59 @@
   };
   const setIcon = (key) =>
     `<span class="set-ico" style="--c:${SET_ICONS[key][0]}"><svg viewBox="0 0 24 24">${SET_ICONS[key][1]}</svg></span>`;
-  const SIZE_NAMES = { s: "Küçük", m: "Orta", l: "Büyük" };
+  const SIZE_NAMES = { s: "set.small", m: "set.medium", l: "set.large" };
 
   // state: { settings, image }  onChange(state, hint): ayar değişince çağrılır
   // (hint "glass-preview": saydamlık kaydırılıyor, telefon kısa süre camlaşıp göstersin)
   function createSettingsView(container, state, onChange) {
     container.innerHTML = `
-      <div class="set-title">Ayarlar</div>
+      <div class="set-title">${t("set.title")}</div>
       <div class="set-profile">
         <div class="set-avatar"><svg viewBox="0 0 24 24"><path d="M8 2.5h8A2.5 2.5 0 0 1 18.5 5v14a2.5 2.5 0 0 1-2.5 2.5H8A2.5 2.5 0 0 1 5.5 19V5A2.5 2.5 0 0 1 8 2.5zm2 1.8a.7.7 0 0 0 0 1.4h4a.7.7 0 0 0 0-1.4z"/></svg></div>
-        <div><b>Telefon</b><span>Tarayıcının içindeki telefonun</span></div>
+        <div><b>${t("phone.name")}</b><span>${t("phone.tagline")}</span></div>
       </div>
       <section>
-        <h4>Duvar kağıdı</h4>
+        <h4>${t("set.wallpaper")}</h4>
         <div class="wp-grid"></div>
       </section>
       <section>
         <div class="set-list">
-          <label class="set-row">${setIcon("dim")}<span>Duvar kağıdını karart</span><input type="checkbox" class="switch dim-on"></label>
+          <label class="set-row">${setIcon("dim")}<span>${t("set.dim")}</span><input type="checkbox" class="switch dim-on"></label>
         </div>
       </section>
       <section>
-        <h4>Widget'lar</h4>
+        <h4>${t("set.widgets")}</h4>
         <div class="set-list w-list"></div>
       </section>
       <section>
-        <h4>Kilit ekranı</h4>
+        <h4>${t("set.lockScreen")}</h4>
         <div class="set-list">
-          <label class="set-row">${setIcon("lock")}<span>Açılışta kilit ekranı</span><input type="checkbox" class="switch lock-on"></label>
+          <label class="set-row">${setIcon("lock")}<span>${t("set.lockOnOpen")}</span><input type="checkbox" class="switch lock-on"></label>
         </div>
       </section>
       <section>
-        <h4>Telefon boyutu</h4>
+        <h4>${t("set.size")}</h4>
         <div class="seg size-seg"></div>
       </section>
       <section>
-        <h4>Cam görünüm</h4>
+        <h4>${t("set.language")}</h4>
+        <div class="seg lang-seg"></div>
+      </section>
+      <section>
+        <h4>${t("set.glass")}</h4>
         <div class="set-list">
-          <label class="set-row">${setIcon("glass")}<span>Fare yokken saydamlaş</span><input type="checkbox" class="switch glass-on"></label>
+          <label class="set-row">${setIcon("glass")}<span>${t("set.glassOn")}</span><input type="checkbox" class="switch glass-on"></label>
           <div class="set-row set-slider">
-            <span>Bekleme</span><input type="range" class="glass-delay" min="1" max="30" step="1"><b class="glass-delay-v"></b>
+            <span>${t("set.delay")}</span><input type="range" class="glass-delay" min="1" max="30" step="1"><b class="glass-delay-v"></b>
           </div>
           <div class="set-row set-slider">
-            <span>Saydamlık</span><input type="range" class="glass-level" min="10" max="90" step="5"><b class="glass-level-v"></b>
+            <span>${t("set.opacity")}</span><input type="range" class="glass-level" min="10" max="90" step="5"><b class="glass-level-v"></b>
           </div>
         </div>
       </section>
       <section>
-        <h4>Hareketler</h4>
-        <p class="set-hint">
-          <b>Alttaki çizgiyi yukarı kaydır:</b> ana ekran<br>
-          <b>Çizgiyi sağa kaydır</b> ya da <b>sol kenardan sürükle:</b> geri<br>
-          <b>Adaya tıkla:</b> yenile, döndür, ayrı pencere, ayarlar<br>
-          <b>Ana ekranda aşağı çek</b> ya da <b>Ara</b>'ya dokun: Spotlight<br>
-          <b>Ana ekranda sola kaydır:</b> Uygulama Arşivi
-        </p>
+        <h4>${t("set.gestures")}</h4>
+        <p class="set-hint">${t("set.gesturesHelp")}</p>
       </section>
     `;
 
@@ -373,7 +298,7 @@
     }
     // Bilgisayardan resim
     const custom = el("label", "wp-swatch wp-custom");
-    custom.title = "Bilgisayardan resim seç";
+    custom.title = t("set.customImage");
     const file = el("input");
     file.type = "file";
     file.accept = "image/*";
@@ -387,7 +312,7 @@
         state.settings.wallpaper = "custom";
         commit();
       } catch (err) {
-        console.warn("Telefon: resim okunamadı", err);
+        console.warn("Overphone: could not read image", err);
       }
       file.value = "";
     });
@@ -405,7 +330,7 @@
         commit();
       });
       row.insertAdjacentHTML("beforeend", setIcon(key));
-      row.append(el("span", "", name), box);
+      row.append(el("span", "", t(name)), box);
       toggles[key] = box;
       wList.append(row);
     }
@@ -413,13 +338,27 @@
     // Boyut
     const sizeBtns = {};
     for (const [key, name] of Object.entries(SIZE_NAMES)) {
-      const b = el("button", "", name);
+      const b = el("button", "", t(name));
       b.addEventListener("click", () => {
         state.settings.size = key;
         commit();
       });
       sizeBtns[key] = b;
       sizeSeg.append(b);
+    }
+
+    // Language (changing it re-renders the whole interface, see phone.js)
+    const langSeg = container.querySelector(".lang-seg");
+    for (const [key, name] of Object.entries(I18n.LANGS)) {
+      const b = el("button", "", name);
+      b.classList.toggle("selected", state.settings.lang === key);
+      b.addEventListener("click", () => {
+        if (state.settings.lang === key) return;
+        state.settings.lang = key;
+        save(state.settings);
+        I18n.setLang(key);
+      });
+      langSeg.append(b);
     }
 
     // Kilit ekranı
@@ -466,8 +405,8 @@
       glassDelay.value = s.glass.delay;
       glassLevel.value = s.glass.level;
       glassDelay.disabled = glassLevel.disabled = !s.glass.on;
-      glassDelayV.textContent = s.glass.delay + " sn";
-      glassLevelV.textContent = "%" + s.glass.level;
+      glassDelayV.textContent = t("set.seconds", { n: s.glass.delay });
+      glassLevelV.textContent = t("set.percent", { n: s.glass.level });
       for (const [key, b] of Object.entries(swatches)) b.classList.toggle("selected", s.wallpaper === key);
       if (state.image) {
         custom.style.background = `url("${state.image}") center / cover no-repeat`;
@@ -479,9 +418,16 @@
     refresh();
   }
 
+  // Average brightness of a bundled wallpaper (null for custom images: phone.js measures those)
+  function wallpaperLight(settings) {
+    if (settings.wallpaper === "custom") return null;
+    return (WALLPAPERS[settings.wallpaper] || WALLPAPERS[DEFAULTS.wallpaper]).light;
+  }
+
   globalThis.TelefonHome = {
     load,
     wallpaperCss,
+    wallpaperLight,
     watchBattery,
     createWidgets,
     createSettingsView,

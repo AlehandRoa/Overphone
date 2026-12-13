@@ -1,182 +1,192 @@
 <div align="center">
 
-# 📱 Telefon
+# 📱 Overphone
 
-**Tarayıcınızın üstünde açılan, sürüklenebilen sanal bir telefon.**
+**A draggable virtual phone that lives on top of your browser.**
 
-Instagram, YouTube, TikTok, X, WhatsApp Web, Spotify ve daha fazlasını, gezindiğiniz sayfadan ayrılmadan
-mobil arayüzüyle kullanın.
+Scroll Instagram, YouTube, TikTok, X, WhatsApp Web, Spotify and more in their mobile layout,
+without leaving the page you're on.
 
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-4285F4?logo=googlechrome&logoColor=white)](https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3)
-[![Chrome](https://img.shields.io/badge/Chrome-destekleniyor-34A853?logo=googlechrome&logoColor=white)](#kurulum)
-[![Edge](https://img.shields.io/badge/Edge-destekleniyor-0078D7?logo=microsoftedge&logoColor=white)](#kurulum)
-[![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-yellow.svg)](LICENSE)
+[![Chrome](https://img.shields.io/badge/Chrome-supported-34A853?logo=googlechrome&logoColor=white)](#installation)
+[![Edge](https://img.shields.io/badge/Edge-supported-0078D7?logo=microsoftedge&logoColor=white)](#installation)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![CI](https://github.com/AlehandRoa/Telefon/actions/workflows/ci.yml/badge.svg)](https://github.com/AlehandRoa/Telefon/actions/workflows/ci.yml)
 
 </div>
 
 ---
 
-Telefon, oyunlardaki oyun içi telefonlardan esinlenen bir **Chrome / Edge eklentisidir**. Bir kısayolla
-sayfanın üstünde gerçekçi bir telefon belirir; uygulamaları telefonun ekranında, sitelerin mobil sürümüyle açar.
-Derleme aracı, framework veya `npm` bağımlılığı yoktur: düz HTML, CSS ve JavaScript.
+Overphone is a **Chrome / Edge extension** inspired by the in-game phones of open-world games. Press a
+shortcut and a realistic phone slides onto the page; apps open on its screen using each site's mobile version.
+No build step, no framework, no `npm` dependencies: plain HTML, CSS and JavaScript.
 
-## İçindekiler
+## Contents
 
-- [Özellikler](#özellikler)
-- [Kurulum](#kurulum)
-- [Kullanım](#kullanım)
-- [Uygulama ekleme / düzenleme](#uygulama-ekleme--düzenleme)
-- [Proje yapısı](#proje-yapısı)
-- [İzinler ve gizlilik](#i̇zinler-ve-gizlilik)
-- [Bilinen sınırlamalar](#bilinen-sınırlamalar)
-- [Yol haritası](#yol-haritası)
-- [Katkıda bulunma](#katkıda-bulunma)
-- [Lisans](#lisans)
+- [Features](#features)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Adding or editing apps](#adding-or-editing-apps)
+- [Languages](#languages)
+- [Project structure](#project-structure)
+- [Permissions and privacy](#permissions-and-privacy)
+- [Known limitations](#known-limitations)
+- [Roadmap](#roadmap)
+- [Contributing](#contributing)
+- [License](#license)
 
-## Özellikler
+## Features
 
-**Telefon**
-- `Alt+Shift+P` ile aç/kapat; serbestçe sürüklenir, konumu hatırlanır
-- Sekmeden sekmeye geçer, kaldığınız uygulamadan devam eder (oynayan video kaldığı saniyeden sürer)
-- Dikey / yatay döndürme (yatay uygulamalarda kendiliğinden döner)
-- Güç tuşu: telefon iner, köşede küçük bir balon kalır
+**The phone**
+- Open / close with `Alt+Shift+P`; drag it anywhere, its position is remembered
+- Follows you from tab to tab and resumes the app you were using (a playing video continues from the same second)
+- Portrait / landscape rotation (landscape apps rotate it automatically)
+- Power button: the phone slides away and leaves a small bubble in the corner
 
-**Arayüz**
-- Ana ekran, Dock, squircle simgeler, kilit ekranı
-- Uygulama Arşivi (kategori klasörleri, arama) ve Spotlight araması (`Ctrl+K`)
-- Kontrol merkezi: medya kontrolü, parlaklık, ses, hızlı düğmeler
-- Dinamik ada: “Şimdi çalıyor” kartı
-- Son uygulamalar (en fazla 4 uygulama arkada açık kalır)
-- Hareketle gezinme: alt çizgi, kenardan geri kaydırma
-- “Liquid glass” cam paneller ve isteğe bağlı **cam görünüm** (fare ayrılınca telefon buzlu cama döner)
-- Düzenleme modu: simgeleri sürükleyip sıralama, Dock ile ızgara arasında taşıma
+**Interface**
+- Home Screen, Dock, squircle icons and a lock screen
+- App Library (category folders, search) and Spotlight search (`Ctrl+K`)
+- Control Center: media controls, brightness, volume, quick toggles
+- Dynamic Island with a "Now Playing" card
+- Recent apps (up to 4 apps stay alive in the background)
+- Gesture navigation: home bar, edge swipe to go back
+- "Liquid glass" panels and an optional **glass mode** (the phone turns to frosted glass when the mouse leaves)
+- Edit mode: drag icons to reorder them and move them between the Dock and the grid
 
-**Uygulamalar**
-- Siteler mobil kimlikle (User-Agent) açılır; Reels / Shorts / TikTok’ta tekerlek tek video ilerler
-- WhatsApp Web, Spotify gibi masaüstü siteler telefona sığdırılır
-- Spotify arka planda çalmaya devam eder
-- Eklentiyle gelen çevrimdışı oyunlar: **Solitaire** ve **Mayın Tarlası**
+**Apps**
+- Sites open with a mobile identity (User-Agent); in Reels / Shorts / TikTok one wheel tick = one video
+- Desktop sites such as WhatsApp Web and Spotify are fitted to the phone
+- Spotify keeps playing in the background
+- Offline games bundled with the extension: **Solitaire** and **Minesweeper**
 
-**Ayarlar**
-- Duvar kağıtları (özgün SVG çizimler veya kendi resminiz), widget’lar (saat, takvim, pil, not)
-- Telefon boyutu, kilit ekranı, cam görünüm süresi ve saydamlığı
+**Settings**
+- Original wallpapers (or your own image), widgets (clock, calendar, battery, note)
+- Phone size, lock screen, glass mode delay and transparency
+- Interface language: **English** (default) or **Türkçe**
 
-## Kurulum
+## Installation
 
-Eklenti henüz mağazada yayınlanmadı; geliştirici modunda yüklenir.
+Overphone isn't on the extension stores yet; load it in developer mode.
 
-1. Depoyu indirin:
+1. Get the code:
    ```bash
    git clone https://github.com/AlehandRoa/Telefon.git
    ```
-   veya **Code → Download ZIP** ile indirip bir klasöre çıkarın.
-2. Tarayıcıda eklentiler sayfasını açın:
+   or use **Code → Download ZIP** and extract it.
+2. Open the extensions page:
    - Chrome: `chrome://extensions`
    - Edge: `edge://extensions`
-3. **Geliştirici modu**nu açın.
-4. **Paketlenmemiş öğe yükle** (*Load unpacked*) düğmesine basın ve depo klasörünü (`manifest.json` dosyasının
-   bulunduğu klasör) seçin.
-5. Herhangi bir web sayfasında `Alt+Shift+P` tuşlarına basın ya da araç çubuğundaki eklenti simgesine tıklayın.
+3. Turn on **Developer mode**.
+4. Click **Load unpacked** and select the project folder (the one that contains `manifest.json`).
+5. On any web page press `Alt+Shift+P`, or click the extension's toolbar icon.
 
-> **Güncelleme:** `git pull` sonrasında eklentiler sayfasında Telefon kartındaki ↻ (yenile) düğmesine basın ve
-> açık sekmeleri yenileyin.
+> **Updating:** after `git pull`, press ↻ (reload) on the Overphone card on the extensions page and reload
+> your open tabs.
 
-**Gereksinimler:** Chromium tabanlı güncel bir tarayıcı (Chrome 116+ / Edge 116+).
+**Requirements:** a recent Chromium-based browser (Chrome 116+ / Edge 116+).
 
-## Kullanım
+## Usage
 
-| İşlem | Nasıl |
+| Action | How |
 | --- | --- |
-| Telefonu aç / kapat | `Alt+Shift+P` veya araç çubuğu simgesi |
-| Ana ekrana dön | Alt çizgiyi yukarı kaydır |
-| Son uygulamalar | Alt çizgiyi yukarı çekip bekle |
-| Uygulamalar arası hızlı geçiş | Alt çizgiyi yana kaydır |
-| Geri | Sol kenardan sağa kaydır |
-| Kontrol merkezi | Üst kenardan aşağı çek |
-| Spotlight araması | Ana ekranda aşağı kaydır veya `Ctrl+K` |
-| Uygulama Arşivi | Ana ekranda sola kaydır |
-| Düzenleme modu | Ana ekranda bir simgeye basılı tut |
-| Telefonu taşı | Çerçeveden tutup sürükle |
+| Open / close the phone | `Alt+Shift+P` or the toolbar icon |
+| Go Home | Swipe the bottom bar up |
+| Recent apps | Swipe the bottom bar up and hold |
+| Switch between apps | Swipe the bottom bar sideways |
+| Back | Swipe right from the left edge |
+| Control Center | Pull down from the top edge |
+| Spotlight | Pull down on the Home Screen, or `Ctrl+K` |
+| App Library | Swipe left on the Home Screen |
+| Edit mode | Press and hold an icon on the Home Screen |
+| Move the phone | Drag it by its frame |
 
-Kısayolu değiştirmek için: `chrome://extensions/shortcuts` (Edge’de `edge://extensions/shortcuts`).
+To change the shortcut, open `chrome://extensions/shortcuts` (`edge://extensions/shortcuts` in Edge).
 
-## Uygulama ekleme / düzenleme
+## Adding or editing apps
 
-Bütün uygulama listesi tek bir dosyadadır: [`apps.js`](apps.js). Yeni bir uygulama eklemek için listeye bir nesne
-ekleyip eklentiyi yenilemeniz yeterli:
+The whole app list lives in a single file: [`apps.js`](apps.js). Add an object to the list and reload the
+extension:
 
 ```js
 {
   name: "Wikipedia",
-  url: "https://tr.m.wikipedia.org/",
-  icon: "W",            // logo yoksa simgede görünen yazı / emoji
-  color: "#fff",        // simge arka planı (CSS rengi veya gradyan)
-  category: "Bilgi",    // Uygulama Arşivi klasörü
+  url: "https://en.m.wikipedia.org/",
+  icon: "W",               // text / emoji shown when there is no logo
+  color: "#fff",           // icon background (any CSS color or gradient)
+  category: "tools",       // App Library folder: social, entertainment, games, tools
+  names: { tr: "Vikipedi" } // optional translated labels
 },
 ```
 
-Desteklenen isteğe bağlı alanlar: `logo`, `glyph`, `desktop`, `minWidth`, `zoom`, `background`,
-`shareCookies`, `landscape`, `local`. Her birinin açıklaması `apps.js` dosyasının başındaki yorumdadır.
-İlk dört uygulama Dock’ta durur.
+Optional fields: `logo`, `glyph`, `desktop`, `minWidth`, `zoom`, `background`, `shareCookies`,
+`landscape`, `local`. Each one is documented at the top of `apps.js`. The first four apps go in the Dock.
 
-## Proje yapısı
+## Languages
+
+The interface ships in **English** and **Türkçe**; switch in **Settings → Language** (the change is instant).
+All strings live in [`i18n.js`](i18n.js): to add a language, copy the `en` block, translate the values and add
+it to `LANGS`. The extension's store name and description are in [`_locales/`](_locales).
+
+## Project structure
 
 ```
-Telefon/
-├── manifest.json          # Eklenti tanımı (Manifest V3)
-├── apps.js                # Uygulama listesi (tek yapılandırma dosyası)
-├── background.js          # Service worker: enjeksiyon, ağ kuralları, sekmeler arası geçiş
+Overphone/
+├── manifest.json          # Extension manifest (Manifest V3)
+├── apps.js                # App list (the single config file)
+├── i18n.js                # Interface translations
+├── background.js          # Service worker: injection, network rules, tab-to-tab handoff
+├── _locales/              # Store name / description translations
 ├── content/
-│   ├── phone.js           # Sayfaya eklenen telefon katmanı (arayüz, hareketler, uygulama yönetimi)
-│   ├── phone.css          # Telefonun bütün görünümü
-│   ├── home.js            # Ana ekran parçaları: duvar kağıdı, widget'lar, Ayarlar
-│   ├── frame-mobile.js    # Telefondaki sitelerin içinde çalışan betik (mobil uyum, dokunma, medya)
-│   └── shell.html/.js     # Uygulamaları yalıtan kabuk sayfası
-└── games/                 # Eklentiyle gelen oyunlar (Solitaire, Mayın Tarlası)
+│   ├── phone.js           # The phone overlay (UI, gestures, app lifecycle)
+│   ├── phone.css          # All of the phone's styling
+│   ├── home.js            # Home Screen parts: wallpapers, widgets, Settings
+│   ├── frame-mobile.js    # Runs inside sites on the phone (mobile fit, touch, media)
+│   └── shell.html/.js     # Shell page that isolates apps from the host page
+├── games/                 # Bundled games (Solitaire, Minesweeper)
+└── wallpapers/            # Bundled wallpapers
 ```
 
-Mimari ayrıntılar için: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Architecture details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## İzinler ve gizlilik
+## Permissions and privacy
 
-Telefon **hiçbir veri toplamaz, hiçbir sunucuya veri göndermez.** Ayarlar yalnızca tarayıcınızda
-(`chrome.storage.local`) saklanır.
+Overphone **collects no data and sends nothing to any server.** Settings are stored only in your browser
+(`chrome.storage.local`).
 
-| İzin | Neden gerekli |
+| Permission | Why |
 | --- | --- |
-| `scripting`, `activeTab` | Telefonu etkin sekmeye eklemek |
-| `declarativeNetRequest` | Telefon ekranındaki iframe’lerin açılabilmesi için `X-Frame-Options` / `frame-ancestors` başlıklarını ve User-Agent’ı **yalnızca telefonun iframe isteklerinde** değiştirmek |
-| `cookies` | Oturumunuzun telefonun içinde de açık kalması (yalnızca telefon ekrandayken) |
-| `storage` | Konum, ana ekran düzeni ve ayarları saklamak |
-| `<all_urls>` | Telefonun her sayfada açılabilmesi |
+| `scripting`, `activeTab` | Insert the phone into the active tab |
+| `declarativeNetRequest` | Let sites open on the phone's screen by removing `X-Frame-Options` / `frame-ancestors` and setting a mobile User-Agent, **only on the phone's own iframe requests** |
+| `cookies` | Keep you signed in inside the phone (only while the phone is on screen) |
+| `storage` | Remember position, Home Screen layout and settings |
+| `<all_urls>` | Allow the phone to open on any page |
 
-Ağ kuralları yalnızca telefonun açık olduğu sekmelerde ve yalnızca `apps.js`’teki alan adlarına yönelik
-iframe isteklerinde geçerlidir; sitelerin kendi gömdüğü iframe’lere dokunulmaz. Güvenlik modeli için
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#güvenlik-modeli) ve [SECURITY.md](SECURITY.md).
+Network rules apply only in tabs where the phone is open, and only to iframe requests for the domains in
+`apps.js`; iframes embedded by the page itself are never touched. See the security model in
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#security-model) and [SECURITY.md](SECURITY.md).
 
-## Bilinen sınırlamalar
+## Known limitations
 
-- Bazı siteler iframe içinde girişe izin vermeyebilir; önce sitenin kendi sekmesinde oturum açmak çoğu zaman sorunu çözer.
-- YouTube **tam ekran** videonun üstünde görünme (Document Picture-in-Picture) henüz tamamlanmadı.
-- Sitelerin arayüzleri değiştikçe mobil uyum düzeltmeleri (`frame-mobile.js`) güncelleme gerektirebilir.
-- Firefox desteklenmiyor (Manifest V3 `world: "MAIN"` ve DNR farklılıkları).
+- Some sites may refuse to sign in inside an iframe; signing in on the site's own tab first usually fixes it.
+- Showing on top of a **full-screen** YouTube video (Document Picture-in-Picture) is still in progress.
+- As sites change their layouts, the mobile fixes in `frame-mobile.js` may need updates.
+- Firefox is not supported (Manifest V3 `world: "MAIN"` and DNR differences).
 
-## Yol haritası
+## Roadmap
 
-Tamamlananlar ve planlananlar: [ROADMAP.md](ROADMAP.md). Sürüm notları: [CHANGELOG.md](CHANGELOG.md).
+What's done and what's next: [ROADMAP.md](ROADMAP.md). Release notes: [CHANGELOG.md](CHANGELOG.md).
 
-## Katkıda bulunma
+## Contributing
 
-Hata bildirimleri, öneriler ve pull request’ler memnuniyetle karşılanır. Başlamadan önce
-[CONTRIBUTING.md](CONTRIBUTING.md) dosyasını okuyun. Topluluk kuralları: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+Bug reports, ideas and pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+Community guidelines: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
-## Lisans
+## License
 
 [MIT](LICENSE)
 
 ---
 
-<sub>Telefon bağımsız bir açık kaynak projedir; Apple, Rockstar Games, Instagram, YouTube, X, TikTok, WhatsApp,
-Spotify, Google veya başka herhangi bir şirketle bağlantılı değildir ve bu şirketler tarafından desteklenmez.
-Uygulama logoları ve markalar sahiplerine aittir; yalnızca ilgili siteyi tanıtmak amacıyla kullanılır.</sub>
+<sub>Overphone is an independent open-source project. It is not affiliated with, endorsed by or sponsored by
+Apple, Rockstar Games, Instagram, YouTube, X, TikTok, WhatsApp, Spotify, Google or any other company. App logos
+and trademarks belong to their respective owners and are used only to identify the corresponding sites.</sub>

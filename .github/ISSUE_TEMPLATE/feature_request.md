@@ -1,16 +1,16 @@
 ---
-name: Özellik isteği
-about: Yeni bir özellik veya iyileştirme önerin
-title: "[Öneri] "
+name: Feature request
+about: Suggest a new feature or improvement
+title: "[Idea] "
 labels: enhancement
 ---
 
-**Hangi sorunu çözüyor?**
-Ör. "Telefonu her açtığımda ... yapmak zorunda kalıyorum."
+**What problem does it solve?**
+E.g. "Every time I open the phone I have to ..."
 
-**Önerdiğiniz çözüm**
+**Proposed solution**
 
-**Düşündüğünüz alternatifler**
+**Alternatives considered**
 
-**Ek bilgi**
-Görsel, örnek veya bağlantı.
+**Additional context**
+Images, examples or links.

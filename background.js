@@ -1,4 +1,4 @@
-// Telefon – arka plan (service worker)
+// Overphone – background (service worker)
 // Kısayol veya araç çubuğu simgesi, etkin sekmeye telefon katmanını enjekte eder.
 // Katman zaten varsa aynı betik onu açıp kapatır (bkz. content/phone.js).
 
@@ -19,7 +19,7 @@ const LOGIN_DOMAINS = ["facebook.com", "apple.com"];
 // (sayfanın kendi gömdüğü banka, ödeme, hesap sayfaları) asla etkilenmez: yoksa telefon
 // açıkken kötü niyetli bir sayfa onları görünmez çerçeveye alıp tıklama tuzağı kurabilirdi.
 const FRAME_DOMAINS = [...new Set([...APP_DOMAINS, ...LOGIN_DOMAINS])];
-const PHONE_FILES = ["apps.js", "content/home.js", "content/phone.js"];
+const PHONE_FILES = ["i18n.js", "apps.js", "content/home.js", "content/phone.js"];
 const COOKIE_DOMAINS = [...new Set(APPS.filter((a) => a.shareCookies).map((a) => baseDomain(a.url)))];
 
 // --- Telefon durumu ----------------------------------------------------------
@@ -45,7 +45,7 @@ function updateState(change) {
       await chrome.storage.session.set({ [STATE_KEY]: state });
       await applyState(state);
     })
-    .catch((err) => console.warn("Telefon durumu güncellenemedi:", err?.message || err));
+    .catch((err) => console.warn("Overphone: could not update phone state:", err?.message || err));
   return stateQueue;
 }
 
@@ -227,7 +227,7 @@ async function setRules(tabIds, pip) {
     await update(true);
   } catch (err) {
     // Tarayıcı Sec-Fetch-Dest değiştirmeye izin vermezse onsuz devam et.
-    console.warn("Sec-Fetch-Dest kuralı eklenemedi, onsuz devam ediliyor:", err?.message);
+    console.warn("Overphone: could not add the Sec-Fetch-Dest rule, continuing without it:", err?.message);
     await update(false);
   }
 }
@@ -244,7 +244,7 @@ const cookieKey = (c) => JSON.stringify([c.storeId, c.domain, c.path, c.name]);
 // Çerez işleri sırayla yapılır (aynı kayıt aynı anda iki kez yazılmasın).
 let cookieQueue = Promise.resolve();
 function cookieTask(fn) {
-  cookieQueue = cookieQueue.then(fn).catch((err) => console.warn("Çerez işi başarısız:", err?.message || err));
+  cookieQueue = cookieQueue.then(fn).catch((err) => console.warn("Overphone: cookie task failed:", err?.message || err));
   return cookieQueue;
 }
 
@@ -269,7 +269,7 @@ async function setCookie(c, { sameSite, secure }) {
   try {
     await chrome.cookies.set(details);
   } catch (err) {
-    console.warn("Çerez güncellenemedi:", c.name, err?.message);
+    console.warn("Overphone: could not update cookie:", c.name, err?.message);
   }
 }
 
@@ -334,7 +334,7 @@ async function togglePhone(tab) {
     });
   } catch (err) {
     // edge://, chrome:// ve mağaza sayfalarına eklentiler betik enjekte edemez.
-    console.warn("Telefon bu sayfada açılamadı:", tab.url, err?.message);
+    console.warn("Overphone can't open on this page:", tab.url, err?.message);
     updateState((s) => delete s[tab.id]);
   }
 }
@@ -373,7 +373,7 @@ let carryQueue = Promise.resolve();
 function carryInto(tabId, windowId) {
   carryQueue = carryQueue
     .then(() => moveTo(tabId, windowId))
-    .catch((err) => console.warn("Telefon sekmeye taşınamadı:", err?.message || err));
+    .catch((err) => console.warn("Overphone: could not move the phone to the tab:", err?.message || err));
   return carryQueue;
 }
 

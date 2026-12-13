@@ -1,26 +1,26 @@
-# Mimari
+# Architecture
 
-Telefon, derleme aracı olmayan bir Manifest V3 eklentisidir. Bu belge parçaların nasıl bir araya geldiğini
-ve neden bu şekilde tasarlandığını açıklar.
+Overphone is a Manifest V3 extension with no build step. This document explains how the pieces fit together
+and why they are designed this way.
 
-## Genel akış
+## Overview
 
 ```
- Kısayol / simge
+ Shortcut / toolbar icon
        │
        ▼
  background.js (service worker)
-   ├─ apps.js'i yükler, alan adı listelerini çıkarır
-   ├─ etkin sekmeye apps.js + home.js + phone.js enjekte eder (phone.css Shadow DOM içine yüklenir)
-   ├─ declarativeNetRequest oturum kurallarını yönetir
-   └─ telefonu sekmeler arasında taşır (release / receive)
+   ├─ loads apps.js and derives the domain lists
+   ├─ injects i18n.js + apps.js + home.js + phone.js into the active tab
+   ├─ manages declarativeNetRequest session rules
+   └─ moves the phone between tabs (release / receive)
        │
        ▼
- Sayfa ── content/phone.js (telefon katmanı, kapalı Shadow DOM içinde)
+ Page ── content/phone.js (the phone overlay, inside a closed Shadow DOM; phone.css loads there)
               │
               ▼
-          <iframe name="telefon-app…" src="content/shell.html#t=<rastgele>">
-              │   MessageChannel (özel kanal)
+          <iframe name="telefon-app…" src="content/shell.html#t=<random>">
+              │   MessageChannel (private channel)
               ▼
           shell.js ── <iframe src="https://site…">
                            │
@@ -28,67 +28,79 @@ ve neden bu şekilde tasarlandığını açıklar.
                      content/frame-mobile.js (MAIN world, document_start)
 ```
 
-## Dosyalar
+## Files
 
-| Dosya | Görev |
+| File | Role |
 | --- | --- |
-| `manifest.json` | İzinler, kısayol, her çerçeveye yüklenen `frame-mobile.js` |
-| `apps.js` | Uygulama listesi; hem service worker hem telefon katmanı tarafından okunur |
-| `background.js` | Enjeksiyon, ağ kuralları, çerez ayarı, sekmeler arası geçiş |
-| `content/phone.js` | Telefonun tüm arayüzü: hareketler, uygulama yaşam döngüsü, kontrol merkezi, ada, son uygulamalar, Spotlight |
-| `content/home.js` | Ana ekran parçaları: duvar kağıtları, widget'lar, Ayarlar uygulaması |
-| `content/phone.css` | Görünüm; cam efektleri `--lg-*`, simge maskesi `--squircle` değişkenleriyle |
-| `content/shell.html/.js` | Siteyi yalıtan kabuk sayfası |
-| `content/frame-mobile.js` | Telefondaki sitelerin içinde: mobil kimlik, dokunma öykünmesi, medya bildirimi, sığdırma |
-| `games/` | Ağ gerektirmeyen eklenti içi oyunlar (`apps.js` → `local: true`) |
+| `manifest.json` | Permissions, shortcut, `frame-mobile.js` loaded into every frame |
+| `apps.js` | App list; read by both the service worker and the phone overlay |
+| `i18n.js` | Interface strings (`en`, `tr`), `t()`, `data-i18n*` attribute filling, locale helpers |
+| `_locales/` | Translated extension name / description / shortcut label |
+| `background.js` | Injection, network rules, cookie sharing, tab-to-tab handoff |
+| `content/phone.js` | The whole phone UI: gestures, app lifecycle, Control Center, Dynamic Island, recents, Spotlight |
+| `content/home.js` | Home Screen parts: wallpapers, widgets, the Settings app |
+| `content/phone.css` | Styling; glass effects via `--lg-*`, icon mask via `--squircle` |
+| `content/shell.html/.js` | Shell page that isolates the site |
+| `content/frame-mobile.js` | Inside sites on the phone: mobile identity, touch emulation, media reporting, fitting |
+| `games/` | Offline games bundled with the extension (`apps.js` → `local: true`) |
+| `wallpapers/` | Bundled wallpapers (WebP); their average brightness is listed in `home.js` |
 
-## Siteleri telefonda göstermek
+## Showing sites on the phone
 
-Çoğu site `X-Frame-Options` veya CSP `frame-ancestors` ile çerçevelenmeyi engeller. `background.js`,
-`declarativeNetRequest` **oturum kuralları** ile bu başlıkları kaldırır ve User-Agent'ı mobil bir tarayıcı
-olarak değiştirir. `desktop: true` olan uygulamalar (WhatsApp Web, Spotify, TikTok) masaüstü kimliğiyle açılır
-ve `frame-mobile.js` düzenlerini telefona uydurur; `minWidth` ve `zoom` bu sığdırmayı ayarlar.
+Most sites block framing with `X-Frame-Options` or CSP `frame-ancestors`. `background.js` removes these headers
+with `declarativeNetRequest` **session rules** and swaps the User-Agent for a mobile browser. Apps with
+`desktop: true` (WhatsApp Web, Spotify, TikTok) keep a desktop identity and `frame-mobile.js` fits their layout
+to the phone; `minWidth` and `zoom` tune the fit.
 
-`frame-mobile.js` her çerçeveye yüklenir ama yalnızca adı `telefon-app` ile başlayan çerçevede çalışır.
-Yaptıkları:
+`frame-mobile.js` is loaded into every frame but only acts in frames whose name starts with `telefon-app`.
+It:
 
-1. `navigator.userAgent` vb. değerleri mobil tarayıcı gibi gösterir
-2. Kaydırma çubuklarını gizler
-3. Fare sürüklemesini dokunma hareketine çevirir (Reels / Shorts kaydırma), tekerleği tek video adımına çevirir
-4. Telefona yükleme, sayfa içi gezinme ve medya durumunu bildirir
-5. Tam ekran isteğini telefonun ekranıyla sınırlar
-6. Masaüstü sitelerini dar ekrana uydurur, sayfanın üst / alt kenar rengini ölçer
+1. Makes `navigator.userAgent` and friends look like a mobile browser
+2. Hides scrollbars
+3. Turns mouse drags into touch gestures (Reels / Shorts scrolling) and wheel ticks into single-video steps
+4. Reports loads, in-page navigation and media state to the phone
+5. Keeps full-screen requests inside the phone's screen
+6. Fits desktop sites to a narrow screen and measures the page's top / bottom edge colors
 
-## Güvenlik modeli
+## Languages
 
-Eklenti güçlü izinler kullandığı için kurallar mümkün olan en dar kapsamda tutulur:
+`i18n.js` defines `globalThis.OverphoneI18n`. The phone's static markup carries `data-i18n`,
+`data-i18n-title`, `data-i18n-placeholder` and `data-i18n-aria` attributes; dynamic text calls `t("key")`.
+The chosen language is stored in the settings (`lang`, default `en`). Changing it calls `setLang()`, which
+re-applies the attributes and re-renders the Home Screen, Island, widgets, Settings and Control Center in place.
+The bundled games load `i18n.js` too and read the saved language on start.
 
-- **Sekme kapsamı:** Ağ kuralları yalnızca telefonun açık olduğu sekmelerde geçerlidir; `phone.js` durumunu
-  `background.js`'e bildirir.
-- **Alan adı kapsamı:** Kurallar yalnızca `apps.js`'teki alan adlarına ve giriş sitelerine (`LOGIN_DOMAINS`)
-  yönelik **alt çerçeve** isteklerine uygulanır. Sayfanın kendi gömdüğü iframe'lere dokunulmaz.
-- **Kabuk yalıtımı:** Uygulama iframe'i önce eklentinin `shell.html` sayfasını açar. Telefon ile kabuk, adresteki
-  rastgele `#t=` anahtarıyla kurulan bir `MessageChannel` üzerinden konuşur. Böylece telefonun açık olduğu sayfa
-  sitenin mesajlarını göremez ve siteye komut gönderemez. (`phone.js` başındaki `USE_SHELL = false` hata ayıklama
-  için eski yönteme döndürür.)
-- **Güvenilmeyen girdi:** iframe'den gelen adresler yalnızca http(s) veya eklenti sayfası ise kabul edilir
-  (`safeUrl`); renk ve kapak resmi değerleri de denetlenir.
-- **Çerezler:** `shareCookies: true` uygulamaların çerezleri yalnızca telefon ekrandayken `SameSite=None` yapılır,
-  telefon kapanınca eski hâline döner.
+## Security model
 
-## Durum ve depolama
+The extension uses powerful permissions, so every rule is kept as narrow as possible:
 
-Tüm durum `chrome.storage.local` içinde tutulur:
+- **Tab scope:** network rules apply only in tabs where the phone is open; `phone.js` reports its state to
+  `background.js`.
+- **Domain scope:** rules apply only to **sub-frame** requests for the domains in `apps.js` and the sign-in
+  sites (`LOGIN_DOMAINS`). Iframes embedded by the page itself are never touched.
+- **Shell isolation:** an app iframe first opens the extension's `shell.html`. The phone and the shell talk over
+  a `MessageChannel` set up with a random `#t=` key in the URL, so the host page can neither read the site's
+  messages nor send it commands. (`USE_SHELL = false` at the top of `phone.js` switches back to the old direct
+  iframe, for debugging.)
+- **Untrusted input:** URLs coming from an iframe are accepted only if they are http(s) or an extension page
+  (`safeUrl`); color and cover-art values are validated too.
+- **Cookies:** cookies of `shareCookies: true` apps are set to `SameSite=None` only while the phone is on screen
+  and restored when it closes.
 
-| Anahtar | İçerik |
+## State and storage
+
+All state lives in `chrome.storage.local` (keys keep their historical `telefon*` prefix so existing installs
+keep their data):
+
+| Key | Contents |
 | --- | --- |
-| `telefonPosition` | Telefonun ve balonun ekrandaki konumu |
-| `telefonHome` | Ana ekran / Dock düzeni |
-| `telefonAppBg` | Uygulama başına kenar rengi (açılış animasyonu için) |
-| Ayarlar | Duvar kağıdı, widget'lar, boyut, kilit ekranı, cam görünüm |
+| `telefonPosition` | Position of the phone and the mini bubble |
+| `telefonHome` | Home Screen / Dock layout |
+| `telefonAppBg` | Per-app edge color (for the opening animation) |
+| `telefonSettings` | Language, wallpaper, widgets, size, lock screen, glass mode |
 
-## Performans ilkeleri
+## Performance principles
 
-- Sürükleme olayları kare başına bir kez işlenir (`perFrame`).
-- İlerleme çubukları `width` yerine `transform` ile çizilir.
-- Çok öğeli giriş animasyonlarında `filter: blur` kullanılmaz; yalnızca `opacity` ve `transform`.
+- Drag events are handled at most once per frame (`perFrame`).
+- Progress bars are drawn with `transform` instead of `width`.
+- Multi-item entrance animations avoid `filter: blur`; only `opacity` and `transform`.

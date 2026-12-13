@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Güvenlik açığı bildir
+  - name: Report a security vulnerability
     url: https://github.com/AlehandRoa/Telefon/security/advisories/new
-    about: Güvenlik açıklarını herkese açık issue yerine buradan özel olarak bildirin.
+    about: Please report security issues privately here instead of opening a public issue.

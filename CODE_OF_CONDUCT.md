@@ -1,32 +1,33 @@
-# Davranış Kuralları
+# Code of Conduct
 
-## Taahhüdümüz
+## Our pledge
 
-Bu projeye katılan herkes için yaşı, beden ölçüsü, engellilik durumu, etnik kökeni, cinsiyet kimliği ve ifadesi,
-deneyim düzeyi, eğitimi, sosyo-ekonomik durumu, uyruğu, görünüşü, ırkı, dini veya cinsel yönelimi ne olursa olsun
-tacizden arınmış, kapsayıcı bir ortam sağlamayı taahhüt ediyoruz.
+We pledge to make participation in this project a harassment-free experience for everyone, regardless of age,
+body size, disability, ethnicity, sex characteristics, gender identity and expression, level of experience,
+education, socio-economic status, nationality, personal appearance, race, religion, or sexual identity and
+orientation.
 
-## Beklenen davranışlar
+## Expected behavior
 
-- Farklı görüşlere ve deneyimlere saygı göstermek
-- Yapıcı eleştiri vermek ve kabul etmek
-- Hatalarımızın sorumluluğunu almak ve onlardan öğrenmek
-- Topluluk için en iyisine odaklanmak
+- Being respectful of differing opinions, viewpoints and experiences
+- Giving and gracefully accepting constructive feedback
+- Taking responsibility for our mistakes and learning from them
+- Focusing on what is best for the community
 
-## Kabul edilmeyen davranışlar
+## Unacceptable behavior
 
-- Cinselleştirilmiş dil veya görseller, istenmeyen ilgi
-- Trollük, hakaret, aşağılayıcı yorumlar, kişisel veya siyasi saldırılar
-- Herkese açık veya özel taciz
-- Başkalarının kişisel bilgilerini izinsiz paylaşmak
-- Profesyonel bir ortamda uygunsuz sayılacak diğer davranışlar
+- Sexualized language or imagery, and unwelcome attention
+- Trolling, insulting or derogatory comments, and personal or political attacks
+- Public or private harassment
+- Publishing others' private information without their explicit permission
+- Other conduct which could reasonably be considered inappropriate in a professional setting
 
-## Uygulama
+## Enforcement
 
-Kabul edilemez davranışları proje sorumlularına
-[özel bir güvenlik bildirimi](https://github.com/AlehandRoa/Telefon/security/advisories/new) veya GitHub
-üzerinden doğrudan mesajla bildirebilirsiniz. Tüm şikâyetler gizlilik içinde incelenir.
+Report unacceptable behavior to the maintainers through a
+[private advisory](https://github.com/AlehandRoa/Telefon/security/advisories/new) or a direct message on
+GitHub. All complaints are reviewed confidentially.
 
-## Kaynak
+## Attribution
 
-Bu kurallar [Contributor Covenant](https://www.contributor-covenant.org) 2.1 sürümünden uyarlanmıştır.
+Adapted from the [Contributor Covenant](https://www.contributor-covenant.org), version 2.1.

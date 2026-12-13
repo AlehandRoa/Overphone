@@ -1,35 +1,36 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mayın Tarlası</title>
+<title>Minesweeper</title>
 <link rel="stylesheet" href="games.css">
 <link rel="stylesheet" href="minesweeper.css">
 </head>
 <body>
   <div class="bar">
-    <h1>Mayın Tarlası</h1>
-    <span class="stat" id="left" title="Kalan mayın">10</span>
-    <span class="stat" id="time" title="Süre">0</span>
+    <h1 data-i18n="mine.title">Minesweeper</h1>
+    <span class="stat" id="left" data-i18n-title="mine.left">10</span>
+    <span class="stat" id="time" data-i18n-title="game.time">0</span>
   </div>
   <div class="tools">
     <div class="seg" id="level">
-      <button data-l="0" class="selected">Kolay</button>
-      <button data-l="1">Orta</button>
-      <button data-l="2">Zor</button>
+      <button data-l="0" class="selected" data-i18n="mine.easy">Easy</button>
+      <button data-l="1" data-i18n="mine.medium">Medium</button>
+      <button data-l="2" data-i18n="mine.hard">Hard</button>
     </div>
-    <button class="btn" id="flag" title="Açıkken dokunmak bayrak koyar (sağ tık da olur)">⚑ Bayrak</button>
-    <button class="btn" id="new" title="Yeni oyun">↻</button>
+    <button class="btn" id="flag" data-i18n-title="mine.flagHelp" data-i18n="mine.flag">⚑ Flag</button>
+    <button class="btn" id="new" data-i18n-title="game.newGame">↻</button>
   </div>
   <div id="wrap"><div id="board"></div></div>
   <div class="overlay" id="end">
     <div class="box">
       <h2 id="endTitle"></h2>
       <p id="endText"></p>
-      <button class="btn" id="again">Yeni oyun</button>
+      <button class="btn" id="again" data-i18n="game.newGame">New game</button>
     </div>
   </div>
+  <script src="../i18n.js"></script>
   <script src="minesweeper.js"></script>
 </body>
 </html>

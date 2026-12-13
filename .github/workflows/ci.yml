@@ -18,24 +18,39 @@ jobs:
         with:
           node-version: 20
 
-      - name: manifest.json geçerli mi
-        run: node -e "const m=JSON.parse(require('fs').readFileSync('manifest.json','utf8')); if(m.manifest_version!==3) throw new Error('manifest_version 3 olmalı'); console.log(m.name, m.version)"
+      - name: Validate manifest.json and locales
+        run: |
+          node -e "
+          const fs=require('fs'); const m=JSON.parse(fs.readFileSync('manifest.json','utf8'));
+          if(m.manifest_version!==3) throw new Error('manifest_version must be 3');
+          for (const d of fs.readdirSync('_locales')) JSON.parse(fs.readFileSync('_locales/'+d+'/messages.json','utf8'));
+          console.log(m.version)"
 
-      - name: JavaScript sözdizimi
+      - name: JavaScript syntax
         run: for f in *.js content/*.js games/*.js; do node --check "$f"; done
 
-      - name: Manifest'te adı geçen dosyalar var mı
+      - name: Files referenced by the manifest exist
         run: |
           node -e "
           const fs=require('fs'); const m=JSON.parse(fs.readFileSync('manifest.json','utf8'));
           const files=[m.background.service_worker, ...m.content_scripts.flatMap(c=>c.js||[])];
           const missing=files.filter(f=>!fs.existsSync(f));
-          if(missing.length){console.error('Eksik:',missing);process.exit(1)} console.log('Tamam:',files.join(', '))"
+          if(missing.length){console.error('Missing:',missing);process.exit(1)} console.log('OK:',files.join(', '))"
 
-      - name: Paket oluştur
-        run: zip -r telefon.zip manifest.json apps.js background.js content games -x '*.DS_Store'
+      - name: Every translation key exists in every language
+        run: |
+          node -e "
+          globalThis.chrome={}; eval(require('fs').readFileSync('i18n.js','utf8'));
+          const I=globalThis.OverphoneI18n; const langs=Object.keys(I.LANGS);
+          const src=require('fs').readFileSync('i18n.js','utf8');
+          const keys=[...new Set([...src.matchAll(/^\s+\"([a-z]+\.[a-zA-Z]+)\":/gm)].map(m=>m[1]))];
+          const missing=[]; for(const l of langs) for(const k of keys) if(!I.has(l,k)) missing.push(l+':'+k);
+          if(missing.length){console.error('Missing translations:',missing);process.exit(1)} console.log(keys.length,'keys in',langs.join(', '))"
+
+      - name: Package
+        run: zip -r overphone.zip manifest.json apps.js i18n.js background.js _locales content games wallpapers -x '*.DS_Store'
 
       - uses: actions/upload-artifact@v4
         with:
-          name: telefon-eklenti
-          path: telefon.zip
+          name: overphone-extension
+          path: overphone.zip

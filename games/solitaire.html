@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,19 +10,20 @@
 <body>
   <div class="bar">
     <h1>Solitaire</h1>
-    <span class="stat" id="moves" title="Hamle">0</span>
-    <span class="stat" id="time" title="Süre">0:00</span>
-    <button class="btn" id="undo" title="Geri al">↶</button>
-    <button class="btn" id="new">Yeni</button>
+    <span class="stat" id="moves" data-i18n-title="game.moves">0</span>
+    <span class="stat" id="time" data-i18n-title="game.time">0:00</span>
+    <button class="btn" id="undo" data-i18n-title="game.undo">↶</button>
+    <button class="btn" id="new" data-i18n="game.new">New</button>
   </div>
   <div id="table"></div>
   <div class="overlay" id="win">
     <div class="box">
-      <h2>Kazandın!</h2>
+      <h2 data-i18n="game.won">You won!</h2>
       <p id="winText"></p>
-      <button class="btn" id="again">Yeni oyun</button>
+      <button class="btn" id="again" data-i18n="game.newGame">New game</button>
     </div>
   </div>
+  <script src="../i18n.js"></script>
   <script src="solitaire.js"></script>
 </body>
 </html>

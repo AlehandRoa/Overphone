@@ -1,55 +1,60 @@
-# Yol Haritası
+# Roadmap
 
-Bu belge Telefon'un nereden geldiğini ve nereye gittiğini gösterir. Öneriniz varsa bir
-[issue](https://github.com/AlehandRoa/Telefon/issues/new/choose) açın.
+Where Overphone came from and where it's going. Have an idea? Open an
+[issue](https://github.com/AlehandRoa/Telefon/issues/new/choose).
 
-Durum: ✅ tamamlandı · 🚧 sürüyor · 📋 planlandı · 💡 fikir aşamasında
+Status: ✅ done · 🚧 in progress · 📋 planned · 💡 idea
 
-## v0.1 – Temel ✅
-- ✅ Manifest V3 iskeleti, `Alt+Shift+P` ile aç/kapat
-- ✅ Sürüklenebilen telefon, konumun hatırlanması
-- ✅ Ana ekran ve uygulama ızgarası, uygulamaların iframe içinde açılması
-- ✅ `declarativeNetRequest` ile çerçeve başlıklarının kaldırılması ve mobil User-Agent
-- ✅ Instagram ve YouTube girişlerinin iframe içinde çalışması
+## v0.1 – Foundations ✅
+- ✅ Manifest V3 skeleton, open / close with `Alt+Shift+P`
+- ✅ Draggable phone that remembers its position
+- ✅ Home Screen app grid, apps open in an iframe
+- ✅ Frame headers removed and mobile User-Agent set with `declarativeNetRequest`
+- ✅ Instagram and YouTube sign-in working inside the iframe
 
-## v0.2 – Telefon deneyimi ✅
-- ✅ Hareketle gezinme (alt çizgi, kenardan geri), dikey / yatay döndürme
-- ✅ Ayarlar: duvar kağıdı, widget'lar (saat, takvim, pil, not), telefon boyutu
-- ✅ Dock, squircle simgeler, güç tuşu ve küçük balon
-- ✅ Telefonun sekmeden sekmeye geçmesi
-- ✅ Masaüstü siteleri telefona sığdırma (WhatsApp Web, Spotify, TikTok)
-- ✅ Kontrol merkezi, dinamik ada ve "Şimdi çalıyor" kartı
-- ✅ Son uygulamalar ve uygulamalar arası hızlı geçiş
+## v0.2 – Phone experience ✅
+- ✅ Gesture navigation (home bar, edge back), portrait / landscape rotation
+- ✅ Settings: wallpaper, widgets (clock, calendar, battery, note), phone size
+- ✅ Dock, squircle icons, power button and mini bubble
+- ✅ The phone follows you from tab to tab
+- ✅ Desktop sites fitted to the phone (WhatsApp Web, Spotify, TikTok)
+- ✅ Control Center, Dynamic Island and "Now Playing" card
+- ✅ Recent apps and quick app switching
 
-## v0.3 – Cilalama ✅
-- ✅ Uygulama Arşivi, Spotlight araması, kilit ekranı
-- ✅ Düzenleme modu: sürükleyerek sıralama, Dock ↔ ızgara taşıma
-- ✅ Eklenti içi oyunlar: Solitaire, Mayın Tarlası
-- ✅ "Liquid glass" cam paneller ve bombeli cam görünüm
-- ✅ Kabuk sayfası (`shell.html`) ile uygulama mesajlarının yalıtılması
-- ✅ Akıcılık iyileştirmeleri (kare başına olay işleme, transform tabanlı animasyonlar)
-- ✅ Reels / Shorts / TikTok'ta tekerlekle tek video ilerleme
+## v0.3 – Polish ✅
+- ✅ App Library, Spotlight search, lock screen
+- ✅ Edit mode: drag to reorder, move icons between Dock and grid
+- ✅ Bundled games: Solitaire, Minesweeper
+- ✅ "Liquid glass" panels and curved-glass mode
+- ✅ Shell page (`shell.html`) isolating app messages from the host page
+- ✅ Smoothness: one event per frame, transform-based animations
+- ✅ One wheel tick = one video in Reels / Shorts / TikTok
 
-## v0.4 – Her yerde üstte 🚧
-- 🚧 Document Picture-in-Picture ile YouTube **tam ekran** videonun üstünde çalışma
-- 📋 PiP kullanılamadığında yedek yöntem: telefonu `document.fullscreenElement` içine taşıma
-- 📋 Cam görünümde site gizleme davranışının ince ayarı
+## v0.4 – Overphone 🚧
+- ✅ New name: **Overphone**
+- ✅ Interface languages: English (default) and Türkçe, switchable in Settings
+- ✅ New original wallpapers
+- ✅ Playing video continues from the same second after switching tabs
+- 🚧 Document Picture-in-Picture: stay on top of **full-screen** YouTube
+- 📋 Fallback when PiP is unavailable: move the phone into `document.fullscreenElement`
+- 📋 Fine-tune hiding sites in glass mode
 
-## v0.5 – Kişiselleştirme 📋
-- 📋 Uygulama listesini `apps.js`'i düzenlemeden, Ayarlar içinden yönetme (ekle / kaldır / sırala)
-- 📋 Arayüz sesleri (kilit, dokunma) – isteğe bağlı
-- 📋 Ayarları dışa / içe aktarma
-- 📋 Açık / koyu tema ve vurgu rengi seçimi
+## v0.5 – Personalization 📋
+- 📋 Manage the app list from Settings (add / remove / reorder) without editing `apps.js`
+- 📋 Optional interface sounds (lock, taps)
+- 📋 Export / import settings
+- 📋 Light / dark theme and accent color
+- 📋 More interface languages (community translations)
 
-## v1.0 – Yayın 📋
-- 📋 Eklenti simgeleri ve mağaza görselleri
-- 📋 İngilizce arayüz (`_locales`, `chrome.i18n`)
-- 📋 Gizlilik politikası sayfası
-- 📋 Chrome Web Store ve Microsoft Edge Add-ons yayını
-- 📋 Otomatik paketleme (GitHub Actions ile `.zip` sürüm dosyası)
+## v1.0 – Release 📋
+- 📋 Extension icons and store screenshots
+- 📋 English code comments throughout
+- 📋 Privacy policy page
+- 📋 Chrome Web Store and Microsoft Edge Add-ons release
+- 📋 Automated packaging (release `.zip` from GitHub Actions)
 
-## Fikirler 💡
-- 💡 Bildirim merkezi (sekmelerdeki okunmamış sayılar)
-- 💡 Daha fazla eklenti içi oyun ve araç (hesap makinesi, notlar, kronometre)
-- 💡 Firefox desteğinin araştırılması
-- 💡 Birden çok telefon "profili" (iş / kişisel uygulama setleri)
+## Ideas 💡
+- 💡 Notification center (unread counts from open tabs)
+- 💡 More bundled games and tools (calculator, notes, stopwatch)
+- 💡 Investigate Firefox support
+- 💡 Multiple phone "profiles" (work / personal app sets)

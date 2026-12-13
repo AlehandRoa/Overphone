@@ -1,6 +1,7 @@
 // Solitaire (Klondike, tek kart çekme). Kartı sürükle ya da dokun: dokununca gidebileceği
 // en iyi yere (önce temel yığınlar) kendisi gider. Desteye dokun: kart çek.
 (() => {
+  OverphoneI18n.init();
   const SUITS = ["♠", "♥", "♦", "♣"];
   const RANKS = ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
   const isRed = (c) => c.s === 1 || c.s === 2;
@@ -264,7 +265,7 @@
   function checkWin() {
     if (found.every((p) => p.length === 13)) {
       clearInterval(timer);
-      document.getElementById("winText").textContent = `${moves} hamle, ${timeEl.textContent}`;
+      document.getElementById("winText").textContent = OverphoneI18n.t("sol.result", { moves, time: timeEl.textContent });
       setTimeout(() => winEl.classList.add("shown"), 300);
       return;
     }

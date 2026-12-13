@@ -2,6 +2,7 @@
 // Açık bir sayıya dokun: etrafındaki bayraklar tamamsa kalan kareleri açar.
 // İlk dokunuş her zaman güvenli.
 (() => {
+  OverphoneI18n.init();
   const LEVELS = [
     { cols: 9, rows: 9, mines: 10 },
     { cols: 10, rows: 14, mines: 24 },
@@ -128,7 +129,7 @@
       if (!c.mine && c.flag) c.el.classList.add("wrong");
     }
     boom.el.classList.add("boom");
-    showEnd("Mayına bastın", "Bir daha dene.");
+    showEnd(OverphoneI18n.t("mine.lost"), OverphoneI18n.t("mine.tryAgain"));
   }
 
   function win() {
@@ -136,7 +137,7 @@
     clearInterval(timer);
     for (const c of cells) if (c.mine && !c.flag) c.el.classList.add("flag");
     leftEl.textContent = "0";
-    showEnd("Kazandın!", `${timeEl.textContent} saniye`);
+    showEnd(OverphoneI18n.t("game.won"), OverphoneI18n.t("mine.result", { n: timeEl.textContent }));
   }
 
   function showEnd(title, text) {

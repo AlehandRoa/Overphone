@@ -1,48 +1,59 @@
-# Değişiklik Günlüğü
+# Changelog
 
-Bu projedeki önemli değişiklikler bu dosyada tutulur.
-Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) temellidir ve proje
-[Anlamsal Sürümleme](https://semver.org/lang/tr/) kullanır.
+All notable changes to this project are documented in this file.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/).
 
-## [Yayınlanmadı]
+## [Unreleased]
 
-### Eklendi
-- Açık kaynak belgeleri: README, LICENSE (MIT), ROADMAP, CONTRIBUTING, SECURITY, davranış kuralları
-- Mimari belgesi (`docs/ARCHITECTURE.md`)
-- GitHub issue / PR şablonları ve temel CI denetimi
-- Sekme değişince oynayan video yeni sekmede kaldığı saniyeden devam ediyor
+## [0.4.0]
 
-### Düzeltildi
-- Telefon içi tam ekranda video (YouTube, X) yatay ekrana tam sığıyor
-- Ayrı pencere (PiP) düğmesi: telefon pencerenin dışında kalıp görünmüyordu
-- X'te tam ekran: video akışın ortasında kalmıyor, ekranı kaplıyor; telefon yan dönmüyor
+### Added
+- New name: **Overphone**
+- Interface languages: English (default) and Türkçe, switchable live in Settings → Language (`i18n.js`)
+- Translated store name and description (`_locales/`)
+- New original wallpapers bundled as images (`wallpapers/`)
+- Playing video continues from the same second when the phone moves to another tab
+- Open-source docs: README, LICENSE (MIT), ROADMAP, CONTRIBUTING, SECURITY, Code of Conduct
+- Architecture doc (`docs/ARCHITECTURE.md`), GitHub issue / PR templates and CI checks
+
+### Changed
+- App categories in `apps.js` are now keys (`social`, `entertainment`, `games`, `tools`); app names can be
+  translated with `names`
+- The clock shows no AM/PM, like a phone's status bar
+- Old wallpaper choices move to the closest new wallpaper automatically
+
+### Fixed
+- Full-screen video inside the phone (YouTube, X) fills the landscape screen
+- Separate window (PiP) button: the phone no longer ends up outside the window
+- Full screen on X: the video no longer stays in the middle of the feed, and the phone doesn't rotate
 
 ## [0.3.0]
 
-### Eklendi
-- Uygulama Arşivi, Spotlight araması ve kilit ekranı
-- Düzenleme modu: simgeleri sürükleyerek sıralama, Dock ile ızgara arasında taşıma
-- Eklenti içi oyunlar: Solitaire ve Mayın Tarlası
-- "Liquid glass" cam paneller ve bombeli cam görünüm
-- Kabuk sayfası: uygulama mesajları özel `MessageChannel` üzerinden yalıtılır
-- Reels / Shorts / TikTok'ta fare tekerleğiyle tek video ilerleme
+### Added
+- App Library, Spotlight search and lock screen
+- Edit mode: drag icons to reorder and move them between the Dock and the grid
+- Bundled games: Solitaire and Minesweeper
+- "Liquid glass" panels and curved-glass mode
+- Shell page: app messages are isolated through a private `MessageChannel`
+- One wheel tick = one video in Reels / Shorts / TikTok
 
-### Değişti
-- TikTok doğrudan video akışıyla açılıyor
-- Geçişlerde beyaz parlama giderildi; son uygulama kartları sıçramadan büyüyüp küçülüyor
-- X ana sayfasında kaydırma artık gönderiye oturmuyor
+### Changed
+- TikTok opens straight into the video feed
+- No more white flashes during transitions; recent-app cards grow and shrink without jumping
+- Scrolling on X's home feed no longer snaps to posts
 
 ## [0.2.0]
 
-### Eklendi
-- Hareketle gezinme, döndürme, Ayarlar, widget'lar, Dock
-- Kontrol merkezi, dinamik ada, "Şimdi çalıyor" kartı
-- Son uygulamalar ve hızlı geçiş
-- Telefonun sekmeden sekmeye geçmesi
-- WhatsApp Web, Spotify ve TikTok için masaüstü kimliği ve sığdırma
+### Added
+- Gesture navigation, rotation, Settings, widgets, Dock
+- Control Center, Dynamic Island, "Now Playing" card
+- Recent apps and quick switching
+- The phone follows you from tab to tab
+- Desktop identity and fitting for WhatsApp Web, Spotify and TikTok
 
 ## [0.1.0]
 
-### Eklendi
-- İlk sürüm: kısayolla açılan, sürüklenebilen telefon; ana ekran ve iframe uygulamaları
-- Çerçeve başlıklarının kaldırılması ve mobil User-Agent
+### Added
+- First version: shortcut-toggled, draggable phone; Home Screen and iframe apps
+- Frame headers removed and mobile User-Agent

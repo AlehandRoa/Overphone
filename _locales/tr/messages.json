@@ -1,0 +1,6 @@
+{
+  "extName": { "message": "Overphone" },
+  "extDescription": { "message": "Tarayıcının üstünde açılan, sürüklenebilen sanal telefon. Instagram, YouTube, TikTok ve daha fazlasını sayfadan ayrılmadan kullan." },
+  "actionTitle": { "message": "Overphone'u aç / kapat (Alt+Shift+P)" },
+  "cmdToggle": { "message": "Telefonu aç / kapat" }
+}

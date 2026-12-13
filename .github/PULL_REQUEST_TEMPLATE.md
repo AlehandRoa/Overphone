@@ -1,15 +1,16 @@
-## Ne değişti?
+## What changed?
 
-<!-- Kısa açıklama. İlgili issue varsa: Closes #123 -->
+<!-- Short description. Related issue, if any: Closes #123 -->
 
-## Nasıl test edilir?
+## How to test
 
-1. Eklentiler sayfasında Telefon'u yenile
+1. Reload Overphone on the extensions page
 2. ...
 
-## Kontrol listesi
+## Checklist
 
-- [ ] Chrome veya Edge'de elle test ettim
-- [ ] Yeni bağımlılık / derleme aracı eklemedim
-- [ ] Kullanıcıya görünen değişikliği `CHANGELOG.md` dosyasına ekledim
-- [ ] Arayüz değişikliği için ekran görüntüsü / video ekledim
+- [ ] Tested by hand in Chrome or Edge
+- [ ] No new dependencies or build tools
+- [ ] New user-facing text added to `i18n.js` in every language
+- [ ] User-visible change added to `CHANGELOG.md`
+- [ ] Screenshot / video attached for UI changes

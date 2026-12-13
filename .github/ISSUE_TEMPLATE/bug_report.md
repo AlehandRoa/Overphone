@@ -1,26 +1,26 @@
 ---
-name: Hata bildirimi
-about: Bir şey beklendiği gibi çalışmıyor
-title: "[Hata] "
+name: Bug report
+about: Something isn't working as expected
+title: "[Bug] "
 labels: bug
 ---
 
-**Ne oldu?**
-Hatayı kısaca anlatın.
+**What happened?**
+A short description of the bug.
 
-**Nasıl tekrarlanır?**
-1. '...' sayfasında telefonu aç
-2. '...' uygulamasını aç
-3. '...' yap
-4. Hata: ...
+**Steps to reproduce**
+1. Open the phone on '...'
+2. Open the '...' app
+3. Do '...'
+4. See the error: ...
 
-**Beklenen davranış**
+**Expected behavior**
 
-**Ekran görüntüsü / video**
-Varsa ekleyin.
+**Screenshots / video**
+If you have any.
 
-**Ortam**
-- Tarayıcı ve sürümü: (ör. Edge 131, Chrome 131)
-- İşletim sistemi:
-- Telefon sürümü / commit:
-- Konsolda hata var mı? (F12 → Console)
+**Environment**
+- Browser and version: (e.g. Edge 131, Chrome 131)
+- Operating system:
+- Overphone version / commit:
+- Any errors in the console? (F12 → Console)

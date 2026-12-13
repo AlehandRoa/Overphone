@@ -15,6 +15,9 @@
   const USE_SHELL = true;
 
   const Home = globalThis.TelefonHome;
+  const I18n = globalThis.OverphoneI18n;
+  const t = I18n.t;
+  const appName = I18n.appName;
   const STORAGE_KEY = "telefonPosition";
   const EDGE_GAP = 8; // telefonun ekran kenarına en fazla ne kadar yaklaşabileceği (px)
 
@@ -63,7 +66,7 @@
   const phone = document.createElement("div");
   phone.className = "phone";
   phone.innerHTML = `
-    <button class="power-btn" title="Telefonu kapat"></button>
+    <button class="power-btn" data-i18n-title="phone.off"></button>
     <div class="side-btn side-btn--action"></div>
     <div class="side-btn side-btn--vol-up"></div>
     <div class="side-btn side-btn--vol-down"></div>
@@ -83,27 +86,27 @@
           <span class="island-text"></span>
           <span class="island-spin"></span>
           <span class="island-eq"><i></i><i></i><i></i><i></i></span>
-          <button class="island-play" title="Oynat / durdur"></button>
-          <button class="island-kill" title="Arkada çalan uygulamayı kapat">${ICONS.close}</button>
+          <button class="island-play" data-i18n-title="media.playPause"></button>
+          <button class="island-kill" data-i18n-title="media.killBg">${ICONS.close}</button>
         </div>
         <div class="island-now">
           <div class="now-top">
             <span class="now-art"></span>
             <span class="now-meta"><b class="now-title"></b><span class="now-artist"></span></span>
           </div>
-          <div class="now-bar" title="İleri / geri sar"><i></i></div>
+          <div class="now-bar" data-i18n-title="media.seek"><i></i></div>
           <div class="now-times"><span class="now-cur"></span><span class="now-dur"></span></div>
           <div class="now-ctrl">
-            <button data-now="prev" title="Önceki">${ICONS.prevTrack}</button>
-            <button data-now="play" class="now-play" title="Oynat / durdur"></button>
-            <button data-now="next" title="Sonraki">${ICONS.nextTrack}</button>
+            <button data-now="prev" data-i18n-title="media.prev">${ICONS.prevTrack}</button>
+            <button data-now="play" class="now-play" data-i18n-title="media.playPause"></button>
+            <button data-now="next" data-i18n-title="media.next">${ICONS.nextTrack}</button>
           </div>
         </div>
       </div>
 
       <div class="content">
         <div class="home">
-          <button class="edit-done">Bitti</button>
+          <button class="edit-done" data-i18n="home.done"></button>
           <div class="pages">
             <div class="home-page">
               <div class="widgets"></div>
@@ -112,8 +115,8 @@
             <div class="library-page">
               <label class="lib-search">
                 <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
-                <input type="text" placeholder="Uygulama Arşivi" spellcheck="false" autocomplete="off">
-                <button class="lib-cancel" type="button">Vazgeç</button>
+                <input type="text" data-i18n-placeholder="lib.placeholder" spellcheck="false" autocomplete="off">
+                <button class="lib-cancel" type="button" data-i18n="lib.cancel"></button>
               </label>
               <div class="lib-folders"></div>
               <div class="lib-list"></div>
@@ -125,19 +128,19 @@
               <div class="app-grid lib-open-grid"></div>
             </div>
           </div>
-          <div class="page-dots"><button class="search-pill" type="button" title="Spotlight (Ctrl+K)"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Ara</button><button data-p="0" title="Ana ekran"></button><button data-p="1" title="Tüm uygulamalar"></button></div>
+          <div class="page-dots"><button class="search-pill" type="button" title="Spotlight (Ctrl+K)"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span data-i18n="home.search"></span></button><button data-p="0" data-i18n-title="home.homeScreen"></button><button data-p="1" data-i18n-title="home.allApps"></button></div>
           <div class="dock"></div>
           <section class="spotlight" aria-label="Spotlight" hidden>
             <div class="spotlight-bar">
               <label class="lib-search">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
-                <input type="search" aria-label="Uygulama ara" placeholder="Ara" autocomplete="off" spellcheck="false"
+                <input type="search" data-i18n-aria="spot.search" data-i18n-placeholder="home.search" autocomplete="off" spellcheck="false"
                   role="combobox" aria-autocomplete="list" aria-controls="spotlight-results" aria-expanded="false">
               </label>
-              <button class="spotlight-cancel" type="button">Vazgeç</button>
+              <button class="spotlight-cancel" type="button" data-i18n="lib.cancel"></button>
             </div>
-            <div class="spotlight-results" id="spotlight-results" role="listbox" aria-label="Uygulamalar"></div>
-            <div class="spotlight-empty lib-none" role="status" hidden>Sonuç yok</div>
+            <div class="spotlight-results" id="spotlight-results" role="listbox" data-i18n-aria="spot.apps"></div>
+            <div class="spotlight-empty lib-none" role="status" hidden data-i18n="lib.noResults"></div>
           </section>
         </div>
         <div class="app-view">
@@ -145,17 +148,17 @@
           <div class="switcher-layer"></div>
         </div>
         <div class="settings-view"></div>
-        <div class="edge-back" title="Sağa sürükle: geri"><span class="edge-arrow"></span></div>
-        <button class="fs-exit" title="Tam ekrandan çık">
+        <div class="edge-back" data-i18n-title="nav.back"><span class="edge-arrow"></span></div>
+        <button class="fs-exit" data-i18n-title="nav.exitFs">
           <svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
         </button>
       </div>
 
-      <div class="lock" aria-label="Kilit ekranı">
+      <div class="lock" data-i18n-aria="lock.label">
         <div class="lock-date"></div>
         <div class="lock-time"></div>
         <div class="lock-bottom">
-          <button class="lock-hint" type="button">Açmak için yukarı kaydır</button>
+          <button class="lock-hint" type="button" data-i18n="lock.hint"></button>
         </div>
       </div>
       <div class="cc">
@@ -166,36 +169,35 @@
               <div class="cc-meta"><div class="cc-title"></div><div class="cc-src"></div></div>
             </div>
             <div class="cc-ctrl">
-              <button data-cc="back" title="10 sn geri">${ICONS.back10}</button>
-              <button data-cc="play" class="cc-play" title="Oynat / durdur"></button>
-              <button data-cc="fwd" title="10 sn ileri">${ICONS.fwd10}</button>
+              <button data-cc="back" data-i18n-title="media.back10">${ICONS.back10}</button>
+              <button data-cc="play" class="cc-play" data-i18n-title="media.playPause"></button>
+              <button data-cc="fwd" data-i18n-title="media.fwd10">${ICONS.fwd10}</button>
             </div>
           </div>
           <div class="cc-glass cc-quick">
-            <button data-cc="settings" title="Ayarlar">${ICONS.settings}</button>
-            <button data-cc="reload" title="Uygulamayı yenile">${ICONS.reload}</button>
-            <button data-cc="lock" title="Kilitle">${ICONS.lock}</button>
-            <button data-cc="power" title="Telefonu kapat">${ICONS.power}</button>
+            <button data-cc="settings" data-i18n-title="cc.settings">${ICONS.settings}</button>
+            <button data-cc="reload" data-i18n-title="cc.reload">${ICONS.reload}</button>
+            <button data-cc="lock" data-i18n-title="cc.lock">${ICONS.lock}</button>
+            <button data-cc="power" data-i18n-title="phone.off">${ICONS.power}</button>
           </div>
-          <button class="cc-glass cc-tile cc-rotate" data-cc="rotate" title="Yatay / dikey çevir">${ICONS.rotate}</button>
-          <button class="cc-glass cc-tile cc-pip" data-cc="pip" title="Ayrı pencereye al">${ICONS.pip}</button>
-          <div class="cc-glass cc-slider" data-s="bright" title="Parlaklık"><i></i><span class="cc-ico">${ICONS.sun}</span></div>
-          <div class="cc-glass cc-slider" data-s="vol" title="Ses (o an çalan) · simgeye dokun: sessiz"><i></i><span class="cc-ico">${ICONS.speaker}</span></div>
-          <button class="cc-glass cc-pill" data-cc="mute" title="O an çalanı sessize al">
+          <button class="cc-glass cc-tile cc-rotate" data-cc="rotate" data-i18n-title="cc.rotate">${ICONS.rotate}</button>
+          <button class="cc-glass cc-tile cc-pip" data-cc="pip" data-i18n-title="cc.pip">${ICONS.pip}</button>
+          <div class="cc-glass cc-slider" data-s="bright" data-i18n-title="cc.brightness"><i></i><span class="cc-ico">${ICONS.sun}</span></div>
+          <div class="cc-glass cc-slider" data-s="vol" data-i18n-title="cc.volume"><i></i><span class="cc-ico">${ICONS.speaker}</span></div>
+          <button class="cc-glass cc-pill" data-cc="mute" data-i18n-title="cc.mute">
             <span class="cc-pill-ico">${ICONS.bell}</span>
-            <span class="cc-pill-text"><b>Sessiz</b><small class="cc-vol-label">Kapalı</small></span>
+            <span class="cc-pill-text"><b data-i18n="cc.silent"></b><small class="cc-vol-label"></small></span>
           </button>
-          <div class="cc-apps" aria-label="Dock uygulamaları" inert></div>
+          <div class="cc-apps" data-i18n-aria="cc.dockApps" inert></div>
         </div>
       </div>
 
-      <div class="home-indicator" title="Yukarı kaydır: ana ekran · Yukarı çekip bekle: son uygulamalar · Sağa / sola kaydır: uygulamalar arası geç"><span></span></div>
+      <div class="home-indicator" data-i18n-title="nav.indicator"><span></span></div>
     </div>
   `;
   // Güç tuşuyla kapatınca sayfanın altında kalan küçük balon: tıklayınca telefon geri açılır
   const bubble = document.createElement("button");
   bubble.className = "mini-bubble";
-  bubble.title = "Telefonu aç";
   bubble.innerHTML =
     '<span class="mini-icon"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.6"/>' +
     '<path d="M10.5 5h3"/></svg></span>';
@@ -251,7 +253,7 @@
   function paintIcon(el, app) {
     el.style.background = app.color || "#333";
     if (app.logo) el.innerHTML = app.logo;
-    else el.textContent = app.icon || app.name.slice(0, 1);
+    else el.textContent = app.icon || appName(app).slice(0, 1);
     el.classList.toggle("has-logo", !!app.logo);
   }
 
@@ -287,6 +289,8 @@
   function checkWallLight(s) {
     const id = ++wallCheck;
     const set = (luma) => id === wallCheck && phone.classList.toggle("wall-light", luma > 0.6);
+    const known = Home.wallpaperLight(s);
+    if (known != null) return set(known);
     const src =
       s.wallpaper === "custom" && state.image ? state.image : /url\("([^"]+)"\)/.exec(Home.wallpaperCss(s, state.image))?.[1];
     if (!src) return set(0);
@@ -417,7 +421,8 @@
   }
 
   const SETTINGS_APP = {
-    name: "Ayarlar",
+    name: "Settings",
+    names: { tr: "Ayarlar" },
     icon: "⚙",
     color: "linear-gradient(180deg, #e3e3e8, #8e8e93)",
     // iPhone Ayarlar simgesi havasında: açık gri zemin, dişli içinde dişli
@@ -520,7 +525,7 @@
   function appButton(app, where) {
     const btn = document.createElement("button");
     btn.className = "app";
-    btn.title = app.name;
+    btn.title = appName(app);
     const wrap = document.createElement("span");
     wrap.className = "icon-wrap";
     const icon = document.createElement("span");
@@ -530,7 +535,7 @@
     if (where === "home") {
       const del = document.createElement("span");
       del.className = "del";
-      del.title = "Ana ekrandan kaldır";
+      del.title = t("home.remove");
       del.textContent = "×";
       del.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -540,7 +545,7 @@
     }
     const label = document.createElement("span");
     label.className = "app-label";
-    label.textContent = app.name;
+    label.textContent = appName(app);
     btn.append(wrap, label);
     btn.addEventListener("click", () => {
       if (Date.now() < suppressClickUntil) return;
@@ -602,7 +607,7 @@
       glyph.className = "cc-glyph";
       const svg = app === SETTINGS_APP ? ICONS.settings : app.glyph;
       if (svg) glyph.innerHTML = svg;
-      else glyph.textContent = app.icon || app.name[0];
+      else glyph.textContent = app.icon || appName(app)[0];
       button.appendChild(glyph);
       button.addEventListener("click", () => {
         setCc(false);
@@ -616,8 +621,8 @@
   // Üstte arama; altında kategori klasörleri (apps.js → category). Her klasörde 4 yer:
   // 4'ten fazla uygulama varsa son yer küçük simgelerden bir küme olur, ona dokununca
   // klasör açılır. Büyük simgeye dokun = aç, basılı tut = ana ekrana ekle.
-  const CATEGORY_ORDER = ["Sosyal", "Eğlence", "Oyunlar", "Araçlar"];
-  const categoryOf = (app) => (app === SETTINGS_APP ? "Araçlar" : app.category || "Diğer");
+  const CATEGORY_ORDER = ["social", "entertainment", "games", "tools"];
+  const categoryOf = (app) => (app === SETTINGS_APP ? "tools" : app.category || "other");
 
   function libFolders() {
     const folders = [];
@@ -625,7 +630,7 @@
     const suggest = [...recent, ...homeLayout.dock.map((n) => byName.get(n))].filter(
       (a, i, arr) => a && arr.indexOf(a) === i
     );
-    folders.push({ name: "Öneriler", apps: suggest.slice(0, 4) });
+    folders.push({ name: t("lib.suggestions"), apps: suggest.slice(0, 4) });
     const groups = new Map();
     for (const app of allApps) {
       const c = categoryOf(app);
@@ -635,9 +640,9 @@
     const names = [...groups.keys()].sort((a, b) => {
       const ia = CATEGORY_ORDER.indexOf(a);
       const ib = CATEGORY_ORDER.indexOf(b);
-      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b, "tr");
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || I18n.category(a).localeCompare(I18n.category(b), I18n.locale());
     });
-    for (const n of names) folders.push({ name: n, apps: groups.get(n) });
+    for (const n of names) folders.push({ name: I18n.category(n), apps: groups.get(n) });
     return folders;
   }
 
@@ -645,7 +650,7 @@
   function libIcon(app) {
     const btn = document.createElement("button");
     btn.className = "lib-icon";
-    btn.title = app.name;
+    btn.title = appName(app);
     const icon = document.createElement("span");
     icon.className = "app-icon";
     paintIcon(icon, app);
@@ -674,7 +679,7 @@
         // Kalanlar küçük simgeler: dokununca klasör açılır
         const more = document.createElement("button");
         more.className = "lib-more";
-        more.title = `${f.name}: tümü`;
+        more.title = t("lib.all", { folder: f.name });
         for (const app of f.apps.slice(3, 7)) {
           const mini = document.createElement("span");
           mini.className = "app-icon";
@@ -710,20 +715,20 @@
   });
 
   function matchingApps(query) {
-    const q = query.trim().toLocaleLowerCase("tr");
+    const q = query.trim().toLocaleLowerCase(I18n.locale());
     return allApps
-      .filter((app) => app.name.toLocaleLowerCase("tr").includes(q))
-      .sort((a, b) => a.name.localeCompare(b.name, "tr"));
+      .filter((app) => appName(app).toLocaleLowerCase(I18n.locale()).includes(q))
+      .sort((a, b) => appName(a).localeCompare(appName(b), I18n.locale()));
   }
 
   // Arama: yazınca (ya da kutuya tıklayınca) alfabetik liste
   function renderSearch() {
-    const q = libSearchEl.value.trim().toLocaleLowerCase("tr");
+    const q = libSearchEl.value.trim().toLocaleLowerCase(I18n.locale());
     libListEl.textContent = "";
     const sorted = matchingApps(q);
     let letter = "";
     for (const app of sorted) {
-      const first = app.name[0].toLocaleUpperCase("tr");
+      const first = appName(app)[0].toLocaleUpperCase(I18n.locale());
       if (!q && first !== letter) {
         letter = first;
         const h = document.createElement("div");
@@ -737,7 +742,7 @@
       icon.className = "app-icon";
       paintIcon(icon, app);
       const name = document.createElement("span");
-      name.textContent = app.name;
+      name.textContent = appName(app);
       row.append(icon, name);
       if (onHome(app)) row.classList.add("on-home");
       row.addEventListener("click", () => {
@@ -752,7 +757,7 @@
     if (!sorted.length) {
       const none = document.createElement("div");
       none.className = "lib-none";
-      none.textContent = "Sonuç yok";
+      none.textContent = t("lib.noResults");
       libListEl.appendChild(none);
     }
   }
@@ -805,7 +810,7 @@
       icon.className = "app-icon";
       paintIcon(icon, app);
       const name = document.createElement("span");
-      name.textContent = app.name;
+      name.textContent = appName(app);
       row.append(icon, name);
       row.style.setProperty("--i", String(Math.min(index, 10))); // sırayla belirme
       row.addEventListener("click", () => launch(app));
@@ -975,12 +980,12 @@
   function addToHome(app, btn) {
     if (onHome(app)) {
       btn.animate([{ transform: "scale(1)" }, { transform: "scale(1.12)" }, { transform: "scale(1)" }], { duration: 260 });
-      return islandNote("Zaten ana ekranda", app);
+      return islandNote(t("home.already"), app);
     }
     homeLayout.grid.push(app.name);
     saveHome();
     renderHome();
-    islandNote("Ana ekrana eklendi", app);
+    islandNote(t("home.added"), app);
   }
 
   // Ada üzerinde kısa bilgi (ada kodu aşağıda; çağrıldığında hazır)
@@ -1216,15 +1221,15 @@
     if (iconApp) paintIcon(islandIconEl, iconApp);
     else paintIcon(islandIconEl, inSettings ? SETTINGS_APP : { name: "T", icon: "◉", color: "#2a2c33" });
     islandTextEl.textContent = island.menu
-      ? src?.app.name || currentApp?.name || (inSettings ? "Ayarlar" : "Telefon")
+      ? appName(src?.app) || appName(currentApp) || (inSettings ? t("set.title") : t("phone.name"))
       : toast
-      ? note?.text || currentApp?.name || ""
+      ? note?.text || appName(currentApp) || ""
       : med
       ? med.playing
-        ? med.title || "Oynatılıyor"
-        : "Duraklatıldı"
+        ? med.title || t("media.playing")
+        : t("media.paused")
       : "";
-    islandIconEl.title = fromBg ? `${src.app.name}'ı aç` : "";
+    islandIconEl.title = fromBg ? t("media.openApp", { app: appName(src.app) }) : "";
     islandPlayBtn.innerHTML = med?.playing ? ICONS.pause : ICONS.play;
     if (med && island.menu) renderNow();
     // Kart açıkken ilerleme çubuğu akmaya devam etsin
@@ -1294,8 +1299,8 @@
     const src = islandSrc();
     const med = src?.media;
     if (!med) return;
-    $(".now-title").textContent = med.title || src.app.name;
-    $(".now-artist").textContent = med.artist || src.app.name;
+    $(".now-title").textContent = med.title || appName(src.app);
+    $(".now-artist").textContent = med.artist || appName(src.app);
     const artEl = $(".now-art");
     if (med.art) {
       artEl.style.background = `url("${med.art.replace(/"/g, "%22")}") center / cover no-repeat, #222`;
@@ -2113,7 +2118,7 @@
       icon.className = "app-icon";
       paintIcon(icon, sess.app);
       const name = document.createElement("b");
-      name.textContent = sess.app.name;
+      name.textContent = appName(sess.app);
       label.append(icon, name);
       switcherEl.appendChild(label);
       void w, h;
@@ -2553,10 +2558,10 @@
   // --- Saat ----------------------------------------------------------------
   function updateClock() {
     const now = new Date();
-    clockEl.textContent = now.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+    clockEl.textContent = I18n.time(now);
     if (locked) {
       lockTimeEl.textContent = clockEl.textContent;
-      lockDateEl.textContent = now.toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" });
+      lockDateEl.textContent = now.toLocaleDateString(I18n.locale(), { weekday: "long", day: "numeric", month: "long" });
     }
     widgets.tick();
   }
@@ -2782,22 +2787,22 @@
       try {
         title = navigator.mediaSession?.metadata?.title || "";
       } catch {}
-      ccSrcEl.textContent = location.hostname.replace(/^www\./, "") + " · bu sekme";
+      ccSrcEl.textContent = location.hostname.replace(/^www\./, "") + " · " + t("media.thisTab");
       ccTitleEl.textContent = title || document.title || "Video";
       artEl.style.background = "";
       artEl.classList.remove("has-logo");
       artEl.innerHTML = ICONS.play;
     } else if (appMedia) {
-      ccSrcEl.textContent = med.artist || src.app.name;
-      ccTitleEl.textContent = med.title || src.app.name;
+      ccSrcEl.textContent = med.artist || appName(src.app);
+      ccTitleEl.textContent = med.title || appName(src.app);
       if (med.art) {
         artEl.innerHTML = "";
         artEl.classList.remove("has-logo");
         artEl.style.background = `url("${med.art.replace(/"/g, "%22")}") center / cover no-repeat, #222`;
       } else paintIcon(artEl, src.app);
     } else {
-      ccSrcEl.textContent = "Çalan bir şey yok";
-      ccTitleEl.textContent = "Medya";
+      ccSrcEl.textContent = t("media.nothing");
+      ccTitleEl.textContent = t("media.media");
       artEl.style.background = "";
       artEl.classList.remove("has-logo");
       artEl.innerHTML = ICONS.play;
@@ -2818,24 +2823,24 @@
       back.dataset.tracks = fwd.dataset.tracks = String(tracks);
       back.innerHTML = tracks ? ICONS.prevTrack : ICONS.back10;
       fwd.innerHTML = tracks ? ICONS.nextTrack : ICONS.fwd10;
-      back.title = tracks ? "Önceki şarkı" : "10 sn geri";
-      fwd.title = tracks ? "Sonraki şarkı" : "10 sn ileri";
+      back.title = tracks ? t("media.prevTrack") : t("media.back10");
+      fwd.title = tracks ? t("media.nextTrack") : t("media.fwd10");
     }
 
     // Ses: o an çalanın sesi; etikette ne olduğu yazar
-    const t = volTarget();
+    const vt = volTarget();
     const volSlider = ccSlider("vol");
     let vol = 0;
-    if (t?.kind === "page") vol = t.m.muted ? 0 : t.m.volume;
-    else if (t?.kind === "app") vol = t.src.media.volume ?? 1;
+    if (vt?.kind === "page") vol = vt.m.muted ? 0 : vt.m.volume;
+    else if (vt?.kind === "app") vol = vt.src.media.volume ?? 1;
     setFill(volSlider, vol);
-    volSlider.classList.toggle("disabled", !t);
-    const muted = !!t && vol === 0;
-    volSlider.title = !t ? "Ses" : t.kind === "page" ? "Ses · bu sekme" : `Ses · ${t.src.app.name}`;
+    volSlider.classList.toggle("disabled", !vt);
+    const muted = !!vt && vol === 0;
+    volSlider.title = !vt ? t("cc.vol") : vt.kind === "page" ? t("cc.volTab") : t("cc.volApp", { app: appName(vt.src.app) });
     const pill = ccEl.querySelector(".cc-pill");
     pill.classList.toggle("on", muted);
-    pill.classList.toggle("disabled", !t);
-    $(".cc-vol-label").textContent = !t ? "Çalan yok" : muted ? "Açık" : "Kapalı";
+    pill.classList.toggle("disabled", !vt);
+    $(".cc-vol-label").textContent = !vt ? t("cc.nothing") : muted ? t("cc.on") : t("cc.off");
     const pillIco = pill.querySelector(".cc-pill-ico");
     if (pillIco.dataset.muted !== String(muted)) {
       pillIco.dataset.muted = String(muted);
@@ -3085,7 +3090,7 @@
   async function enterPip() {
     if (pipWin) return;
     if (!("documentPictureInPicture" in window)) {
-      alert("Bu tarayıcı ayrı pencere modunu desteklemiyor.");
+      alert(t("phone.pipUnsupported"));
       return;
     }
     const app = currentApp;
@@ -3095,7 +3100,7 @@
     });
     pipWin = win;
     report();
-    win.document.title = "Telefon";
+    win.document.title = t("phone.name");
     win.document.body.style.cssText = "margin: 0; background: #000; overflow: hidden;";
     win.addEventListener("message", onFrameMessage);
     phone.classList.add("pip");
@@ -3125,7 +3130,7 @@
 
   function togglePip() {
     if (pipWin) pipWin.close();
-    else enterPip().catch((err) => console.warn("Telefon: ayrı pencere açılamadı", err));
+    else enterPip().catch((err) => console.warn("Overphone: could not open the separate window", err));
   }
 
   // --- Aç / kapat ----------------------------------------------------------
@@ -3373,7 +3378,23 @@
     if (e.persisted) report();
   });
 
-  renderIsland();
+  // --- Language ----------------------------------------------------------------
+  // Static markup carries data-i18n* attributes; dynamic parts are re-rendered.
+  function applyLanguage() {
+    I18n.apply(phone);
+    bubble.title = t("phone.on");
+    renderHome();
+    renderIsland();
+    if (state.settings) widgets.render(state.settings);
+    if (settingsBuilt) Home.createSettingsView(settingsEl, state, applySettings);
+    if (open) {
+      updateClock();
+      renderCc();
+    }
+  }
+  I18n.onChange(applyLanguage);
+  applyLanguage();
+
   // CSS yüklenmeden göstermeyelim (boyutlar CSS'ten geliyor).
   // Başka sekmeden taşınıyorsa (background.js) kaldığı yerden aç.
   styleLink.addEventListener(

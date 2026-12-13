@@ -1,28 +1,28 @@
-# Güvenlik Politikası
+# Security Policy
 
-## Desteklenen sürümler
+## Supported versions
 
-Yalnızca `main` dalındaki en güncel sürüm güvenlik düzeltmeleri alır.
+Only the latest version on the `main` branch receives security fixes.
 
-## Güvenlik açığı bildirme
+## Reporting a vulnerability
 
-Lütfen güvenlik açıklarını **herkese açık issue olarak bildirmeyin.**
+Please **do not report security vulnerabilities in public issues.**
 
-GitHub'ın [özel güvenlik açığı bildirimi](https://github.com/AlehandRoa/Telefon/security/advisories/new)
-özelliğini kullanın. Bildiriminizde şunlar olsun:
+Use GitHub's [private vulnerability reporting](https://github.com/AlehandRoa/Telefon/security/advisories/new).
+Please include:
 
-- Açığın açıklaması ve olası etkisi
-- Yeniden üretme adımları (mümkünse küçük bir örnek sayfa)
-- Etkilenen tarayıcı ve eklenti sürümü
+- A description of the issue and its possible impact
+- Steps to reproduce (a minimal test page if possible)
+- The affected browser and extension version
 
-Bildirimler en kısa sürede yanıtlanır; düzeltme yayınlandığında, isterseniz adınız teşekkürlerde belirtilir.
+Reports are answered as soon as possible; once a fix ships you'll be credited if you wish.
 
-## Kapsam
+## Scope
 
-Telefon geniş izinlerle (`<all_urls>`, `declarativeNetRequest`, `cookies`) çalıştığı için özellikle şu konular
-önemlidir:
+Overphone runs with broad permissions (`<all_urls>`, `declarativeNetRequest`, `cookies`), so these areas
+matter most:
 
-- Ağ kurallarının (çerçeve başlıklarının kaldırılması, User-Agent) telefonun iframe'leri dışına taşması
-- Telefonun açık olduğu sayfanın, telefondaki sitelerin mesajlarını okuyabilmesi veya onlara komut gönderebilmesi
-- iframe'den gelen verilerle (adres, renk, kapak resmi) kod çalıştırılabilmesi
-- Çerez ayarlarının (`SameSite`) telefon kapandıktan sonra eski hâline dönmemesi
+- Network rules (frame header removal, User-Agent) leaking beyond the phone's own iframes
+- The host page being able to read messages from sites on the phone, or send them commands
+- Code execution through data coming from an iframe (URL, color, cover art)
+- Cookie settings (`SameSite`) not being restored after the phone closes

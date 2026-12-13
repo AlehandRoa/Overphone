@@ -1,35 +1,33 @@
-// Telefon – uygulama listesi.
-// Ana ekrandaki uygulamaları buradan ekle, çıkar veya sırala.
-// Değişiklikten sonra edge://extensions'ta eklentiyi yenile.
+// Overphone – app list.
+// Add, remove or reorder the apps on the Home Screen here, then reload the extension
+// (chrome://extensions or edge://extensions → ↻).
 //
-//   name  : simgenin altındaki ad
-//   url   : telefonda açılacak adres
-//   logo  : simgedeki logo (SVG, viewBox 0 0 24 24; simgeyi kenardan kenara doldurur).
-//           Yoksa icon kullanılır.
-//   icon  : logo yoksa simgede görünen kısa yazı veya emoji
-//   color : simgenin arka planı (herhangi bir CSS rengi veya gradyan)
-//   shareCookies (isteğe bağlı): true ise sitenin çerezleri başka sitelerin içinde de
-//           gönderilir (yalnızca telefon ekrandayken). Uygulama yalnızca kendi
-//           sekmesinde çalışıyorsa (ör. X) aç.
-//   desktop (isteğe bağlı): true ise site mobil değil masaüstü tarayıcı kimliğiyle açılır
-//           (mobil tarayıcıyı reddeden siteler, ör. WhatsApp Web).
-//   minWidth (isteğe bağlı): sitenin düzgün göründüğü en dar genişlik (px). Telefon ekranı daha
-//           darsa site bu genişlikte çizilip ekrana sığacak kadar küçültülür (ör. WhatsApp Web).
-//           frame-mobile.js siteyi telefona uydurabildiyse küçültme yapılmaz.
-//   zoom (isteğe bağlı): site telefona uydurulduktan sonra ne kadar küçük çizilsin (ör. 0.78 =
-//           %78). Masaüstü sitelerinin yazı ve düğmeleri telefonda iri kalmasın (ör. Spotify).
-//   background (isteğe bağlı): true ise uygulamadan çıkınca kapanmaz, arkada çalışmaya devam
-//           eder (ör. Spotify'da müzik); adadan yönetilir, tekrar açınca kaldığı yerden döner.
-//   glyph (isteğe bağlı): tek renk simge (SVG, currentColor). Kontrol merkezinde saydam cam
-//           düğmede beyaz çizilir. Yoksa icon yazısı kullanılır.
-//   category (isteğe bağlı): Uygulama Arşivi'ndeki klasörü (ör. "Sosyal", "Oyunlar").
-//           Yoksa "Diğer" klasörüne girer.
-//   landscape (isteğe bağlı): true ise uygulama açılınca telefon kendiliğinden yataya döner,
-//           ana ekrana dönünce dikeye geri gelir (ör. yatay oynanan oyunlar).
+//   name  : label under the icon (also the app's id: keep it stable)
+//   names (optional): translated labels, e.g. { tr: "Mayın Tarlası" }
+//   url   : address opened on the phone
+//   logo  : icon artwork (SVG, viewBox 0 0 24 24, fills the icon edge to edge). Falls back to icon.
+//   icon  : short text or emoji shown when there is no logo
+//   color : icon background (any CSS color or gradient)
+//   shareCookies (optional): true sends the site's cookies inside other sites too (only while the
+//           phone is on screen). Enable it for apps that only work in their own tab (e.g. X).
+//   desktop (optional): true opens the site with a desktop browser identity instead of a mobile one
+//           (for sites that reject mobile browsers, e.g. WhatsApp Web).
+//   minWidth (optional): narrowest width (px) the site looks right at. If the screen is narrower the
+//           site is drawn at this width and scaled down. Skipped when frame-mobile.js can fit the site.
+//   zoom (optional): how small to draw the site once fitted (e.g. 0.78 = 78%), so desktop sites
+//           don't look oversized on the phone (e.g. Spotify).
+//   background (optional): true keeps the app running after you leave it (e.g. music on Spotify);
+//           control it from the Dynamic Island, reopening resumes where you left off.
+//   glyph (optional): single-color icon (SVG, currentColor) drawn white on Control Center glass.
+//   category (optional): App Library folder: social, entertainment, games, tools
+//           (translated in i18n.js → cat.*). Defaults to "other".
+//   landscape (optional): true rotates the phone to landscape when the app opens and back when
+//           you return Home (e.g. games played sideways).
+//   local (optional): true for pages bundled with the extension (games/).
 //
-// İlk dört uygulama alttaki Dock'ta, kalanlar ana ekranda durur.
+// The first four apps sit in the Dock, the rest on the Home Screen.
 
-// Bu dosya telefon her açılıp kapandığında yeniden çalışır: üst düzeyde const/let tanımlama.
+// This file runs again every time the phone is opened: no top-level const/let.
 globalThis.TELEFON_APPS = (() => {
 const TIKTOK_NOTE =
   "M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5 2.6 2.6 0 0 1-2.6-2.6 " +
@@ -40,7 +38,7 @@ return [
   {
     name: "Instagram",
     glyph: '<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><rect x="4" y="4" width="16" height="16" rx="4.8"/><circle cx="12" cy="12" r="3.8"/><circle cx="16.9" cy="7.1" r=".6" fill="currentColor" stroke="none"/></svg>',
-    category: "Sosyal",
+    category: "social",
     url: "https://www.instagram.com/",
     icon: "IG",
     color:
@@ -53,7 +51,7 @@ return [
   {
     name: "YouTube",
     glyph: '<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><rect x="3.2" y="6" width="17.6" height="12" rx="3.6"/><path d="M10.4 9.6v4.8l4-2.4z" fill="currentColor" stroke-width="1"/></svg>',
-    category: "Eğlence",
+    category: "entertainment",
     url: "https://m.youtube.com/",
     icon: "▶",
     color: "#fff",
@@ -64,7 +62,7 @@ return [
   {
     name: "X",
     glyph: '<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="M5 4.8h3.6l10.4 14.4h-3.6zM18.6 4.8l-5.7 6.4M5.4 19.2l5.7-6.4"/></svg>',
-    category: "Sosyal",
+    category: "social",
     url: "https://x.com/",
     icon: "𝕏",
     color: "#000",
@@ -77,7 +75,7 @@ return [
   {
     name: "TikTok",
     glyph: '<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M13.6 4.2v10.6a3.4 3.4 0 1 1-3.4-3.4M13.6 4.2c.4 2.6 2.1 4.2 4.7 4.4"/></svg>',
-    category: "Eğlence",
+    category: "entertainment",
     // Ana sayfa giriş yapmamış kullanıcıyı Keşfet ızgarasına yönlendiriyor: doğrudan akış
     url: "https://www.tiktok.com/foryou",
     icon: "♪",
@@ -94,7 +92,7 @@ return [
   {
     name: "101 Okey",
     glyph: '<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><rect x="2.6" y="6.5" width="5.6" height="11" rx="1.3"/><rect x="9.2" y="6.5" width="5.6" height="11" rx="1.3"/><rect x="15.8" y="6.5" width="5.6" height="11" rx="1.3"/><path d="M5.4 10v4.5M12 10.2a1.3 1.8 0 1 0 .01 0M18.6 10v4.5"/></svg>',
-    category: "Oyunlar",
+    category: "games",
     url: "https://101okey.fun/",
     icon: "101",
     color: "linear-gradient(160deg, #1f8a52, #0b4a2a)",
@@ -112,7 +110,7 @@ return [
   {
     name: "WhatsApp",
     glyph: '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M12 3.8a8.2 8.2 0 0 0-7.05 12.4L3.8 20.2l4.1-1.08A8.2 8.2 0 1 0 12 3.8z"/><path fill="currentColor" d="M9.6 8.4c-.18-.4-.37-.4-.54-.41h-.46a.9.9 0 0 0-.64.3 2.7 2.7 0 0 0-.84 2c0 1.18.86 2.32.98 2.48.12.16 1.66 2.66 4.1 3.62 2.03.8 2.44.64 2.88.6.44-.04 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28-.24-.12-1.42-.7-1.64-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.01-.37-1.93-1.19-.71-.64-1.2-1.42-1.33-1.66-.14-.24-.02-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.53-1.3-.74-1.78z"/></svg>',
-    category: "Sosyal",
+    category: "social",
     url: "https://web.whatsapp.com/",
     icon: "W",
     color: "linear-gradient(180deg, #5ff777, #12b83a)",
@@ -131,7 +129,7 @@ return [
   {
     name: "Spotify",
     glyph: '<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M7.2 9.4c3.3-1 7.1-.7 10 1M7.8 12.5c2.7-.8 5.8-.5 8.2.9M8.4 15.4c2.2-.6 4.4-.4 6.3.7"/></svg>',
-    category: "Eğlence",
+    category: "entertainment",
     url: "https://open.spotify.com/",
     icon: "♫",
     color: "#121212",
@@ -151,7 +149,7 @@ return [
   {
     name: "Solitaire",
     glyph: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3.2c-2.9 3.1-6.6 5.4-6.6 8.6 0 2 1.6 3.4 3.4 3.4 1 0 1.9-.4 2.4-1.1L10.3 19h3.4l-.9-4.9c.5.7 1.4 1.1 2.4 1.1 1.8 0 3.4-1.4 3.4-3.4 0-3.2-3.7-5.5-6.6-8.6z"/></svg>',
-    category: "Oyunlar",
+    category: "games",
     url: "games/solitaire.html",
     local: true,
     icon: "♠",
@@ -165,9 +163,10 @@ return [
       '<path d="M8.1 9.4c-.9-.9-2.4-.2-2.2 1 .2 1.2 2.2 2.6 2.2 2.6s2-1.4 2.2-2.6c.2-1.2-1.3-1.9-2.2-1z" fill="#e0303e" transform="rotate(-12 9.9 11.9)"/></svg>',
   },
   {
-    name: "Mayın Tarlası",
+    name: "Minesweeper",
+    names: { tr: "Mayın Tarlası" },
     glyph: '<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><circle cx="12" cy="12" r="5.2" fill="currentColor" stroke="none"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6 6l2.1 2.1M15.9 15.9 18 18M18 6l-2.1 2.1M8.1 15.9 6 18"/><circle cx="10.2" cy="10.2" r="1.1" fill="#000" fill-opacity=".45" stroke="none"/></svg>',
-    category: "Oyunlar",
+    category: "games",
     url: "games/minesweeper.html",
     local: true,
     icon: "✹",
@@ -187,7 +186,7 @@ return [
   {
     name: "Google",
     glyph: '<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"><path d="M19.2 10.8H12.4M19.6 12a7.6 7.6 0 1 1-2.3-5.4"/></svg>',
-    category: "Araçlar",
+    category: "tools",
     url: "https://www.google.com/",
     icon: "G",
     color: "#fff",
