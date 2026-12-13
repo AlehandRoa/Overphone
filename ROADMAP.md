@@ -44,7 +44,7 @@ Status: ✅ done · 🚧 in progress · 📋 planned · 💡 idea
 - ✅ Manage the app list from Settings: add any website, turn built-in apps off (reorder on the Home Screen)
 - ✅ Optional interface sounds (tap, lock, unlock), synthesized, off by default
 - ✅ Export / import settings (Settings → Backup)
-- 📋 Light / dark theme and accent color
+- ✅ Light / dark / automatic theme and accent color (Settings → Appearance)
 - 📋 More interface languages (community translations)
 
 ## v1.0 – Release 📋

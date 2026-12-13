@@ -4,7 +4,7 @@
   --frame: #15161a;
   --frame-edge: #2b2d35;
   --screen-bg: #0b0c10;
-  --accent: #3ddc84;
+  --accent: #0a84ff;
   --text: #f2f3f5;
   --text-dim: #9aa0ab;
   --panel: rgba(22, 23, 28, 0.92);
@@ -390,7 +390,7 @@ button {
   border-radius: 2px;
   background: var(--text);
 }
-.battery.charging i { background: var(--accent); }
+.battery.charging i { background: #30d158; }
 .battery.low i { background: #ff5a5f; }
 
 /* İçerik alanı: ana ekran, uygulama ve Ayarlar üst üste durur */
@@ -973,7 +973,7 @@ button {
   stroke-linecap: round;
   transition: stroke-dasharray 0.6s ease;
 }
-.w-bat.charging .w-bat-ring { stroke: var(--accent); }
+.w-bat.charging .w-bat-ring { stroke: #30d158; }
 .w-bat.low .w-bat-ring { stroke: #ff5a5f; }
 .w-bat-pct {
   position: absolute;
@@ -2655,3 +2655,53 @@ svg { display: block; }
 @media (prefers-reduced-motion: reduce) {
   .lock-hint { animation: none; }
 }
+
+/* =========================================================================
+   Light theme (Settings → Appearance). Covers Settings; the Home Screen, lock screen and
+   Control Center stay on the wallpaper / glass look in both themes.
+   ========================================================================= */
+.phone.theme-light .settings-view {
+  --text: #000;
+  --text-dim: #6c6c70;
+  color: var(--text);
+  background: #f2f2f7;
+}
+.phone.theme-light .set-page { background: #f2f2f7; }
+.phone.theme-light .set-page[data-page] { box-shadow: -12px 0 30px rgba(0, 0, 0, 0.12); }
+.phone.theme-light .set-stack.sub .set-root { opacity: 0.7; }
+.phone.theme-light.in-settings:not(.in-app) .statusbar { background: #f2f2f7; --text: #000; color: #000; }
+.phone.theme-light .set-profile,
+.phone.theme-light .set-list,
+.phone.theme-light .set-hint:not(.set-hint-after) { background: #fff; }
+.phone.theme-light .set-row:active { background: rgba(0, 0, 0, 0.06); }
+.phone.theme-light .set-row + .set-row::before { background: rgba(60, 60, 67, 0.2); }
+.phone.theme-light .set-chev { stroke: #c4c4c7; }
+.phone.theme-light .switch { background: #e9e9eb; }
+.phone.theme-light .switch:checked { background: var(--accent); }
+.phone.theme-light .switch::after { box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2); }
+.phone.theme-light .set-slider input { background: #d1d1d6; }
+.phone.theme-light .set-slider input::-webkit-slider-thumb { box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
+.phone.theme-light .wp-custom { background: #e5e5ea; }
+.phone.theme-light .wp-plus { color: #6c6c70; }
+.phone.theme-light .set-hint.backup-msg { color: #d70015; }
+.phone.theme-light .set-hint.backup-msg.ok { color: #248a3d; }
+
+/* Accent color swatches */
+.accent-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 12px;
+}
+.accent-dot {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--c);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.accent-dot:active { transform: scale(0.9); }
+.accent-dot.selected { box-shadow: 0 0 0 2px #1c1c1e, 0 0 0 4px var(--c); }
+.phone.theme-light .accent-dot.selected { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--c); }

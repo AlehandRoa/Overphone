@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 ## [Unreleased]
 
 ### Added
+- Settings → Appearance: dark, light or automatic theme (follows the computer) for Settings, and an
+  accent color (7 choices) used across the phone
 - Settings → Backup: export settings, Home Screen layout, added websites, note and wallpaper to a JSON
   file, and import them again (each value is checked; unknown keys are ignored)
 - Optional interface sounds (Settings → Sounds, off by default): a tap when an app opens, a lock sound
@@ -18,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   to their exact host name
 
 ### Changed
+- The default accent color is now blue (was green); the charging battery stays green
 - Glass mode (transparency 60%+): the open site no longer disappears in one frame; it fades into its
   own background color first, then the screen fades into glass
 

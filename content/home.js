@@ -21,6 +21,18 @@
     aurora: 0.14,
     glass: 0.37,
   };
+  // Accent colors (switches, links, check marks, selection); value per theme: [dark, light]
+  const ACCENTS = {
+    blue: ["#0a84ff", "#007aff"],
+    green: ["#3ddc84", "#1fa35a"],
+    purple: ["#bf5af2", "#9b3fd1"],
+    pink: ["#ff375f", "#e0204a"],
+    orange: ["#ff9f0a", "#e07800"],
+    yellow: ["#ffd60a", "#c99a00"],
+    teal: ["#40c8e0", "#0e8ea6"],
+  };
+  const THEMES = ["dark", "light", "auto"];
+
   // Keys used by older versions
   const OLD_WALLPAPERS = { akis: "flow", gunbatimi: "sunset", kabarcik: "bokeh", yaprak: "bloom", gece: "aurora", dalga: "glass" };
 
@@ -45,6 +57,8 @@
     lock: true, // telefon açılınca kilit ekranı
     wallDim: true, // duvar kağıdını karart (yazılar her duvar kağıdında okunsun)
     sounds: false, // interface sounds: tap, lock, unlock
+    theme: "dark", // dark | light | auto (follows the computer's setting)
+    accent: "blue", // ACCENTS key
   };
 
   async function load() {
@@ -60,6 +74,8 @@
     if (!I18n.LANGS[settings.lang]) settings.lang = I18n.DEFAULT;
     I18n.setLang(settings.lang);
     if (settings.wallpaper !== "custom" && !WALLPAPERS[settings.wallpaper]) settings.wallpaper = DEFAULTS.wallpaper;
+    if (!THEMES.includes(settings.theme)) settings.theme = DEFAULTS.theme;
+    if (!ACCENTS[settings.accent]) settings.accent = DEFAULTS.accent;
     return { settings, image: r[IMAGE_KEY] || null };
   }
 
@@ -227,6 +243,7 @@
     language: ["#ff2d55", '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.6 2.6 2.6 13.4 0 16M12 4c-2.6 2.6-2.6 13.4 0 16"/>'],
     sound: ["#ff3b30", '<path d="M5 9.5h3l4-3.5v12l-4-3.5H5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'],
     backup: ["#30b0c7", '<path d="M12 4v10M8 10.5l4 4 4-4"/><path d="M5 15.5v2A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5v-2"/>'],
+    appearance: ["#5e5ce6", '<circle cx="12" cy="12" r="7.5"/><path d="M12 4.5v15a7.5 7.5 0 0 0 0-15z" fill="currentColor"/>'],
     gestures: ["#ff9f0a", '<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V12m0-1a1.5 1.5 0 0 1 3 0v3.5A5.5 5.5 0 0 1 12.5 20h-1A5.5 5.5 0 0 1 6 14.5V12a1.5 1.5 0 0 1 3 0"/>'],
   };
   const setIcon = (key) =>
@@ -257,6 +274,7 @@
             <div><b>${t("phone.name")}</b><span>${t("phone.tagline")}</span></div>
           </div>
           <section class="set-list">
+            ${link("appearance", "appearance", t("set.appearance"))}
             ${link("wallpaper", "wallpaper", t("set.wallpaper"))}
             ${link("widgets", "widgets", t("set.widgets"))}
           </section>
@@ -279,6 +297,16 @@
           <section><div class="wp-grid"></div></section>
           <section class="set-list">
             <label class="set-row">${setIcon("dim")}<span>${t("set.dim")}</span><input type="checkbox" class="switch dim-on"></label>
+          </section>`)}
+        ${sub("appearance", t("set.appearance"), `
+          <section>
+            <h4>${t("set.theme")}</h4>
+            <div class="set-list set-checks theme-seg"></div>
+            <p class="set-hint set-hint-after">${t("set.themeHelp")}</p>
+          </section>
+          <section>
+            <h4>${t("set.accent")}</h4>
+            <div class="set-list accent-row"></div>
           </section>`)}
         ${sub("widgets", t("set.widgets"), `<section class="set-list w-list"></section>`)}
         ${sub("size", t("set.size"), `<section class="set-list set-checks size-seg"></section>`)}
@@ -418,6 +446,36 @@
       });
       sizeBtns[key] = b;
       sizeSeg.append(b);
+    }
+
+    // Appearance: theme (pick-one list) and accent color (swatches)
+    const THEME_NAMES = { dark: "set.dark", light: "set.light", auto: "set.auto" };
+    const themeBtns = {};
+    const themeSeg = container.querySelector(".theme-seg");
+    for (const [key, name] of Object.entries(THEME_NAMES)) {
+      const b = el("button", "set-row set-check", t(name));
+      b.type = "button";
+      b.addEventListener("click", () => {
+        state.settings.theme = key;
+        commit();
+      });
+      themeBtns[key] = b;
+      themeSeg.append(b);
+    }
+    const accentBtns = {};
+    const accentRow = container.querySelector(".accent-row");
+    for (const [key, [dark]] of Object.entries(ACCENTS)) {
+      const b = el("button", "accent-dot");
+      b.type = "button";
+      b.style.setProperty("--c", dark);
+      b.title = t("accent." + key);
+      b.setAttribute("aria-label", t("accent." + key));
+      b.addEventListener("click", () => {
+        state.settings.accent = key;
+        commit();
+      });
+      accentBtns[key] = b;
+      accentRow.append(b);
     }
 
     // Language (changing it re-renders the whole interface, see phone.js)
@@ -652,6 +710,12 @@
       for (const [key, box] of Object.entries(toggles)) box.checked = !!s.widgets[key];
       for (const [key, b] of Object.entries(sizeBtns)) b.classList.toggle("selected", s.size === key);
       setVal("size", t(SIZE_NAMES[s.size] || SIZE_NAMES.m));
+      for (const [key, b] of Object.entries(themeBtns)) b.classList.toggle("selected", s.theme === key);
+      for (const [key, b] of Object.entries(accentBtns)) {
+        b.classList.toggle("selected", s.accent === key);
+        b.setAttribute("aria-pressed", String(s.accent === key));
+      }
+      setVal("appearance", t(THEME_NAMES[s.theme] || THEME_NAMES.dark));
       setVal("glass", t(s.glass.on ? "set.on" : "set.off"));
       setVal("language", I18n.LANGS[s.lang] || "");
       setVal("widgets", String(Object.values(s.widgets).filter(Boolean).length));
@@ -689,6 +753,8 @@
       out.wallpaper = raw.wallpaper;
     if (typeof raw.lang === "string" && I18n.LANGS[raw.lang]) out.lang = raw.lang;
     if (["s", "m", "l"].includes(raw.size)) out.size = raw.size;
+    if (THEMES.includes(raw.theme)) out.theme = raw.theme;
+    if (typeof raw.accent === "string" && Object.hasOwn(ACCENTS, raw.accent)) out.accent = raw.accent;
     for (const k of ["lock", "wallDim", "sounds"]) if (typeof raw[k] === "boolean") out[k] = raw[k];
     if (isObj(raw.widgets)) {
       out.widgets = {};
@@ -750,6 +816,7 @@
     load,
     wallpaperCss,
     wallpaperLight,
+    ACCENTS,
     watchBattery,
     createWidgets,
     createSettingsView,

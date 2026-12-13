@@ -277,6 +277,7 @@
     checkWallLight(s);
     phone.classList.toggle("size-s", s.size === "s");
     phone.classList.toggle("size-l", s.size === "l");
+    applyTheme();
     widgets.render(s);
     requestAnimationFrame(() => {
       applyPos();
@@ -284,6 +285,19 @@
     });
     scheduleGlass();
   }
+
+  // --- Theme and accent color (Settings → Appearance) ----------------------------
+  // "auto" follows the computer's light/dark mode and switches live when it changes.
+  const darkQuery = matchMedia("(prefers-color-scheme: dark)");
+  function applyTheme() {
+    const s = state.settings;
+    if (!s) return;
+    const light = s.theme === "light" || (s.theme === "auto" && !darkQuery.matches);
+    phone.classList.toggle("theme-light", light);
+    const pair = Home.ACCENTS[s.accent] || Home.ACCENTS.blue;
+    phone.style.setProperty("--accent", pair[light ? 1 : 0]);
+  }
+  darkQuery.addEventListener("change", applyTheme);
 
   // --- Interface sounds (Settings → Sounds, off by default) --------------------
   // Synthesized with Web Audio: no sound files, nothing copied from a real phone. Played only for
