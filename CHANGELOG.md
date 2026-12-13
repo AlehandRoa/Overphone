@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+### Added
+- Privacy policy (`PRIVACY.md`): what is stored locally and why each permission is needed
+
 ### Changed
 - Code comments are now in English throughout
 - Pushing a version tag builds the installable zip and attaches it to the GitHub release

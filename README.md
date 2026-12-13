@@ -189,6 +189,11 @@ What's done and what's next: [ROADMAP.md](ROADMAP.md). Release notes: [CHANGELOG
 Bug reports, ideas and pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 Community guidelines: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
+## Privacy
+
+Overphone collects nothing and has no server: settings stay in your browser. Details:
+[PRIVACY.md](PRIVACY.md).
+
 ## License
 
 [MIT](LICENSE)
