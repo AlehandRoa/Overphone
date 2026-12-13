@@ -256,6 +256,21 @@
         <div class="seg lang-seg"></div>
       </section>
       <section>
+        <h4>${t("set.apps")}</h4>
+        <div class="set-list app-list"></div>
+        <p class="set-hint set-hint-after">${t("set.appsHelp")}</p>
+      </section>
+      <section>
+        <h4>${t("set.addApp")}</h4>
+        <form class="set-list app-add" autocomplete="off" novalidate>
+          <label class="set-row set-field"><input class="app-name" maxlength="24" spellcheck="false" placeholder="${t("set.appName")}"></label>
+          <label class="set-row set-field"><input class="app-url" inputmode="url" spellcheck="false" placeholder="${t("set.appUrl")}"></label>
+          <label class="set-row"><span>${t("set.appDesktop")}</span><input type="checkbox" class="switch app-desktop"></label>
+          <div class="set-row set-actions"><span class="app-msg" role="status"></span><button type="submit" class="set-btn">${t("set.add")}</button></div>
+        </form>
+        <p class="set-hint set-hint-after">${t("set.addHelp")}</p>
+      </section>
+      <section>
         <h4>${t("set.glass")}</h4>
         <div class="set-list">
           <label class="set-row">${setIcon("glass")}<span>${t("set.glassOn")}</span><input type="checkbox" class="switch glass-on"></label>
@@ -374,6 +389,115 @@
       state.settings.wallDim = dimOn.checked;
       commit();
     });
+
+    // Apps: hide built-in apps, add / remove websites. The phone (phone.js) and the network rules
+    // (background.js) follow chrome.storage.onChanged, in every tab.
+    const U = globalThis.OverphoneUserApps;
+    const MAX_CUSTOM = 30;
+    const appList = container.querySelector(".app-list");
+    const addForm = container.querySelector(".app-add");
+    const addName = addForm.querySelector(".app-name");
+    const addUrl = addForm.querySelector(".app-url");
+    const addDesktop = addForm.querySelector(".app-desktop");
+    const addMsg = addForm.querySelector(".app-msg");
+    const builtins = Array.isArray(globalThis.TELEFON_APPS) ? globalThis.TELEFON_APPS : [];
+    let stored = { custom: [], hidden: [] }; // raw storage values
+
+    async function readApps() {
+      const r = await chrome.storage.local.get([U.CUSTOM_KEY, U.HIDDEN_KEY]);
+      stored = {
+        custom: Array.isArray(r[U.CUSTOM_KEY]) ? r[U.CUSTOM_KEY] : [],
+        hidden: Array.isArray(r[U.HIDDEN_KEY]) ? r[U.HIDDEN_KEY] : [],
+      };
+    }
+
+    function appIcon(app) {
+      const ico = el("span", "set-app-ico");
+      ico.style.background = app.color || "#3a3a3c";
+      if (app.logo) {
+        ico.innerHTML = app.logo; // bundled artwork from apps.js (never user input)
+        ico.classList.add("has-logo");
+      } else ico.textContent = app.icon || I18n.appName(app).slice(0, 1);
+      return ico;
+    }
+
+    function appRow(app, control) {
+      const row = el("div", "set-row");
+      const label = el("span", "set-app-name");
+      label.textContent = I18n.appName(app);
+      if (app.custom) {
+        const sub = el("small");
+        sub.textContent = U.host(app.url);
+        label.append(sub);
+      }
+      row.append(appIcon(app), label, control);
+      return row;
+    }
+
+    function renderApps() {
+      appList.textContent = "";
+      for (const app of builtins) {
+        const sw = el("input", "switch");
+        sw.type = "checkbox";
+        sw.checked = !stored.hidden.includes(app.name);
+        sw.setAttribute("aria-label", I18n.appName(app));
+        sw.addEventListener("change", async () => {
+          const hidden = new Set(stored.hidden);
+          if (sw.checked) hidden.delete(app.name);
+          else hidden.add(app.name);
+          await chrome.storage.local.set({ [U.HIDDEN_KEY]: [...hidden] });
+          await readApps();
+        });
+        const row = appRow(app, sw);
+        row.addEventListener("click", (e) => {
+          if (e.target !== sw) sw.click();
+        });
+        appList.append(row);
+      }
+      stored.custom.forEach((entry, i) => {
+        const app = U.make(entry);
+        if (!app) return;
+        const del = el("button", "set-del");
+        del.type = "button";
+        del.title = t("set.removeApp", { name: app.name });
+        del.setAttribute("aria-label", del.title);
+        del.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg>';
+        del.addEventListener("click", async () => {
+          const custom = stored.custom.filter((_, k) => k !== i);
+          await chrome.storage.local.set({ [U.CUSTOM_KEY]: custom });
+          await readApps();
+          renderApps();
+        });
+        appList.append(appRow(app, del));
+      });
+    }
+
+    addForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = U.cleanName(addName.value);
+      const url = U.parseUrl(addUrl.value);
+      const say = (key, vars, ok = false) => {
+        addMsg.textContent = t(key, vars);
+        addMsg.classList.toggle("ok", ok);
+      };
+      await readApps();
+      const taken = new Set([...builtins.map((a) => a.name), "Settings", ...stored.custom.map((c) => U.cleanName(c?.name))].map((n) => n.toLowerCase()));
+      for (const a of builtins) for (const n of Object.values(a.names || {})) taken.add(n.toLowerCase());
+      taken.add(t("set.title").toLowerCase());
+      if (!name) return say("set.errName"), addName.focus();
+      if (!url) return say("set.errUrl"), addUrl.focus();
+      if (taken.has(name.toLowerCase())) return say("set.errTaken"), addName.focus();
+      if (stored.custom.length >= MAX_CUSTOM) return say("set.errMax", { n: MAX_CUSTOM });
+      await chrome.storage.local.set({ [U.CUSTOM_KEY]: [...stored.custom, { name, url, desktop: addDesktop.checked }] });
+      await readApps();
+      renderApps();
+      addForm.reset();
+      say("set.added", { name }, true);
+    });
+    // Typing in the form must not trigger the phone's own shortcuts (Ctrl+K etc.)
+    for (const input of [addName, addUrl]) input.addEventListener("keydown", (e) => e.stopPropagation());
+
+    readApps().then(renderApps, () => {});
 
     // Cam görünüm
     const glassOn = container.querySelector(".glass-on");

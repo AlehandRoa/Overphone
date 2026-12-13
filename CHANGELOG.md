@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+### Added
+- Settings → Apps: add any website as an app (name, address, optional desktop site) and turn built-in apps
+  off, without editing `apps.js`. Added sites get the same per-tab network rules as built-in apps, limited
+  to their exact host name
+
 ### Changed
 - Glass mode (transparency 60%+): the open site no longer disappears in one frame; it fades into its
   own background color first, then the screen fades into glass

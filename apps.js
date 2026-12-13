@@ -183,3 +183,70 @@ return [
   },
 ];
 })();
+
+// --- Apps the user manages in Settings → Apps ----------------------------------
+// Added sites and hidden built-in apps live in chrome.storage.local, so nobody has to edit this
+// file. Shared by background.js (network rules), phone.js (Home Screen) and home.js (Settings).
+// This file runs again every time the phone is injected: no top-level const/let.
+globalThis.OverphoneUserApps ??= (() => {
+  const CUSTOM_KEY = "telefonCustomApps"; // [{ name, url, desktop }]
+  const HIDDEN_KEY = "telefonHiddenApps"; // [name] of built-in apps the user removed
+  const MAX_NAME = 24;
+  const COLORS = [
+    "linear-gradient(160deg, #5e8bff, #2b4fd8)",
+    "linear-gradient(160deg, #ff8a5c, #e0482b)",
+    "linear-gradient(160deg, #3ddc97, #13965f)",
+    "linear-gradient(160deg, #c77dff, #7b2cbf)",
+    "linear-gradient(160deg, #ffd166, #f4a261)",
+    "linear-gradient(160deg, #4cc9f0, #3a86c8)",
+    "linear-gradient(160deg, #ff70a6, #d63a7a)",
+    "linear-gradient(160deg, #8d99ae, #4a5568)",
+  ];
+
+  // The exact site the user added, without www./m. (never its whole parent domain:
+  // "news.bbc.co.uk" must not turn into "co.uk")
+  const host = (url) => new URL(url).hostname.replace(/^(www|m)\./i, "").toLowerCase();
+
+  // "example.com" → "https://example.com/"; only http(s) addresses with a real host name
+  function parseUrl(raw) {
+    let s = String(raw ?? "").trim();
+    if (!s) return null;
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(s)) s = "https://" + s;
+    try {
+      const u = new URL(s);
+      if (!/^https?:$/.test(u.protocol) || !u.hostname.includes(".") || u.username || u.password) return null;
+      return u.href;
+    } catch {
+      return null;
+    }
+  }
+
+  const cleanName = (raw) => String(raw ?? "").replace(/\s+/g, " ").trim().slice(0, MAX_NAME);
+
+  // Stored entry → app object (same shape as the entries in TELEFON_APPS)
+  function make(entry) {
+    const name = cleanName(entry?.name);
+    const url = parseUrl(entry?.url);
+    if (!name || !url) return null;
+    let h = 0;
+    for (const ch of name) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+    return {
+      name,
+      url,
+      icon: Array.from(name)[0].toUpperCase(),
+      color: COLORS[h % COLORS.length],
+      category: "other",
+      desktop: !!entry.desktop,
+      custom: true,
+    };
+  }
+
+  async function load() {
+    const r = await chrome.storage.local.get([CUSTOM_KEY, HIDDEN_KEY]);
+    const custom = (Array.isArray(r[CUSTOM_KEY]) ? r[CUSTOM_KEY] : []).map(make).filter(Boolean);
+    const hidden = (Array.isArray(r[HIDDEN_KEY]) ? r[HIDDEN_KEY] : []).filter((n) => typeof n === "string");
+    return { custom, hidden };
+  }
+
+  return { CUSTOM_KEY, HIDDEN_KEY, MAX_NAME, host, parseUrl, cleanName, make, load };
+})();

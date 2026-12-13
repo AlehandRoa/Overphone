@@ -11,15 +11,38 @@ const APPS = (globalThis.TELEFON_APPS || []).filter((a) => !a.local);
 const APP_DOMAINS = [...new Set(APPS.map((a) => baseDomain(a.url)))];
 // Masaüstü kimliğiyle açılan uygulamalar (apps.js'te desktop: true, ör. WhatsApp Web)
 const DESKTOP_DOMAINS = [...new Set(APPS.filter((a) => a.desktop).map((a) => baseDomain(a.url)))];
-const MOBILE_DOMAINS = APP_DOMAINS.filter((d) => !DESKTOP_DOMAINS.includes(d));
 // Uygulamaların giriş için yönlendirdiği siteler ("Facebook / Apple ile giriş"). Google, YouTube,
 // Instagram, X… zaten uygulama alan adı. Girişte takılan başka bir site olursa buraya ekle.
 const LOGIN_DOMAINS = ["facebook.com", "apple.com"];
-// Telefonun iframe'inde başlıkları kaldırılabilecek alan adları. Sekmedeki öteki iframe'ler
-// (sayfanın kendi gömdüğü banka, ödeme, hesap sayfaları) asla etkilenmez: yoksa telefon
-// açıkken kötü niyetli bir sayfa onları görünmez çerçeveye alıp tıklama tuzağı kurabilirdi.
-const FRAME_DOMAINS = [...new Set([...APP_DOMAINS, ...LOGIN_DOMAINS])];
 const PHONE_FILES = ["i18n.js", "apps.js", "content/home.js", "content/phone.js"];
+
+// Sites the user added in Settings → Apps (apps.js → OverphoneUserApps). Their exact host names
+// join the lists above whenever the rules are rebuilt; the same per-tab limits apply to them.
+let userHosts = { all: [], desktop: [] };
+async function loadUserApps() {
+  try {
+    const U = globalThis.OverphoneUserApps;
+    const { custom } = await U.load();
+    userHosts = {
+      all: [...new Set(custom.map((a) => U.host(a.url)))],
+      desktop: [...new Set(custom.filter((a) => a.desktop).map((a) => U.host(a.url)))],
+    };
+  } catch (err) {
+    console.warn("Overphone: could not read the added apps:", err?.message || err);
+  }
+}
+// frame: domains whose frames may lose their frame headers inside the phone. Other frames in the tab
+// (the page's own bank, payment or account frames) are never touched; otherwise a malicious page
+// could load them in an invisible frame while the phone is open and set up a clickjacking trap.
+function ruleDomains() {
+  const app = [...new Set([...APP_DOMAINS, ...userHosts.all])];
+  const desktop = [...new Set([...DESKTOP_DOMAINS, ...userHosts.desktop])];
+  return { app, desktop, mobile: app.filter((d) => !desktop.includes(d)), frame: [...new Set([...app, ...LOGIN_DOMAINS])] };
+}
+// The app list changed in Settings: rebuild the rules for the phones that are open
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && globalThis.OverphoneUserApps?.CUSTOM_KEY in changes) updateState(() => {});
+});
 const COOKIE_DOMAINS = [...new Set(APPS.filter((a) => a.shareCookies).map((a) => baseDomain(a.url)))];
 
 // --- Telefon durumu ----------------------------------------------------------
@@ -148,6 +171,7 @@ const EMBED_REGEX =
   "accounts\\.google\\.com/gsi/|instagram\\.com/.*/embed)";
 
 function buildRules(tabIds, pip, withFetchDest = true) {
+  const D = ruleDomains();
   const frameAction = {
     type: "modifyHeaders",
     responseHeaders: [
@@ -163,7 +187,7 @@ function buildRules(tabIds, pip, withFetchDest = true) {
     rules.push({
       id: RULE_FRAME_APPS,
       priority: 1,
-      condition: { resourceTypes: ["sub_frame"], requestDomains: APP_DOMAINS },
+      condition: { resourceTypes: ["sub_frame"], requestDomains: D.app },
       action: frameAction,
     });
   }
@@ -173,7 +197,7 @@ function buildRules(tabIds, pip, withFetchDest = true) {
         // Telefonun bulunduğu sekmelerde yalnızca uygulama (ve giriş) alan adlarının iframe'leri
         id: RULE_FRAME,
         priority: 1,
-        condition: { resourceTypes: ["sub_frame"], requestDomains: FRAME_DOMAINS, tabIds: ids },
+        condition: { resourceTypes: ["sub_frame"], requestDomains: D.frame, tabIds: ids },
         action: frameAction,
       },
       {
@@ -183,19 +207,19 @@ function buildRules(tabIds, pip, withFetchDest = true) {
         priority: 1,
         condition: {
           resourceTypes: ["xmlhttprequest", "websocket", "media", "other"],
-          initiatorDomains: MOBILE_DOMAINS,
+          initiatorDomains: D.mobile,
           tabIds: ids,
         },
         action: { type: "modifyHeaders", requestHeaders: MOBILE_HEADERS() },
       }
     );
   }
-  if (rules.length && DESKTOP_DOMAINS.length) {
+  if (rules.length && D.desktop.length) {
     // Masaüstü uygulamalarının iframe'i gerçek tarayıcı kimliğiyle açılır (mobil kimliği ezer).
     rules.push({
       id: RULE_DESKTOP_UA,
       priority: 2,
-      condition: { resourceTypes: ["sub_frame"], requestDomains: DESKTOP_DOMAINS },
+      condition: { resourceTypes: ["sub_frame"], requestDomains: D.desktop },
       action: {
         type: "modifyHeaders",
         requestHeaders: [
@@ -218,6 +242,7 @@ function buildRules(tabIds, pip, withFetchDest = true) {
 }
 
 async function setRules(tabIds, pip) {
+  await loadUserApps();
   const update = (withFetchDest) =>
     chrome.declarativeNetRequest.updateSessionRules({
       removeRuleIds: ALL_RULE_IDS,

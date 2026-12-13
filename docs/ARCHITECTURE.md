@@ -10,7 +10,7 @@ and why they are designed this way.
        │
        ▼
  background.js (service worker)
-   ├─ loads apps.js and derives the domain lists
+   ├─ loads apps.js and derives the domain lists (+ websites added in Settings → Apps)
    ├─ injects i18n.js + apps.js + home.js + phone.js into the active tab
    ├─ manages declarativeNetRequest session rules
    └─ moves the phone between tabs (release / receive)
@@ -76,8 +76,10 @@ The extension uses powerful permissions, so every rule is kept as narrow as poss
 
 - **Tab scope:** network rules apply only in tabs where the phone is open; `phone.js` reports its state to
   `background.js`.
-- **Domain scope:** rules apply only to **sub-frame** requests for the domains in `apps.js` and the sign-in
-  sites (`LOGIN_DOMAINS`). Iframes embedded by the page itself are never touched.
+- **Domain scope:** rules apply only to **sub-frame** requests for the domains in `apps.js`, the websites the
+  user added in Settings → Apps (stored in `chrome.storage.local`; only http(s), exact host name, never a whole
+  parent domain such as `co.uk`) and the sign-in sites (`LOGIN_DOMAINS`). Iframes embedded by the page itself
+  are never touched.
 - **Shell isolation:** an app iframe first opens the extension's `shell.html`. The phone and the shell talk over
   a `MessageChannel` set up with a random `#t=` key in the URL, so the host page can neither read the site's
   messages nor send it commands. (`USE_SHELL = false` at the top of `phone.js` switches back to the old direct

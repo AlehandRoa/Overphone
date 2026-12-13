@@ -106,8 +106,12 @@ To change the shortcut, open `chrome://extensions/shortcuts` (`edge://extensions
 
 ## Adding or editing apps
 
-The whole app list lives in a single file: [`apps.js`](apps.js). Add an object to the list and reload the
-extension:
+**From the phone:** open **Settings → Apps**. Turn an app off to take it off the phone, or add any website
+under **Add a website** (name + address, optionally as a desktop site). To reorder, touch and hold the Home
+Screen and drag the icons.
+
+**In code:** the built-in app list lives in a single file: [`apps.js`](apps.js). Add an object to the list
+and reload the extension:
 
 ```js
 {
@@ -164,7 +168,8 @@ Overphone **collects no data and sends nothing to any server.** Settings are sto
 | `<all_urls>` | Allow the phone to open on any page |
 
 Network rules apply only in tabs where the phone is open, and only to iframe requests for the domains in
-`apps.js`; iframes embedded by the page itself are never touched. See the security model in
+`apps.js` and the websites you add in Settings → Apps (their exact host name, never a whole parent domain);
+iframes embedded by the page itself are never touched. See the security model in
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#security-model) and [SECURITY.md](SECURITY.md).
 
 ## Known limitations

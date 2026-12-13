@@ -441,7 +441,9 @@
   const spotlightResults = $(".spotlight-results");
   const spotlightEmpty = $(".spotlight-empty");
   const iconOf = new Map(); // uygulama → ana ekrandaki simgesi (açılış animasyonu buradan başlar)
-  const apps = Array.isArray(globalThis.TELEFON_APPS) ? globalThis.TELEFON_APPS : [];
+  const builtinApps = Array.isArray(globalThis.TELEFON_APPS) ? globalThis.TELEFON_APPS : [];
+  // apps.js minus the apps the user hid, plus the sites they added (Settings → Apps)
+  let apps = builtinApps;
   const DOCK_SIZE = 4; // ilk dört uygulama Dock'ta (iPhone'daki gibi, adsız)
 
   // --- Ana ekran düzeni, uygulama çekmecesi, düzenleme modu --------------------
@@ -451,8 +453,20 @@
   // simgeleri sallar, üstlerindeki × ana ekrandan kaldırır (uygulama çekmecede kalır).
   // apps.js'e sonradan eklenen uygulamalar kendiliğinden ana ekrana gelir.
   const HOME_KEY = "telefonHome";
-  const allApps = [...apps, SETTINGS_APP];
-  const byName = new Map(allApps.map((a) => [a.name, a]));
+  let allApps = [...apps, SETTINGS_APP];
+  let byName = new Map(allApps.map((a) => [a.name, a]));
+
+  async function loadAppList() {
+    let custom = [];
+    let hidden = [];
+    try {
+      ({ custom, hidden } = await globalThis.OverphoneUserApps.load());
+    } catch {}
+    const taken = new Set([...builtinApps.map((a) => a.name), SETTINGS_APP.name]);
+    apps = [...builtinApps.filter((a) => !hidden.includes(a.name)), ...custom.filter((a) => !taken.has(a.name))];
+    allApps = [...apps, SETTINGS_APP];
+    byName = new Map(allApps.map((a) => [a.name, a]));
+  }
   let homeLayout = defaultLayout();
   let editing = false;
   let page = 0; // 0: ana ekran, 1: tüm uygulamalar
@@ -469,6 +483,7 @@
   }
 
   async function loadHome() {
+    await loadAppList();
     let saved = null;
     try {
       saved = (await chrome.storage.local.get(HOME_KEY))[HOME_KEY];
@@ -1200,7 +1215,13 @@
 
   renderHome();
   setPage(0, { instant: true });
-  loadHome();
+  let homeReady = loadHome();
+  // Settings → Apps (here or in another tab) changed the list: rebuild the Home Screen and Library.
+  // Apps that are gone drop out of the saved layout; un-hidden and new ones land on the Home Screen.
+  chrome.storage.onChanged.addListener((changes, area) => {
+    const U = globalThis.OverphoneUserApps;
+    if (area === "local" && U && (U.CUSTOM_KEY in changes || U.HIDDEN_KEY in changes)) homeReady = loadHome();
+  });
 
   // --- Ada ------------------------------------------------------------------
   // Normalde küçük siyah hap. Uygulama açılırken adını ve yüklenmeyi, medya çalarken
@@ -3350,6 +3371,7 @@
     }
     if (!open) await show({ instant: !!h?.carried });
     if (!h) return;
+    await homeReady; // added apps are read from storage
     const app = apps.find((a) => a.name === h.app);
     const md = h.media;
     pendingMedia =
