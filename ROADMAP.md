@@ -55,19 +55,8 @@ Status: ✅ done · 🚧 in progress · 📋 planned · 💡 idea
 - ✅ Automated packaging (release `.zip` from GitHub Actions)
 - ✅ New bundled games: 2048, Sudoku
 - ✅ New bundled tools: Calculator, Notes, Clock (stopwatch, timer, focus)
-
-## v1.1 – More apps 📋
-Tie the bundled apps into the phone, and add a few more (all offline, inside the extension).
-- 📋 Timer and focus countdown on the Dynamic Island, like a Live Activity (also while using another app)
-- 📋 Spotlight math: type `12*7` to see the result without opening Calculator
-- 📋 World Clock tab in Clock (pick cities), plus a world clock widget
-- 📋 Unit converter (length, weight, temperature, …; currencies with a rate you enter)
-- 📋 Screen light in Control Center (turns the screen white, like a flashlight)
-- 📋 Quick clip: save selected text from the page as a note, open links in a phone app
-- 📋 Snake: swipe to turn, wider field in landscape
-- 📋 Word game (original name): a daily puzzle with English and Turkish word lists
-- 📋 Memory: match pairs of app icons
-- 📋 One-tap arcade game with original artwork, played in landscape
+- 📋 Timer and focus countdown on the Dynamic Island while it runs (also while using another app)
+- 📋 Check Notes, Clock, 2048 and Sudoku inside the phone, including the back gesture in Notes
 
 ## Ideas 💡
 - 💡 Notification center (unread counts from open tabs)
