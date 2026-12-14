@@ -1779,6 +1779,24 @@ button {
 .island.toast .island-icon,
 .island.menu-open .island-icon { transform: none; }
 
+/* Countdown (Clock app's timer / focus session): Clock icon on the left, time on the right in orange
+   (green during a break); it wins over the sound bars in the small Island */
+.island-count {
+  display: none;
+  margin-left: auto;
+  padding-right: 3px;
+  color: #ff9f0a;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.2px;
+}
+.island.count-break .island-count { color: #30d158; }
+.island.count:not(.menu-open):not(.toast):not(.loading) { width: calc(var(--phone-w) * 0.31 + 14px); }
+.island.count .island-count { display: block; opacity: 1; }
+.island.count .island-icon { opacity: 1; transform: none; }
+.island.count .island-eq,
+.island.count .island-text { display: none; }
+
 .island.toast {
   width: calc(var(--phone-w) * 0.62);
   height: 32px;

@@ -1395,6 +1395,12 @@
     const fromBg = !!src && src.frame !== frame;
     if (island.menu && !med) island.menu = false; // the Island opens only when there is media
     const toast = !!island.toastTimer && !island.menu;
+    // A running timer / focus session (Clock app) takes the small Island: icon + countdown
+    const cd = clockState ? countdown() : null;
+    const showCount = !!cd && !island.loading && !island.menu && !toast;
+    c.toggle("count", showCount);
+    c.toggle("count-break", showCount && cd.kind === "pm" && cd.phase !== "focus");
+    if (showCount) islandCountEl.textContent = countText(cd.end);
     c.toggle("loading", island.loading);
     c.toggle("media", !!med);
     c.toggle("paused", !!med && !med.playing);
@@ -1405,7 +1411,13 @@
     phone.classList.toggle("island-big", toast || island.menu); // fade the clock / icons
     // Icon: the app being opened; with media, the media's app
     const note = toast ? island.note : null;
-    const iconApp = note ? note.app : toast || island.loading || !src ? currentApp : src.app;
+    const iconApp = showCount
+      ? clockApp()
+      : note
+      ? note.app
+      : toast || island.loading || !src
+      ? currentApp
+      : src.app;
     if (iconApp) paintIcon(islandIconEl, iconApp);
     else paintIcon(islandIconEl, inSettings ? SETTINGS_APP : { name: "T", icon: "◉", color: "#2a2c33" });
     islandTextEl.textContent = island.menu
@@ -1455,6 +1467,12 @@
       setMenu(false);
       return openApp(src.app);
     }
+    // A countdown with nothing playing: the Island opens the Clock app
+    if (!island.menu && !src && islandEl.classList.contains("count")) {
+      if (phone.classList.contains("locked")) return; // not past the lock screen
+      const app = clockApp();
+      return app && openApp(app);
+    }
     if (!island.menu && !src) return; // with nothing playing the Island doesn't open (quick actions are in Control Center)
     setMenu(!island.menu);
   });
@@ -1462,6 +1480,107 @@
   $(".island-kill").addEventListener("click", () => {
     killBg();
     setMenu(false);
+  });
+
+  // --- Island countdown (Clock app's timer and focus sessions) -----------------------------
+  // The Clock app keeps its state as timestamps in chrome.storage.local, so the phone can show the
+  // countdown while another app is open (or the Clock app is closed). When time runs out and the Clock
+  // app isn't open to ring itself, the phone finishes the step the same way the app would and chimes.
+  const CLOCK_KEY = "telefonClock";
+  const POMO = { focus: 25 * 60e3, short: 5 * 60e3, long: 15 * 60e3 };
+  // var: renderIsland can run before this point while the phone is being set up
+  var clockState = null;
+  var countTimer = null;
+  var expiryTimer = null;
+  var islandCountEl = document.createElement("span");
+  islandCountEl.className = "island-count";
+  islandIconEl.after(islandCountEl);
+  const clockApp = () => apps.find((a) => a.name === "Clock" && a.local) || null;
+
+  // The countdown that ends first; none while the Clock app itself is on screen
+  function countdown() {
+    const s = clockState;
+    if (!s || (!open && !minimized)) return null;
+    const app = clockApp();
+    if (!app || (currentApp === app && phone.classList.contains("in-app") && !switcher)) return null;
+    const list = [];
+    if (s.tm?.running && Number.isFinite(s.tm.end)) list.push({ kind: "tm", end: s.tm.end });
+    if (s.pm?.running && Number.isFinite(s.pm.end)) list.push({ kind: "pm", end: s.pm.end, phase: s.pm.phase });
+    list.sort((a, b) => a.end - b.end);
+    return list[0] || null;
+  }
+  function countText(end) {
+    const sec = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+    const h = Math.floor(sec / 3600);
+    const mm = Math.floor(sec / 60) % 60;
+    const ss = String(sec % 60).padStart(2, "0");
+    return h ? `${h}:${String(mm).padStart(2, "0")}:${ss}` : `${mm}:${ss}`;
+  }
+  function chime() {
+    try {
+      audioCtx ??= new AudioContext();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const t0 = audioCtx.currentTime + 0.01;
+      for (const [f, at, len] of [[880, 0, 0.35], [1109, 0.15, 0.35], [1319, 0.3, 0.6], [880, 1, 0.35], [1109, 1.15, 0.35], [1319, 1.3, 0.6]]) {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.frequency.value = f;
+        g.gain.setValueAtTime(0, t0 + at);
+        g.gain.linearRampToValueAtTime(0.18, t0 + at + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + at + len);
+        o.connect(g).connect(audioCtx.destination);
+        o.start(t0 + at);
+        o.stop(t0 + at + len + 0.05);
+      }
+    } catch {}
+  }
+  // Time ran out: give the Clock app (if open, it ticks every 50 ms) a moment to ring itself first
+  function onExpired() {
+    if (expiryTimer) return;
+    expiryTimer = setTimeout(async () => {
+      expiryTimer = null;
+      const s = (await chrome.storage.local.get(CLOCK_KEY))[CLOCK_KEY];
+      if (!s || (!open && !minimized)) return;
+      const now = Date.now();
+      let text = null;
+      if (s.tm?.running && s.tm.end <= now) {
+        Object.assign(s.tm, { running: false, left: 0, total: 0 });
+        text = t("clock.timerDone");
+      }
+      if (s.pm?.running && s.pm.end <= now && POMO[s.pm.phase]) {
+        const was = s.pm.phase;
+        if (was === "focus") {
+          s.pm.done = (s.pm.done || 0) + 1;
+          s.pm.phase = s.pm.done % 4 === 0 ? "long" : "short";
+        } else s.pm.phase = "focus";
+        Object.assign(s.pm, { running: false, left: POMO[s.pm.phase] });
+        text ??= t(was === "focus" ? "clock.focusDone" : "clock.breakDone");
+      }
+      if (!text) return; // the Clock app already handled it
+      await chrome.storage.local.set({ [CLOCK_KEY]: s });
+      chime();
+      islandToast(4000, { text, app: clockApp() });
+    }, 1500);
+  }
+  function syncCount() {
+    const cd = countdown();
+    if (cd && cd.end <= Date.now()) onExpired();
+    const want = !!cd;
+    if (want && !countTimer) countTimer = setInterval(syncCount, 1000);
+    if (!want && countTimer) {
+      clearInterval(countTimer);
+      countTimer = null;
+    }
+    renderIsland();
+  }
+  chrome.storage.local.get(CLOCK_KEY).then((r) => {
+    clockState = r[CLOCK_KEY] || null;
+    syncCount();
+  });
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== "local" || !(CLOCK_KEY in changes)) return;
+    clockState = changes[CLOCK_KEY].newValue || null;
+    syncCount();
   });
 
   // "Now playing" card (when the Island opens with media): artwork, track, progress, large buttons.

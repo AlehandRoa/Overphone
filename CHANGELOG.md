@@ -21,6 +21,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   highlighted row / column / box and matching numbers, mistakes counter, hints, undo, keyboard play,
   side-by-side layout in landscape; the game in progress is saved
 - Privacy policy (`PRIVACY.md`): what is stored locally and why each permission is needed
+- Dynamic Island countdown: a running timer or focus session shows on the Island (orange, green during
+  a break) while another app is open or the Clock app is closed; tap it to open Clock. When time runs
+  out and Clock isn't open, the phone finishes the step itself, chimes and shows a short note
 
 ### Changed
 - Code comments are now in English throughout
