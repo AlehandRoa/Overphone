@@ -10,7 +10,7 @@ for the same things). Not part of the extension package.
 | Description | [`listing/en.md`](listing/en.md) (default), plus [`tr`](listing/tr.md), [`de`](listing/de.md), [`es`](listing/es.md) as localized listings |
 | Category | Make Chrome Yours → Functionality & UI |
 | Language | English (the extension also ships Türkçe, Deutsch, Español) |
-| Store icon (128×128) | `icons/icon128.png` |
+| Store icon (128×128) | `images/store-icon-128.png` (96×96 artwork with 16 px transparent padding, as the store guidelines ask) |
 | Screenshots (1280×800) | `images/screenshot-1-home.png` … `screenshot-5-library.png`, in this order |
 | Small promo tile (440×280) | `images/promo-small-440x280.png` |
 | Marquee promo tile (1400×560) | `images/promo-marquee-1400x560.png` (optional) |
