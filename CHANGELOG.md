@@ -9,7 +9,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 ### Added
 - Press and hold a playing video (Reels, Shorts, X, TikTok) to watch it at 2x; let go to return to
   normal speed. A "2x" badge shows while holding, and letting go doesn't pause the video. A short
-  tap still pauses / plays. Right click on a video mutes / unmutes it
+  tap still pauses / plays. Right click on a video pauses / plays it (on Instagram a tap
+  mutes, so this is how to stop a Reel)
 - Calculator: phone-style keys with operator precedence, digit grouping and keyboard input; turn the
   phone to landscape for scientific keys (sin, cos, tan in degrees, ln, log, powers, roots, x!)
 - Notes: a list of notes with search and highlighted matches, slide-in editor, checklist lines (☐ / ☑,

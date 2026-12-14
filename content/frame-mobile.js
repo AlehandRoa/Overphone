@@ -529,7 +529,8 @@
     stopHold();
   });
 
-  // Right click on a video = mute / unmute (instead of the browser menu)
+  // Right click on a video = pause / play (instead of the browser menu). On Instagram a tap
+  // mutes, so this is the quick way to stop a Reel there.
   window.addEventListener(
     "contextmenu",
     (e) => {
@@ -538,9 +539,11 @@
       if (!v) return;
       e.preventDefault();
       e.stopPropagation();
-      v.muted = !v.muted;
-      if (!v.muted && v.volume === 0) v.volume = 1;
-      const b = holdBadge(v, v.muted ? "🔇" : "🔊");
+      stopHold();
+      const play = v.paused || v.ended;
+      if (play) v.play().catch(() => {});
+      else v.pause();
+      const b = holdBadge(v, play ? "▶" : "❚❚");
       setTimeout(() => b.remove(), 900);
     },
     true
