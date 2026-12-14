@@ -51,8 +51,7 @@ To make this work, Overphone uses these permissions:
 - **storage**: saves the settings listed above.
 
 The bundled games and tools (Solitaire, Minesweeper, 2048, Sudoku, Calculator, Notes, Clock) run entirely
-inside the extension and don't load anything from
-the internet.
+inside the extension and don't load anything from the internet.
 
 ## Changes
 
