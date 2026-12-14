@@ -48,7 +48,7 @@ Status: ✅ done · 🚧 in progress · 📋 planned · 💡 idea
 - ✅ More interface languages: German and Spanish (more welcome as community translations)
 
 ## v1.0 – Release 📋
-- 📋 Extension icons and store screenshots
+- ✅ Extension icons and store screenshots ([store/](store/))
 - ✅ English code comments throughout
 - ✅ Privacy policy page ([PRIVACY.md](PRIVACY.md))
 - 📋 Chrome Web Store and Microsoft Edge Add-ons release

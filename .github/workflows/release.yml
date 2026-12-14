@@ -32,11 +32,16 @@ jobs:
           files = subprocess.check_output(["git", "ls-files", "manifest.json", "apps.js", "i18n.js",
               "background.js", "_locales", "content", "games", "icons", "wallpapers", "LICENSE",
               "README.md"], text=True).split()
-          name = f"Overphone-v{os.environ['VERSION']}.zip"
-          with zipfile.ZipFile(name, "w", zipfile.ZIP_DEFLATED) as z:
+          v = os.environ["VERSION"]
+          # For people: everything inside an Overphone/ folder, ready for Load unpacked.
+          with zipfile.ZipFile(f"Overphone-v{v}.zip", "w", zipfile.ZIP_DEFLATED) as z:
               for f in files:
                   z.write(f, "Overphone/" + f)
-          print(name, len(files), "files")
+          # For the Chrome Web Store / Edge Add-ons: manifest.json at the root of the zip.
+          with zipfile.ZipFile(f"Overphone-v{v}-store.zip", "w", zipfile.ZIP_DEFLATED) as z:
+              for f in files:
+                  z.write(f, f)
+          print(v, len(files), "files")
           PY
 
       - name: Release notes from CHANGELOG
@@ -46,7 +51,7 @@ jobs:
             on && /^## \[/ { exit }
             on { print }
           ' CHANGELOG.md > notes.md
-          printf '\n**Install:** download `Overphone-v%s.zip`, extract it, then load the `Overphone` folder with **Load unpacked** on `edge://extensions` or `chrome://extensions` (Developer mode on).\n' "$VERSION" >> notes.md
+          printf '\n**Install:** download `Overphone-v%s.zip` (not the `-store` zip, which is for the extension stores), extract it, then load the `Overphone` folder with **Load unpacked** on `edge://extensions` or `chrome://extensions` (Developer mode on).\n' "$VERSION" >> notes.md
           cat notes.md
 
       - name: Create or update the release
@@ -54,8 +59,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" "Overphone-v$VERSION.zip" --clobber
+            gh release upload "$GITHUB_REF_NAME" "Overphone-v$VERSION.zip" "Overphone-v$VERSION-store.zip" --clobber
           else
-            gh release create "$GITHUB_REF_NAME" "Overphone-v$VERSION.zip" \
+            gh release create "$GITHUB_REF_NAME" "Overphone-v$VERSION.zip" "Overphone-v$VERSION-store.zip" \
               --title "Overphone $VERSION" --notes-file notes.md
           fi

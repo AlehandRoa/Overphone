@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-14
+
 ### Added
 - Press and hold a playing video (Reels, Shorts, X, TikTok) to watch it at 2x; let go to return to
   normal speed. A "2x" badge shows while holding, and letting go doesn't pause the video. A short
@@ -25,6 +27,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   highlighted row / column / box and matching numbers, mistakes counter, hints, undo, keyboard play,
   side-by-side layout in landscape; the game in progress is saved
 - Privacy policy (`PRIVACY.md`): what is stored locally and why each permission is needed
+- Store listing kit (`store/`): screenshots, promo tiles, descriptions in four languages and the
+  answers for the store's privacy tab
 - Dynamic Island countdown: a running timer or focus session shows on the Island (orange, green during
   a break) while another app is open or the Clock app is closed; tap it to open Clock. When time runs
   out and Clock isn't open, the phone finishes the step itself, chimes and shows a short note
@@ -32,7 +36,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 ### Changed
 - Code comments are now in English throughout
 - Pushing a version tag builds the installable zip and attaches it to the GitHub release
-  (`.github/workflows/release.yml`)
+  (`.github/workflows/release.yml`), plus a `-store.zip` with `manifest.json` at its root for the
+  extension stores
 
 ## [0.5.0] - 2026-12-14
 

@@ -60,4 +60,5 @@ If this policy changes, the new version will be published in this file, with its
 
 ## Contact
 
-Questions? Open an issue at [github.com/AlehandRoa/Overphone/issues](https://github.com/AlehandRoa/Overphone/issues).
+Questions? Open an issue at [github.com/AlehandRoa/Overphone/issues](https://github.com/AlehandRoa/Overphone/issues)
+or write to info@sylvia.digital.
