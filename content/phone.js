@@ -3462,6 +3462,7 @@
   async function show({ instant = false } = {}) {
     open = true;
     setMinimized(false);
+    syncCount(); // a timer may have started while the phone was closed or in another tab
     sendToFrame("media-resume");
     host.style.display = "";
     await ensureSettings();
@@ -3496,6 +3497,7 @@
     if (iconDrag) finishIconDrag();
     open = false;
     if (minimize) setMinimized(true);
+    syncCount(); // stop the countdown ticking while the phone is hidden
     report(minimize ? {} : byUser ? { userHide: true } : {});
     clearInterval(clockTimer);
     clearTimeout(glassTimer);

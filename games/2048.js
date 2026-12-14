@@ -20,7 +20,20 @@
   let won = false; // 2048 reached (the card was shown)
   let prev = null; // state before the last move, for undo
   let nextId = 1;
-  let busy = false;
+  // The last move's finishing step (remove merged tiles, spawn a new one), run after the slide.
+  // A new swipe during the slide runs it at once instead of being dropped.
+  let pending = null; // { timer, fn }
+  function settle() {
+    if (!pending) return;
+    clearTimeout(pending.timer);
+    const fn = pending.fn;
+    pending = null;
+    fn();
+  }
+  function cancelPending() {
+    if (pending) clearTimeout(pending.timer);
+    pending = null;
+  }
 
   for (let r = 0; r < N; r++)
     for (let c = 0; c < N; c++) {
@@ -79,6 +92,7 @@
   }
 
   function newGame() {
+    cancelPending();
     for (const x of tiles) x.el.remove();
     tiles = [];
     score = 0;
@@ -93,7 +107,8 @@
 
   // dir: [dr, dc]. Each line is walked from the side the tiles move toward.
   function move(dr, dc) {
-    if (busy || endEl.classList.contains("shown")) return;
+    settle();
+    if (endEl.classList.contains("shown")) return;
     const before = snapshot();
     const at = (r, c) => tiles.find((x) => x.r === r && x.c === c && !x.gone);
     let moved = false;
@@ -138,10 +153,9 @@
       }
     if (!moved) return;
     prev = before;
-    busy = true;
     score += gained;
     renderScore();
-    setTimeout(() => {
+    const finish = () => {
       for (const x of tiles.filter((x) => x.gone)) x.el.remove();
       tiles = tiles.filter((x) => !x.gone);
       for (const x of mergedInto) {
@@ -151,10 +165,10 @@
       }
       for (const x of tiles) if (!mergedInto.has(x)) x.el.classList.remove("new", "merged");
       spawn();
-      busy = false;
       save();
       check();
-    }, 120);
+    };
+    pending = { timer: setTimeout(settle, 120), fn: finish };
   }
 
   function canMove() {
@@ -204,7 +218,8 @@
   document.getElementById("again").onclick = newGame;
   document.getElementById("keep").onclick = () => endEl.classList.remove("shown", "won");
   document.getElementById("undo").onclick = () => {
-    if (!prev || busy) return;
+    settle();
+    if (!prev) return;
     restore(prev);
     prev = null;
     endEl.classList.remove("shown", "won");
