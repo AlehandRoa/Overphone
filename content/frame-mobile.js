@@ -339,6 +339,101 @@
     { passive: false }
   );
 
+  // --- 3c) Press and hold a video = 2x speed ------------------------------------------
+  // Like the TikTok / YouTube apps: holding the mouse button on a playing video (Reels, Shorts,
+  // X videos, TikTok) plays it at 2x; letting go returns to the old speed. The click that follows
+  // the release is swallowed so the video doesn't pause. Moving the mouse cancels it (that's a swipe).
+  const HOLD_MS = 450;
+  const FAST_RATE = 2;
+  let hold = null;
+
+  // The visible video under the point (sites lay buttons and overlays above the video)
+  function videoAt(x, y) {
+    let best = null;
+    let bestArea = 0;
+    for (const v of document.querySelectorAll("video")) {
+      const r = v.getBoundingClientRect();
+      if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
+      const area = r.width * r.height;
+      if (area > bestArea) (best = v), (bestArea = area);
+    }
+    return best;
+  }
+
+  function holdBadge(v) {
+    const r = v.getBoundingClientRect();
+    const b = document.createElement("div");
+    b.textContent = "2x ▶▶";
+    b.style.cssText =
+      "position:fixed;z-index:2147483647;pointer-events:none;transform:translateX(-50%);" +
+      `left:${Math.round(r.left + r.width / 2)}px;top:${Math.round(Math.max(r.top, 0) + 56)}px;` +
+      "padding:5px 12px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;" +
+      "font:600 13px/1.2 system-ui,sans-serif;letter-spacing:.3px;" +
+      "backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);";
+    document.documentElement.appendChild(b);
+    return b;
+  }
+
+  function stopHold() {
+    if (!hold) return;
+    const h = hold;
+    hold = null;
+    clearTimeout(h.timer);
+    if (!h.active) return;
+    const v = h.video;
+    v.removeEventListener("ratechange", h.keepRate);
+    v.removeEventListener("pause", h.keepPlaying);
+    h.badge.remove();
+    try {
+      v.playbackRate = h.rate;
+    } catch {}
+    // The release would count as a tap on the video (pause): swallow that click
+    const blockClick = (ev) => {
+      ev.stopPropagation();
+      ev.preventDefault();
+    };
+    window.addEventListener("click", blockClick, { capture: true, once: true });
+    setTimeout(() => window.removeEventListener("click", blockClick, true), 0);
+  }
+
+  window.addEventListener(
+    "mousedown",
+    (e) => {
+      stopHold();
+      if (e.button !== 0 || isEditable(e.target)) return;
+      const video = videoAt(e.clientX, e.clientY);
+      if (!video || video.paused || video.ended) return;
+      const h = { video, x: e.clientX, y: e.clientY, active: false };
+      h.timer = setTimeout(() => {
+        if (hold !== h || !video.isConnected) return;
+        h.active = true;
+        h.rate = video.playbackRate || 1;
+        // Some sites pause or reset the speed on a long touch (Instagram): keep it going
+        h.keepRate = () => {
+          if (video.playbackRate !== FAST_RATE) video.playbackRate = FAST_RATE;
+        };
+        h.keepPlaying = () => video.play().catch(() => {});
+        video.addEventListener("ratechange", h.keepRate);
+        video.addEventListener("pause", h.keepPlaying);
+        video.playbackRate = FAST_RATE;
+        if (video.paused) h.keepPlaying();
+        h.badge = holdBadge(video);
+      }, HOLD_MS);
+      hold = h;
+    },
+    true
+  );
+  window.addEventListener(
+    "mousemove",
+    (e) => {
+      if (!hold || hold.active) return;
+      if (!(e.buttons & 1) || Math.hypot(e.clientX - hold.x, e.clientY - hold.y) >= DRAG_START) stopHold();
+    },
+    true
+  );
+  window.addEventListener("mouseup", stopHold, true);
+  window.addEventListener("blur", stopHold);
+
   // --- 4) Keep the phone informed -------------------------------------------------------------------
   // For the back button to work, the phone counts how many steps were taken inside the iframe:
   // each new page load and each of the site's own "pushState" navigations is a step.
