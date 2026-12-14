@@ -203,7 +203,7 @@
     "mousedown",
     (e) => {
       if (DESKTOP && !DRAG_ON_DESKTOP) return;
-      if (e.button !== 0 || isEditable(e.target)) return;
+      if (replaying || e.button !== 0 || isEditable(e.target)) return;
       d = {
         target: e.target,
         x0: e.clientX,
@@ -380,29 +380,66 @@
     return v && !v.paused && !v.ended ? v : null;
   }
 
-  // The site never sees the press itself (pointerdown / mousedown / up), only the click of a
-  // short tap: otherwise its own "hold = pause" (Instagram) fights the 2x and the video flickers.
-  let hidePress = false;
+  // The site doesn't see the press (pointerdown / mousedown) while it might still become a hold:
+  // otherwise its own "hold = pause" (Instagram) fights the 2x and the video flickers.
+  // If it turns out to be a short tap, the press is replayed at the release, right before the
+  // real pointerup / mouseup, so the site's tap (pause / play) works as before.
+  // After a hold or a drag the release stays hidden too.
+  let press = null;
+  let replaying = false; // our own replayed events: our listeners skip them
+
+  const isTap = () => press && !press.moved && !(hold && hold.active);
+
+  function replay(Ctor, type) {
+    const p = press;
+    replaying = true;
+    try {
+      p.target.dispatchEvent(
+        new Ctor(type, {
+          bubbles: true,
+          cancelable: true,
+          composed: true,
+          clientX: p.x,
+          clientY: p.y,
+          screenX: p.sx,
+          screenY: p.sy,
+          button: 0,
+          buttons: 1,
+          pointerId: p.pointerId,
+          pointerType: "mouse",
+          isPrimary: true,
+        })
+      );
+    } catch {}
+    replaying = false;
+  }
+
   window.addEventListener(
     "pointerdown",
     (e) => {
-      hidePress = e.pointerType === "mouse" && !!holdCandidate(e);
-      if (hidePress) e.stopImmediatePropagation();
+      if (replaying) return;
+      press =
+        e.pointerType === "mouse" && holdCandidate(e)
+          ? { target: e.target, x: e.clientX, y: e.clientY, sx: e.screenX, sy: e.screenY, pointerId: e.pointerId, moved: false }
+          : null;
+      if (press) e.stopImmediatePropagation();
     },
     true
   );
   window.addEventListener(
     "pointerup",
     (e) => {
-      if (hidePress && e.pointerType === "mouse") e.stopImmediatePropagation();
+      if (!press || e.pointerType !== "mouse") return;
+      if (isTap()) replay(PointerEvent, "pointerdown");
+      else e.stopImmediatePropagation();
     },
     true
   );
 
-  function holdBadge(v) {
+  function holdBadge(v, text = "2x ▶▶") {
     const r = v.getBoundingClientRect();
     const b = document.createElement("div");
-    b.textContent = "2x ▶▶";
+    b.textContent = text;
     b.style.cssText =
       "position:fixed;z-index:2147483647;pointer-events:none;transform:translateX(-50%);" +
       `left:${Math.round(r.left + r.width / 2)}px;top:${Math.round(Math.max(r.top, 0) + 56)}px;` +
@@ -438,10 +475,11 @@
   window.addEventListener(
     "mousedown",
     (e) => {
+      if (replaying) return;
       stopHold();
       const video = holdCandidate(e);
       if (!video) return;
-      if (hidePress) e.stopPropagation(); // part 3's listener on window already ran
+      if (press) e.stopPropagation(); // part 3's listener on window already ran
       const h = { video, x: e.clientX, y: e.clientY, active: false, replays: 0 };
       h.timer = setTimeout(() => {
         if (hold !== h || !video.isConnected) return;
@@ -468,6 +506,7 @@
   window.addEventListener(
     "mousemove",
     (e) => {
+      if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) >= DRAG_START) press.moved = true;
       if (!hold || hold.active) return;
       if (!(e.buttons & 1) || Math.hypot(e.clientX - hold.x, e.clientY - hold.y) >= DRAG_START) stopHold();
     },
@@ -476,15 +515,36 @@
   window.addEventListener(
     "mouseup",
     (e) => {
-      if (hidePress && e.button === 0) {
-        hidePress = false;
-        e.stopPropagation();
+      if (press && e.button === 0) {
+        if (isTap()) replay(MouseEvent, "mousedown");
+        else e.stopPropagation();
+        press = null;
       }
       stopHold();
     },
     true
   );
-  window.addEventListener("blur", stopHold);
+  window.addEventListener("blur", () => {
+    press = null;
+    stopHold();
+  });
+
+  // Right click on a video = mute / unmute (instead of the browser menu)
+  window.addEventListener(
+    "contextmenu",
+    (e) => {
+      if (!(e.target instanceof Element) || isEditable(e.target)) return;
+      const v = videoAt(e.clientX, e.clientY);
+      if (!v) return;
+      e.preventDefault();
+      e.stopPropagation();
+      v.muted = !v.muted;
+      if (!v.muted && v.volume === 0) v.volume = 1;
+      const b = holdBadge(v, v.muted ? "🔇" : "🔊");
+      setTimeout(() => b.remove(), 900);
+    },
+    true
+  );
 
   // --- 4) Keep the phone informed -------------------------------------------------------------------
   // For the back button to work, the phone counts how many steps were taken inside the iframe:
