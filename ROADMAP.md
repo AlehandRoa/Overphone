@@ -55,8 +55,8 @@ Status: ✅ done · 🚧 in progress · 📋 planned · 💡 idea
 - ✅ Automated packaging (release `.zip` from GitHub Actions)
 - ✅ New bundled games: 2048, Sudoku
 - ✅ New bundled tools: Calculator, Notes, Clock (stopwatch, timer, focus)
-- 📋 Timer and focus countdown on the Dynamic Island while it runs (also while using another app)
-- 📋 Check Notes, Clock, 2048 and Sudoku inside the phone, including the back gesture in Notes
+- ✅ Timer and focus countdown on the Dynamic Island while it runs (also while using another app)
+- ✅ Check Notes, Clock, 2048 and Sudoku inside the phone, including the back gesture in Notes
 
 ## Ideas 💡
 - 💡 Notification center (unread counts from open tabs)
