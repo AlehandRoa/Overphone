@@ -216,8 +216,11 @@
         snap: "",
         startTop: 0,
         startLeft: 0,
+        // On a playing video the touch waits: it may become a 2x hold (part 3c), and sites
+        // like Instagram pause the video on a long touch. A drag or a tap sends it later.
+        deferTouch: !!holdCandidate(e),
       };
-      d.siteHandles = fireTouch("touchstart", e.clientX, e.clientY);
+      if (!d.deferTouch) d.siteHandles = fireTouch("touchstart", e.clientX, e.clientY);
     },
     true
   );
@@ -227,6 +230,7 @@
     (e) => {
       if (!d) return;
       if (!(e.buttons & 1)) return endDrag(e);
+      if (hold && hold.active) return; // 2x hold: moving doesn't scroll
       d.x = e.clientX;
       d.y = e.clientY;
       const dx = d.x - d.x0;
@@ -235,6 +239,10 @@
       if (!d.dragging) {
         if (Math.hypot(dx, dy) < DRAG_START) return;
         d.dragging = true;
+        if (d.deferTouch) {
+          d.deferTouch = false;
+          d.siteHandles = fireTouch("touchstart", d.x0, d.y0);
+        }
         d.vertical = Math.abs(dy) >= Math.abs(dx);
         d.scroller = scrollableParent(d.target, d.vertical);
         d.startTop = d.scroller.scrollTop;
@@ -261,7 +269,11 @@
   function endDrag(e) {
     if (!d) return;
     const cur = d;
-    fireTouch("touchend", cur.x, cur.y);
+    // After a 2x hold the site gets no touch at all; a short tap on a video is sent now
+    if (!(cur.deferTouch && hold && hold.active)) {
+      if (cur.deferTouch) fireTouch("touchstart", cur.x0, cur.y0);
+      fireTouch("touchend", cur.x, cur.y);
+    }
     d = null;
     if (!cur.dragging) return;
 
@@ -360,6 +372,33 @@
     return best;
   }
 
+  // A press that may become a 2x hold: left button on a playing video, not on a slider / field
+  function holdCandidate(e) {
+    if (e.button !== 0 || !(e.target instanceof Element)) return null;
+    if (isEditable(e.target) || e.target.closest("input, progress, [role=slider]")) return null;
+    const v = videoAt(e.clientX, e.clientY);
+    return v && !v.paused && !v.ended ? v : null;
+  }
+
+  // The site never sees the press itself (pointerdown / mousedown / up), only the click of a
+  // short tap: otherwise its own "hold = pause" (Instagram) fights the 2x and the video flickers.
+  let hidePress = false;
+  window.addEventListener(
+    "pointerdown",
+    (e) => {
+      hidePress = e.pointerType === "mouse" && !!holdCandidate(e);
+      if (hidePress) e.stopImmediatePropagation();
+    },
+    true
+  );
+  window.addEventListener(
+    "pointerup",
+    (e) => {
+      if (hidePress && e.pointerType === "mouse") e.stopImmediatePropagation();
+    },
+    true
+  );
+
   function holdBadge(v) {
     const r = v.getBoundingClientRect();
     const b = document.createElement("div");
@@ -400,10 +439,10 @@
     "mousedown",
     (e) => {
       stopHold();
-      if (e.button !== 0 || isEditable(e.target)) return;
-      const video = videoAt(e.clientX, e.clientY);
-      if (!video || video.paused || video.ended) return;
-      const h = { video, x: e.clientX, y: e.clientY, active: false };
+      const video = holdCandidate(e);
+      if (!video) return;
+      if (hidePress) e.stopPropagation(); // part 3's listener on window already ran
+      const h = { video, x: e.clientX, y: e.clientY, active: false, replays: 0 };
       h.timer = setTimeout(() => {
         if (hold !== h || !video.isConnected) return;
         h.active = true;
@@ -412,7 +451,10 @@
         h.keepRate = () => {
           if (video.playbackRate !== FAST_RATE) video.playbackRate = FAST_RATE;
         };
-        h.keepPlaying = () => video.play().catch(() => {});
+        // ...but at most a few times, never a pause / play tug of war
+        h.keepPlaying = () => {
+          if (h.replays++ < 2) video.play().catch(() => {});
+        };
         video.addEventListener("ratechange", h.keepRate);
         video.addEventListener("pause", h.keepPlaying);
         video.playbackRate = FAST_RATE;
@@ -431,7 +473,17 @@
     },
     true
   );
-  window.addEventListener("mouseup", stopHold, true);
+  window.addEventListener(
+    "mouseup",
+    (e) => {
+      if (hidePress && e.button === 0) {
+        hidePress = false;
+        e.stopPropagation();
+      }
+      stopHold();
+    },
+    true
+  );
   window.addEventListener("blur", stopHold);
 
   // --- 4) Keep the phone informed -------------------------------------------------------------------
