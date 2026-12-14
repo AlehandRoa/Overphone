@@ -22,7 +22,8 @@ computer only**:
 | Settings (wallpaper, widgets, theme, language, size, sounds, glass mode, gestures) | So the phone looks the way you left it |
 | A wallpaper image you pick from your computer | Shown as the wallpaper; it never leaves your browser |
 | Home Screen layout, added websites and hidden apps | Your app list and order |
-| The Note widget's text | So your note is still there next time |
+| The Note widget's text and the notes in the Notes app | So your notes are still there next time |
+| Games in progress, best scores, timers and the stopwatch | So they continue where you left off |
 | The phone's position, the minimized bubble's position | So it opens where you left it |
 | The last page and edge color of each app | So apps reopen where you were, without flashes |
 | The original settings of shared cookies (names and attributes, not shown to anyone) | So they can be put back when the phone closes, even after a browser crash |
@@ -49,7 +50,8 @@ To make this work, Overphone uses these permissions:
   toolbar button.
 - **storage**: saves the settings listed above.
 
-The bundled games (Solitaire, Minesweeper) run entirely inside the extension and don't load anything from
+The bundled games and tools (Solitaire, Minesweeper, 2048, Sudoku, Calculator, Notes, Clock) run entirely
+inside the extension and don't load anything from
 the internet.
 
 ## Changes

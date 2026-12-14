@@ -1,0 +1,66 @@
+/* Calculator: big display at the bottom-right, round keys below (4 columns; 7 in landscape) */
+body {
+  display: flex;
+  flex-direction: column;
+  background: #000;
+}
+#display {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 0;
+  padding: 0 22px 10px;
+  text-align: right;
+}
+#expr {
+  min-height: 22px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 17px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#out {
+  font-size: 76px;
+  font-weight: 300;
+  line-height: 1.05;
+  letter-spacing: -1px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  user-select: text;
+  cursor: text;
+}
+#keys {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  padding: 0 16px 20px;
+}
+.key {
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 50%;
+  background: #333;
+  font-size: 30px;
+  font-weight: 400;
+  transition: filter 0.25s;
+}
+.key:active { filter: brightness(1.6); transition: none; }
+.key.fn { background: #a5a5a5; color: #000; font-size: 26px; font-weight: 500; }
+.key.op { background: #ff9f0a; font-size: 34px; }
+.key.op.lit { background: #fff; color: #ff9f0a; }
+.key.zero { grid-column: span 2; aspect-ratio: auto; border-radius: 999px; padding-left: 28px; text-align: left; }
+.key.sci { display: none; background: #1f1f1f; font-size: 17px; }
+
+/* Landscape: scientific keys on the left, smaller pills */
+@media (orientation: landscape) {
+  #out { font-size: 48px; }
+  #keys { grid-template-columns: repeat(7, 1fr); gap: 7px; padding: 0 14px 10px; }
+  .key { aspect-ratio: auto; height: 38px; border-radius: 19px; font-size: 20px; }
+  .key.fn { font-size: 18px; }
+  .key.op { font-size: 22px; }
+  .key.zero { padding-left: 0; text-align: center; }
+  .key.sci { display: block; }
+}

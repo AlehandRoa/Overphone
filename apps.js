@@ -168,6 +168,89 @@ return [
       '<circle cx="12" cy="17.7" r="1.5" fill="#fff"/></svg>',
   },
   {
+    name: "2048",
+    glyph: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6" fill="currentColor"/></svg>',
+    category: "games",
+    url: "games/2048.html",
+    local: true,
+    icon: "2048",
+    color: "linear-gradient(160deg, #f3c25a, #e0892f)",
+    logo:
+      '<svg viewBox="0 0 24 24">' +
+      '<rect x="4.2" y="4.2" width="15.6" height="15.6" rx="2.4" fill="rgba(120,70,20,.35)"/>' +
+      '<rect x="5.4" y="5.4" width="6.2" height="6.2" rx="1.2" fill="#fff6e6"/><rect x="12.4" y="5.4" width="6.2" height="6.2" rx="1.2" fill="#f59563"/>' +
+      '<rect x="5.4" y="12.4" width="6.2" height="6.2" rx="1.2" fill="#f2b179"/><rect x="12.4" y="12.4" width="6.2" height="6.2" rx="1.2" fill="#fff"/>' +
+      '<g font-family="sans-serif" font-weight="800" text-anchor="middle"><text x="8.5" y="10.1" font-size="4.2" fill="#776e65">2</text>' +
+      '<text x="15.5" y="10.1" font-size="4.2" fill="#fff">4</text><text x="8.5" y="17.1" font-size="4.2" fill="#fff">8</text>' +
+      '<text x="15.5" y="16.6" font-size="2.6" fill="#e0892f">2048</text></g></svg>',
+  },
+  {
+    name: "Sudoku",
+    glyph: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="16" height="16" rx="2.4"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/></svg>',
+    category: "games",
+    url: "games/sudoku.html",
+    local: true,
+    icon: "9",
+    color: "linear-gradient(160deg, #5b8cf5, #2f55c9)",
+    logo:
+      '<svg viewBox="0 0 24 24">' +
+      '<rect x="4.5" y="4.5" width="15" height="15" rx="2" fill="#fff"/>' +
+      '<path d="M9.5 4.5v15M14.5 4.5v15M4.5 9.5h15M4.5 14.5h15" stroke="#2f55c9" stroke-width=".7"/>' +
+      '<rect x="9.5" y="9.5" width="5" height="5" fill="#cddcfb"/>' +
+      '<g font-family="sans-serif" font-weight="700" font-size="3.6" text-anchor="middle"><text x="7" y="8.3" fill="#1d2433">5</text>' +
+      '<text x="12" y="13.3" fill="#2f55c9">3</text><text x="17" y="18.3" fill="#1d2433">9</text><text x="17" y="8.3" fill="#2f55c9">1</text>' +
+      '<text x="7" y="18.3" fill="#1d2433">7</text></g></svg>',
+  },
+  // Tools: also bundled with the extension
+  {
+    name: "Calculator",
+    names: { tr: "Hesap Makinesi", de: "Rechner", es: "Calculadora" },
+    glyph: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M8.5 7.5h7M8.6 12h.01M12 12h.01M15.4 12h.01M8.6 16h.01M12 16h.01M15.4 16h.01" stroke-width="2.2"/></svg>',
+    category: "tools",
+    url: "games/calculator.html",
+    local: true,
+    icon: "=",
+    color: "linear-gradient(160deg, #3a3a3c, #1c1c1e)",
+    logo:
+      '<svg viewBox="0 0 24 24">' +
+      '<circle cx="7.6" cy="7.6" r="2.3" fill="#a5a5a5"/><circle cx="12" cy="7.6" r="2.3" fill="#a5a5a5"/><circle cx="16.4" cy="7.6" r="2.3" fill="#ff9f0a"/>' +
+      '<circle cx="7.6" cy="12" r="2.3" fill="#5a5a5e"/><circle cx="12" cy="12" r="2.3" fill="#5a5a5e"/><circle cx="16.4" cy="12" r="2.3" fill="#ff9f0a"/>' +
+      '<rect x="5.3" y="14.1" width="8.9" height="4.6" rx="2.3" fill="#5a5a5e"/><circle cx="16.4" cy="16.4" r="2.3" fill="#ff9f0a"/>' +
+      '<path d="M15.5 7.6h1.8M15.5 12h1.8M15.5 15.9h1.8M15.5 16.9h1.8" stroke="#fff" stroke-width=".55" stroke-linecap="round"/></svg>',
+  },
+  {
+    name: "Notes",
+    names: { tr: "Notlar", de: "Notizen", es: "Notas" },
+    glyph: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/></svg>',
+    category: "tools",
+    url: "games/notes.html",
+    local: true,
+    icon: "✎",
+    color: "#fff",
+    logo:
+      '<svg viewBox="0 0 24 24">' +
+      '<rect x="0" y="0" width="24" height="7.4" fill="#ffd60a"/><rect x="0" y="7.4" width="24" height="16.6" fill="#fdfdfb"/>' +
+      '<path d="M4.5 7.4h15" stroke="#e5be00" stroke-width=".5"/>' +
+      '<path d="M4.5 11.4h15M4.5 14.6h15M4.5 17.8h15" stroke="#d8d8d4" stroke-width=".55"/></svg>',
+  },
+  {
+    name: "Clock",
+    names: { tr: "Saat", de: "Uhr", es: "Reloj" },
+    glyph: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2"/></svg>',
+    category: "tools",
+    url: "games/clock.html",
+    local: true,
+    icon: "◷",
+    color: "#000",
+    logo:
+      '<svg viewBox="0 0 24 24">' +
+      '<circle cx="12" cy="12" r="8.6" fill="#fff"/>' +
+      '<g stroke="#1c1c1e" stroke-width=".7" stroke-linecap="round"><path d="M12 4.6v1.3M12 18.1v1.3M4.6 12h1.3M18.1 12h1.3"/>' +
+      '<path d="M15.7 5.6l-.6 1.1M18.4 8.3l-1.1.6M18.4 15.7l-1.1-.6M15.7 18.4l-.6-1.1M8.3 18.4l.6-1.1M5.6 15.7l1.1-.6M5.6 8.3l1.1.6M8.3 5.6l.6 1.1" stroke-width=".4"/></g>' +
+      '<path d="M12 12 8.6 9.4M12 12l3.4-4.6" stroke="#1c1c1e" stroke-width="1.1" stroke-linecap="round"/>' +
+      '<path d="M12 12l-1.7 5.6" stroke="#ff9f0a" stroke-width=".55" stroke-linecap="round"/><circle cx="12" cy="12" r=".9" fill="#ff9f0a"/></svg>',
+  },
+  {
     name: "Google",
     glyph: '<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"><path d="M19.2 10.8H12.4M19.6 12a7.6 7.6 0 1 1-2.3-5.4"/></svg>',
     category: "tools",

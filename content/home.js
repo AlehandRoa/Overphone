@@ -5,6 +5,7 @@
   const SETTINGS_KEY = "telefonSettings";
   const IMAGE_KEY = "telefonWallpaperImage";
   const NOTE_KEY = "telefonNote";
+  const NOTES_KEY = "telefonNotes"; // the Notes app: [{ id, text, updated }]
 
   const I18n = globalThis.OverphoneI18n;
   const t = I18n.t;
@@ -505,7 +506,7 @@
     const backupMsg = container.querySelector(".backup-msg");
     const backupFile = container.querySelector(".backup-file");
     const HOME_KEY = "telefonHome";
-    const BACKUP_KEYS = [SETTINGS_KEY, HOME_KEY, globalThis.OverphoneUserApps.CUSTOM_KEY, globalThis.OverphoneUserApps.HIDDEN_KEY, NOTE_KEY, IMAGE_KEY];
+    const BACKUP_KEYS = [SETTINGS_KEY, HOME_KEY, globalThis.OverphoneUserApps.CUSTOM_KEY, globalThis.OverphoneUserApps.HIDDEN_KEY, NOTE_KEY, NOTES_KEY, IMAGE_KEY];
     const sayBackup = (key, vars, ok = false) => {
       backupMsg.textContent = t(key, vars);
       backupMsg.classList.toggle("ok", ok);
@@ -800,6 +801,11 @@
         .slice(0, 30);
     if (Array.isArray(d[U.HIDDEN_KEY])) out[U.HIDDEN_KEY] = strList(d[U.HIDDEN_KEY]);
     if (typeof d[NOTE_KEY] === "string") out[NOTE_KEY] = d[NOTE_KEY].slice(0, 5000);
+    if (Array.isArray(d[NOTES_KEY]))
+      out[NOTES_KEY] = d[NOTES_KEY]
+        .filter((n) => n && typeof n.text === "string")
+        .map((n) => ({ id: String(n.id).slice(0, 40), text: n.text.slice(0, 20000), updated: Number.isFinite(n.updated) ? n.updated : 0 }))
+        .slice(0, 200);
     const img = d[IMAGE_KEY];
     if (typeof img === "string" && img.length < 8_000_000 && /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(img))
       out[IMAGE_KEY] = img;

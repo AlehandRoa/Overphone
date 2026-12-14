@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sudoku</title>
+<link rel="stylesheet" href="games.css">
+<link rel="stylesheet" href="sudoku.css">
+</head>
+<body>
+  <div class="bar">
+    <h1>Sudoku</h1>
+    <span class="stat" id="mistakes" data-i18n-title="sudoku.mistakes">0</span>
+    <span class="stat" id="time" data-i18n-title="game.time">0:00</span>
+  </div>
+  <div class="tools">
+    <div class="seg" id="level">
+      <button data-l="0" class="selected" data-i18n="mine.easy">Easy</button>
+      <button data-l="1" data-i18n="mine.medium">Medium</button>
+      <button data-l="2" data-i18n="mine.hard">Hard</button>
+    </div>
+    <button class="btn" id="new" data-i18n-title="game.newGame">↻</button>
+  </div>
+  <div id="wrap"><div id="board"></div></div>
+  <div class="actions">
+    <button id="undo"><span>↶</span><small data-i18n="game.undo">Undo</small></button>
+    <button id="erase"><span>⌫</span><small data-i18n="sudoku.erase">Erase</small></button>
+    <button id="notes"><span>✎</span><small data-i18n="sudoku.notes">Notes</small></button>
+    <button id="hint"><span>💡</span><small data-i18n="sudoku.hint">Hint</small></button>
+  </div>
+  <div id="pad"></div>
+  <div class="overlay" id="end">
+    <div class="box">
+      <h2 data-i18n="game.won">You won!</h2>
+      <p id="endText"></p>
+      <button class="btn" id="again" data-i18n="game.newGame">New game</button>
+    </div>
+  </div>
+  <script src="../i18n.js"></script>
+  <script src="app.js"></script>
+  <script src="sudoku.js"></script>
+</body>
+</html>

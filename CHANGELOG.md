@@ -7,6 +7,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 ## [Unreleased]
 
 ### Added
+- Calculator: phone-style keys with operator precedence, digit grouping and keyboard input; turn the
+  phone to landscape for scientific keys (sin, cos, tan in degrees, ln, log, powers, roots, x!)
+- Notes: a list of notes with search and highlighted matches, slide-in editor, checklist lines (☐ / ☑,
+  tap to tick, Enter continues the list). The Home Screen's Note widget is the pinned note. Notes are
+  included in backups
+- Clock: stopwatch with laps (best green, worst red), timer with steppers and quick presets (ring,
+  end time, chime and alert), and Focus (pomodoro: 25 min work, 5 min breaks, 15 min after every 4th).
+  Times keep running when the app is closed
+- 2048: swipe or arrow keys, sliding and merging animations, score and best score, one step of undo,
+  "keep going" after 2048; the game in progress is saved
+- Sudoku: puzzles generated on the spot with a single solution (easy, medium, hard), notes mode,
+  highlighted row / column / box and matching numbers, mistakes counter, hints, undo, keyboard play,
+  side-by-side layout in landscape; the game in progress is saved
 - Privacy policy (`PRIVACY.md`): what is stored locally and why each permission is needed
 
 ### Changed

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2048</title>
+<link rel="stylesheet" href="games.css">
+<link rel="stylesheet" href="2048.css">
+</head>
+<body>
+  <div class="bar">
+    <h1>2048</h1>
+    <span class="stat score"><small data-i18n="g2048.score">Score</small><b id="score">0</b></span>
+    <span class="stat score"><small data-i18n="g2048.best">Best</small><b id="best">0</b></span>
+  </div>
+  <div class="tools">
+    <span class="hint" data-i18n="g2048.hint">Swipe or use the arrow keys</span>
+    <button class="btn" id="undo" data-i18n-title="game.undo">↶</button>
+    <button class="btn" id="new" data-i18n-title="game.newGame">↻</button>
+  </div>
+  <div id="wrap"><div id="board"></div></div>
+  <div class="overlay" id="end">
+    <div class="box">
+      <h2 id="endTitle"></h2>
+      <p id="endText"></p>
+      <button class="btn" id="keep" data-i18n="g2048.keep">Keep going</button>
+      <button class="btn" id="again" data-i18n="game.newGame">New game</button>
+    </div>
+  </div>
+  <script src="../i18n.js"></script>
+  <script src="app.js"></script>
+  <script src="2048.js"></script>
+</body>
+</html>

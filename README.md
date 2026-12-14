@@ -59,7 +59,9 @@ No build step, no framework, no `npm` dependencies: plain HTML, CSS and JavaScri
 - Sites open with a mobile identity (User-Agent); in Reels / Shorts / TikTok one wheel tick = one video
 - Desktop sites such as WhatsApp Web and Spotify are fitted to the phone
 - Spotify keeps playing in the background
-- Offline games bundled with the extension: **Solitaire** and **Minesweeper**
+- Offline games bundled with the extension: **Solitaire**, **Minesweeper**, **2048** and **Sudoku**
+- Offline tools: **Calculator** (scientific in landscape), **Notes** (checklists, search; the Note widget is
+  the pinned note) and **Clock** (stopwatch with laps, timer, focus / pomodoro)
 
 **Settings**
 - Original wallpapers (or your own image), widgets (clock, calendar, battery, note)
@@ -149,7 +151,7 @@ Overphone/
 │   ├── home.js            # Home Screen parts: wallpapers, widgets, Settings
 │   ├── frame-mobile.js    # Runs inside sites on the phone (mobile fit, touch, media)
 │   └── shell.html/.js     # Shell page that isolates apps from the host page
-├── games/                 # Bundled games (Solitaire, Minesweeper)
+├── games/                 # Bundled games and tools (Solitaire, Minesweeper, 2048, Sudoku, Calculator, Notes, Clock)
 └── wallpapers/            # Bundled wallpapers
 ```
 

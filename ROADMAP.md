@@ -24,7 +24,8 @@ Status: ✅ done · 🚧 in progress · 📋 planned · 💡 idea
 ## v0.3 – Polish ✅
 - ✅ App Library, Spotlight search, lock screen
 - ✅ Edit mode: drag to reorder, move icons between Dock and grid
-- ✅ Bundled games: Solitaire, Minesweeper
+- ✅ Bundled games: Solitaire, Minesweeper, 2048, Sudoku
+- ✅ Bundled tools: Calculator, Notes, Clock (stopwatch, timer, focus)
 - ✅ "Liquid glass" panels and curved-glass mode
 - ✅ Shell page (`shell.html`) isolating app messages from the host page
 - ✅ Smoothness: one event per frame, transform-based animations
@@ -56,6 +57,5 @@ Status: ✅ done · 🚧 in progress · 📋 planned · 💡 idea
 
 ## Ideas 💡
 - 💡 Notification center (unread counts from open tabs)
-- 💡 More bundled games and tools (calculator, notes, stopwatch)
 - 💡 Investigate Firefox support
 - 💡 Multiple phone "profiles" (work / personal app sets)

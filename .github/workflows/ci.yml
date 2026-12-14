@@ -43,7 +43,7 @@ jobs:
           globalThis.chrome={}; eval(require('fs').readFileSync('i18n.js','utf8'));
           const I=globalThis.OverphoneI18n; const langs=Object.keys(I.LANGS);
           const src=require('fs').readFileSync('i18n.js','utf8');
-          const keys=[...new Set([...src.matchAll(/^\s+\"([a-z]+\.[a-zA-Z]+)\":/gm)].map(m=>m[1]))];
+          const keys=[...new Set([...src.matchAll(/^\s+\"([a-z0-9]+\.[a-zA-Z.]+)\":/gm)].map(m=>m[1]))];
           const missing=[]; for(const l of langs) for(const k of keys) if(!I.has(l,k)) missing.push(l+':'+k);
           if(missing.length){console.error('Missing translations:',missing);process.exit(1)} console.log(keys.length,'keys in',langs.join(', '))"
 
