@@ -7,7 +7,7 @@ Ein virtuelles Handy über jeder Seite: deine Lieblingsseiten in der Mobilansich
 Overphone legt ein Handy über die Webseite, auf der du gerade bist. Drücke Alt+Shift+P (oder klicke auf die Schaltfläche in der Symbolleiste), zieh es an eine beliebige Stelle und surf weiter, während du auf dem Handy scrollst, chattest oder spielst.
 
 DAS IST DRIN
-• Websites in der Mobilansicht, direkt neben deiner Arbeit: funktioniert mit Seiten wie Instagram, YouTube, X, TikTok, WhatsApp Web und Spotify, und du kannst jede Website selbst hinzufügen
+• Websites in der Mobilansicht, direkt neben deiner Arbeit: Social-Media-, Video-, Musik- und Chat-Seiten sind auf dem Home-Bildschirm schon dabei, und du kannst jede Website selbst hinzufügen
 • Home-Bildschirm mit Widgets (Uhr, Kalender, Akku, Notiz), Dock, Seiten und einer App-Mediathek mit Ordnern und Suche
 • Gesten: nach oben wischen für den Home-Bildschirm, auf halbem Weg halten für zuletzt benutzte Apps, seitlich wischen zum App-Wechsel, vom linken Rand wischen für Zurück
 • Kontrollzentrum: Helligkeit, Lautstärke, Wiedergabe / Pause für das Video im Tab, Schnelltasten und deine Dock-Apps
@@ -21,6 +21,6 @@ DAS IST DRIN
 DATENSCHUTZ
 Overphone hat keinen Server, kein Konto und kein Tracking. Deine Einstellungen, Notizen und Spiele werden nur in deinem Browser gespeichert. Die Seiten, die du im Handy öffnest, werden direkt von diesen Seiten geladen, genau wie in einem normalen Tab. Datenschutzerklärung: https://github.com/AlehandRoa/Overphone/blob/main/PRIVACY.md
 
-Overphone ist ein unabhängiges Projekt. Es steht in keiner Verbindung zu Apple, Google, Meta, X, ByteDance, Spotify oder anderen Unternehmen, deren Seiten du darin öffnen kannst, und wird von diesen weder unterstützt noch gesponsert. Alle Produktnamen und Logos gehören ihren Inhabern.
+Overphone ist ein unabhängiges Projekt und steht in keiner Verbindung zu den Websites, die du darin öffnest. Produktnamen und Logos gehören ihren Inhabern.
 
 Open Source: https://github.com/AlehandRoa/Overphone
