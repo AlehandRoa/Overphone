@@ -47,11 +47,12 @@ Status: ✅ done · 🚧 in progress · 📋 planned · 💡 idea
 - ✅ Light / dark / automatic theme and accent color (Settings → Appearance)
 - ✅ More interface languages: German and Spanish (more welcome as community translations)
 
-## v1.0 – Release 📋
+## v1.0 – Release 🚧
 - ✅ Extension icons and store screenshots ([store/](store/))
 - ✅ English code comments throughout
 - ✅ Privacy policy page ([PRIVACY.md](PRIVACY.md))
-- 📋 Chrome Web Store and Microsoft Edge Add-ons release
+- ✅ Chrome Web Store release
+- 📋 Microsoft Edge Add-ons release
 - ✅ Automated packaging (release `.zip` from GitHub Actions)
 - ✅ New bundled games: 2048, Sudoku
 - ✅ New bundled tools: Calculator, Notes, Clock (stopwatch, timer, focus)
