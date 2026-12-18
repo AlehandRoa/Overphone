@@ -47,19 +47,28 @@ Status: ✅ done · 🚧 in progress · 📋 planned · 💡 idea
 - ✅ Light / dark / automatic theme and accent color (Settings → Appearance)
 - ✅ More interface languages: German and Spanish (more welcome as community translations)
 
-## v1.0 – Release 🚧
+## v1.0 – Release ✅
 - ✅ Extension icons and store screenshots ([store/](store/))
 - ✅ English code comments throughout
 - ✅ Privacy policy page ([PRIVACY.md](PRIVACY.md))
 - ✅ Chrome Web Store release
-- 📋 Microsoft Edge Add-ons release
 - ✅ Automated packaging (release `.zip` from GitHub Actions)
 - ✅ New bundled games: 2048, Sudoku
 - ✅ New bundled tools: Calculator, Notes, Clock (stopwatch, timer, focus)
 - ✅ Timer and focus countdown on the Dynamic Island while it runs (also while using another app)
 - ✅ Check Notes, Clock, 2048 and Sudoku inside the phone, including the back gesture in Notes
 
+## v1.1 – Everyday phone 📋
+- 📋 Notification center: swipe down from the top-left; unread counts from open tabs (e.g. a "(3)" in
+  the tab title) and the Clock app's finished timers
+- 📋 Clock: alarms that ring at a set time, even while the phone is closed (`chrome.alarms`)
+- 📋 Keyboard control for videos inside the phone: Space = pause / play, ↑ / ↓ = previous / next
+  video, M = mute
+- 📋 Screenshot button in the Control Center (saves the phone screen as a PNG)
+- 📋 Per-app zoom (Settings → Apps), for sites that look too big or too small on the phone
+- 📋 Multiple phone "profiles" (work / personal app sets), switchable from the Control Center
+
 ## Ideas 💡
-- 💡 Notification center (unread counts from open tabs)
 - 💡 Investigate Firefox support
-- 💡 Multiple phone "profiles" (work / personal app sets)
+- 💡 Weather widget
+- 💡 Sync settings between computers (`chrome.storage.sync`)
